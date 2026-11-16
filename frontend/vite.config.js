@@ -7,6 +7,9 @@ export default defineConfig(({ mode }) => {
   
   return {
     plugins: [react()],
+    // 3D tour assets (Kandt House model + sky) are imported as hashed URLs so they
+    // can be cached long-term and are only fetched when the tour opens.
+    assetsInclude: ['**/*.glb', '**/*.hdr'],
     build: {
       rollupOptions: {
         output: {
@@ -26,4 +29,4 @@ export default defineConfig(({ mode }) => {
       'API': JSON.stringify(API_BASE),
     },
   }
-});
+})
