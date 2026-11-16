@@ -1,0 +1,22 @@
+{
+  "name": "kandt-house-model",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Procedural, textured model of the Kandt House Museum, Kigali (Blender build)",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.js",
+    "build:fast": "node scripts/build.js --fast --out build/fast.glb",
+    "validate": "node scripts/validate.js",
+    "sky": "node scripts/make-sky.js",
+    "vendor": "node scripts/vendor-viewer.js",
+    "serve": "node scripts/serve.js"
+  },
+  "devDependencies": {
+    "@gltf-transform/core": "^4.1.1",
+    "@gltf-transform/extensions": "^4.1.1",
+    "@gltf-transform/functions": "^4.1.1",
+    "gltf-validator": "2.0.0-dev.3.10",
+    "three": "0.170.0"
+  }
+}

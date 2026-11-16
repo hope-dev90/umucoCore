@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kandt House Preview</title>
+<style>
+  :root { --panel: rgba(255,255,255,.9); --ink: #1f2a30; --muted: #5b6870; --accent: #a9522f; --line: #c9d2d8; }
+  html, body { margin: 0; height: 100%; background: #cfdbe6; color: var(--ink); font: 14px/1.4 system-ui, sans-serif; overflow: hidden; overscroll-behavior: none; }
+  #stage, #stage canvas { position: fixed; inset: 0; display: block; touch-action: none; }
+  .panel { position: absolute; background: var(--panel); border-radius: 10px; padding: 10px 12px; box-shadow: 0 2px 10px rgba(0,0,0,.14); }
+  #info { top: 12px; left: 12px; max-width: min(340px, calc(100vw - 210px)); }
+  #info h1 { font-size: 15px; margin: 0 0 3px; }
+  #info p { margin: 0; color: var(--muted); font-size: 12px; }
+  .help { margin-top: 4px !important; }
+  body[data-mode="orbit"] .walk-only, body[data-mode="walk"] .orbit-only { display: none !important; }
+  #mapwrap { top: 12px; right: 12px; padding: 6px; }
+  #minimap { display: block; width: 168px; height: 140px; border-radius: 6px; }
+  #picked { top: 172px; right: 12px; max-width: min(260px, calc(100vw - 48px)); }
+  #picked b { display: block; } #picked p { margin: 4px 0; color: var(--muted); font-size: 12px; } #picked code { font-size: 11px; color: var(--muted); }
+  #toolbar { bottom: max(12px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; width: max-content; max-width: calc(100vw - 48px); box-sizing: border-box; }
+  button { font: inherit; border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 6px; padding: 6px 11px; cursor: pointer; }
+  button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.primary { background: #1f2a30; border-color: #1f2a30; color: #fff; font-weight: 600; }
+  .sep { width: 1px; background: var(--line); margin: 2px 2px; }
+  #status { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); pointer-events: none; font-size: 15px; }
+  #tip { position: fixed; display: none; pointer-events: none; background: rgba(20,28,32,.85); color: #fff; padding: 3px 8px; border-radius: 4px; font-size: 12px; }
+  #joystick { position: absolute; left: 22px; bottom: 96px; width: 116px; height: 116px; border-radius: 50%; background: rgba(255,255,255,.22); border: 2px solid rgba(255,255,255,.7); touch-action: none; display: none; }
+  #knob { position: absolute; left: 50%; top: 50%; width: 48px; height: 48px; margin: -24px 0 0 -24px; border-radius: 50%; background: rgba(255,255,255,.88); box-shadow: 0 1px 4px rgba(0,0,0,.3); pointer-events: none; }
+  body[data-mode="walk"].touch #joystick { display: block; }
+  @media (max-width: 520px) {
+    #info { max-width: calc(100vw - 152px); padding: 8px 10px; } #info h1 { font-size: 13px; } .help { display: none; }
+    #minimap { width: 112px; height: 94px; } #picked { top: 124px; }
+    button { padding: 6px 8px; font-size: 13px; }
+  }
+</style>
+<script type="importmap">
+{ "imports": { "three": "./viewer/three.module.min.js", "three/addons/": "./viewer/addons/" } }
+</script>
+</head>
+<body data-mode="orbit">
+<div id="stage"></div>
+<div id="status">Loading model…</div>
+<div id="info" class="panel">
+  <h1>Kandt House Museum</h1>
+  <p id="stats">Kigali · stylised reconstruction</p>
+  <p class="help orbit-only">Drag to orbit, scroll or pinch to zoom, right-drag to pan. Click a glowing marker to walk there, or click any part to identify it.</p>
+  <p class="help walk-only">WASD or arrow keys to move (Shift runs), drag to look. On phones: joystick and drag. Glowing markers walk you there.</p>
+</div>
+<div id="mapwrap" class="panel"><canvas id="minimap" aria-label="Floor plan with your position"></canvas></div>
+<div id="picked" class="panel" hidden></div>
+<div id="toolbar" class="panel">
+  <button id="modeBtn" class="primary">Walk</button>
+  <button id="resetBtn">Reset view</button>
+  <button id="roofBtn">Hide roof</button>
+  <span class="sep orbit-only"></span>
+  <button class="orbit-only" data-view="front">Front</button>
+  <button class="orbit-only" data-view="side">Side</button>
+  <button class="orbit-only" data-view="aerial">Aerial</button>
+  <button class="orbit-only" data-view="verandah">Verandah</button>
+</div>
+<div id="joystick" aria-label="Move"><div id="knob"></div></div>
+<div id="tip"></div>
+<script>if (matchMedia('(pointer: coarse)').matches) document.body.classList.add('touch');</script>
+<script type="module" src="./viewer/museum-viewer.js"></script>
+</body>
+</html>
