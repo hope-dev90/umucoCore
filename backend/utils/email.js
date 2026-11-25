@@ -55,13 +55,16 @@ export const sendEmail = async ({ to, subject, text, html }) => {
 
 export const sendOtpEmail = async ({ to, otp, purpose, name }) => {
   const maxRetries = 2;
+  const isReset = /reset/i.test(purpose || "");
+  const heading = isReset ? "Reset your password" : "Confirm your email";
+  const subject = isReset ? "Your password reset code - Umuco Core" : "Your verification code - Umuco Core";
   let lastError = null;
 
   for (let attempt = 1; attempt <= maxRetries; attempt++) {
     try {
       await sendEmail({
         to,
-        subject: "Verification Code — Umuco Core",
+        subject,
         text: `Hello ${name || "there"}, your verification code is ${otp}. It expires in 10 minutes.`,
         html: `
 <div style="background:#f4f4f4;padding:40px 0;font-family:Arial,sans-serif;">
@@ -69,7 +72,7 @@ export const sendOtpEmail = async ({ to, otp, purpose, name }) => {
     <div style="text-align:center;margin-bottom:20px;">
       <p style="font-size:13px;color:#888;margin-top:8px;">Umuco Core</p>
     </div>
-    <h2 style="font-size:18px;color:#111;margin-bottom:12px;">Confirm your email</h2>
+    <h2 style="font-size:18px;color:#111;margin-bottom:12px;">${heading}</h2>
     <p style="font-size:14px;color:#444;margin-bottom:12px;">Hi ${name || "there"},</p>
     <p style="font-size:13px;color:#555;margin-bottom:18px;line-height:1.6;">
       Use the code below to ${purpose || "verify your account"}. It's only valid for 10 minutes.

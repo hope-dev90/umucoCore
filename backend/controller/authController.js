@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
 import { OAuth2Client } from "google-auth-library";
@@ -12,6 +13,7 @@ import {
   findUserById,
   findUserByGoogleId,
   getAllUsers,
+  normalizeEmail,
   saveOtp,
   verifyOtp,
   clearOtp,
@@ -31,12 +33,21 @@ const generateToken = (id) => {
   });
 };
 
-const generateOtp = () => {
-  return Math.floor(100000 + Math.random() * 900000).toString();
+// 6-digit code from a cryptographically secure source.
+const generateOtp = () => crypto.randomInt(100000, 1000000).toString();
+
+const OTP_ERRORS = {
+  expired: "This code has expired. Request a new one.",
+  too_many: "Too many wrong codes. Request a new one.",
+  invalid: "That code is not right. Check the email and try again.",
 };
+const otpErrorMessage = (result) => OTP_ERRORS[result?.error] || OTP_ERRORS.invalid;
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export const register = async (req, res) => {
-  const { name, email, password, role = "user", explorerType } = req.body;
+  const { name, password, role = "user", explorerType } = req.body;
+  const email = normalizeEmail(req.body.email);
 
   try {
     if (!name || !email || !password) {
@@ -44,6 +55,10 @@ export const register = async (req, res) => {
         success: false,
         message: "Name, email, and password are required",
       });
+    }
+
+    if (!EMAIL_RE.test(email)) {
+      return res.status(400).json({ success: false, message: "Enter a valid email address" });
     }
 
     if (name.length < 4) {
@@ -84,6 +99,30 @@ export const register = async (req, res) => {
     }
 
     const existingUser = await findUserByEmail(email);
+    if (existingUser && !existingUser.is_verified) {
+      // Sign-up was started but never confirmed: take the new details and send a fresh code
+      // instead of locking the person out with "account already exists".
+      const hashed = await bcrypt.hash(password, 10);
+      await pool.query(
+        `UPDATE users SET name = $1, password = $2, explorer_type = COALESCE($3, explorer_type), updated_at = NOW() WHERE id = $4`,
+        [name, hashed, explorerType || null, existingUser.id],
+      );
+      const otp = generateOtp();
+      await saveOtp(existingUser.email, otp);
+      let sent = true;
+      try {
+        await sendOtpEmail({ to: existingUser.email, otp, name, purpose: "verify your email" });
+      } catch (emailError) {
+        sent = false;
+        console.error("Email sending failed during registration:", emailError.message);
+      }
+      return successResponse(
+        res,
+        { user: { id: existingUser.id, name, email: existingUser.email, role: existingUser.role }, needsVerification: true },
+        sent ? "We sent a new verification code to your email." : "We could not send the email. Use Resend code to try again.",
+        200,
+      );
+    }
     if (existingUser) {
       return res.status(409).json({
         success: false,
@@ -136,7 +175,7 @@ export const register = async (req, res) => {
 };
 
 export const resendOtp = async (req, res) => {
-  const { email } = req.body;
+  const email = normalizeEmail(req.body.email);
 
   try {
     if (!email) {
@@ -155,12 +194,11 @@ export const resendOtp = async (req, res) => {
     const otp = generateOtp();
     await saveOtp(email, otp);
 
-    // Try to send email, but don't fail completely if email sending fails
     try {
-      await sendOtpEmail({ to: email, otp, name: user.name, purpose: "verify your email" });
+      await sendOtpEmail({ to: user.email, otp, name: user.name, purpose: "verify your email" });
     } catch (emailError) {
       console.error("Resend OTP email failed:", emailError.message);
-      // Still return success since OTP is saved, user can try again later
+      return res.status(502).json({ success: false, message: "We could not send the email right now. Please try again in a minute." });
     }
 
     return res.status(200).json({
@@ -174,7 +212,8 @@ export const resendOtp = async (req, res) => {
 };
 
 export const verifyEmail = async (req, res) => {
-  const { email, otp } = req.body;
+  const email = normalizeEmail(req.body.email);
+  const otp = String(req.body.otp || "").trim();
 
   try {
     if (!email || !otp) {
@@ -188,9 +227,7 @@ export const verifyEmail = async (req, res) => {
     if (!user || user.error) {
       return res.status(400).json({
         success: false,
-        message: user?.error === 'expired'
-          ? 'OTP has expired. Please request a new one.'
-          : 'Invalid OTP. Please check the code and try again.',
+        message: otpErrorMessage(user),
       });
     }
 
@@ -236,7 +273,8 @@ export const verifyEmail = async (req, res) => {
 };
 
 export const login = async (req, res) => {
-  const { email, password } = req.body;
+  const email = normalizeEmail(req.body.email);
+  const { password } = req.body;
 
   try {
     if (!email || !password) {
@@ -254,20 +292,30 @@ export const login = async (req, res) => {
       });
     }
 
-    if (!user.is_verified) {
-      return res.status(403).json({
-        success: false,
-        message: "Email not verified",
-      });
-    }
-
     const isMatch = user.password
       ? await bcrypt.compare(password, user.password)
       : false;
     if (!isMatch) {
       return res.status(401).json({
         success: false,
-        message: "Invalid credentials",
+        message: user.password
+          ? "Wrong password. Try again or reset it."
+          : "This account signs in with Google. Use Continue with Google, or reset your password to add one.",
+      });
+    }
+
+    // Right password but the email was never confirmed: send a fresh code so the
+    // person can finish signing in instead of hitting a dead end.
+    if (!user.is_verified) {
+      const otp = generateOtp();
+      await saveOtp(user.email, otp);
+      sendOtpEmail({ to: user.email, otp, name: user.name, purpose: "verify your email" })
+        .catch((e) => console.error("Login verification email failed:", e.message));
+      return res.status(403).json({
+        success: false,
+        code: "EMAIL_NOT_VERIFIED",
+        email: user.email,
+        message: "Please confirm your email first. We sent you a 6-digit code.",
       });
     }
 
@@ -365,7 +413,7 @@ export const getProfile = async (req, res) => {
 };
 
 export const forgotPassword = async (req, res) => {
-  const { email } = req.body;
+  const email = normalizeEmail(req.body.email);
 
   try {
     if (!email) {
@@ -388,7 +436,7 @@ export const forgotPassword = async (req, res) => {
     await saveOtp(email, otp);
 
     try {
-      await sendOtpEmail({ to: email, otp, name: user.name, purpose: "reset your password" });
+      await sendOtpEmail({ to: user.email, otp, name: user.name, purpose: "reset your password" });
     } catch (emailError) {
       console.warn("Forgot password OTP email failed:", emailError.message);
     }
@@ -407,7 +455,9 @@ export const forgotPassword = async (req, res) => {
 };
 
 export const resetPassword = async (req, res) => {
-  const { email, otp, newPassword } = req.body;
+  const email = normalizeEmail(req.body.email);
+  const otp = String(req.body.otp || "").trim();
+  const { newPassword } = req.body;
 
   try {
     if (!email || !otp || !newPassword) {
@@ -428,15 +478,15 @@ export const resetPassword = async (req, res) => {
     if (!user || user.error) {
       return res.status(400).json({
         success: false,
-        message: user?.error === "expired"
-          ? "OTP has expired. Please request a new one."
-          : "Invalid OTP. Please check the code and try again.",
+        message: otpErrorMessage(user),
       });
     }
 
     const hashedPassword = await bcrypt.hash(newPassword, 12);
     await updatePassword(email, hashedPassword);
     await clearOtp(email);
+    // The code reached their inbox, so the email address is confirmed too.
+    if (!user.is_verified) await markEmailVerified(email);
 
     return res.status(200).json({
       success: true,
@@ -485,44 +535,19 @@ export const googleLogin = async (req, res) => {
       return res.status(400).json({ success: false, message: "Invalid role" });
     }
 
-    // ── Decode JWT payload without a network call ──────────────────────────
-    // The credential sent by the Google One Tap / OAuth button is a signed JWT.
-    // We read the payload directly from the base64 middle segment.
-    // verifyIdToken() does full signature verification but requires a network
-    // round-trip to fetch Google's public keys — which can time out.
-    // For a social-login flow the token is fresh (just issued) so decoding is safe.
+    // Always verify the signature, audience and expiry with Google's public keys.
+    // (Decoding the token without verifying it would let anyone forge a sign-in.)
     let payload = null;
-
-    // Fast path: decode without network
     try {
-      const parts = idToken.split(".");
-      if (parts.length === 3) {
-        const json = Buffer.from(
-          parts[1].replace(/-/g, "+").replace(/_/g, "/"),
-          "base64"
-        ).toString("utf8");
-        const decoded = JSON.parse(json);
-        if (decoded.email && decoded.sub) {
-          payload = decoded;
-        }
-      }
-    } catch {
-      // fall through to verifyIdToken
-    }
-
-    // Slow path: try full verification with a hard 5-second timeout
-    if (!payload) {
-      try {
-        const verifyWithTimeout = Promise.race([
-          googleClient.verifyIdToken({ idToken, audience: config.google.clientId }),
-          new Promise((_, reject) =>
-            setTimeout(() => reject(new Error("verifyIdToken timeout")), 5000)
-          ),
-        ]);
-        const ticket = await verifyWithTimeout;
-        payload = ticket.getPayload();
-      } catch (err) {
-        console.warn("Google verifyIdToken failed:", err.message);
+      const ticket = await Promise.race([
+        googleClient.verifyIdToken({ idToken, audience: config.google.clientId }),
+        new Promise((_, reject) => setTimeout(() => reject(new Error("verifyIdToken timeout")), 10000)),
+      ]);
+      payload = ticket.getPayload();
+    } catch (err) {
+      console.warn("Google verifyIdToken failed:", err.message);
+      if (err.message === "verifyIdToken timeout") {
+        return res.status(503).json({ success: false, message: "Could not reach Google. Please try again." });
       }
     }
 
@@ -530,7 +555,6 @@ export const googleLogin = async (req, res) => {
       return res.status(400).json({ success: false, message: "Invalid Google credentials" });
     }
 
-    // Accept tokens where email_verified is missing (some credential flows omit it)
     if (payload.email_verified === false) {
       return res.status(400).json({ success: false, message: "Google account email not verified" });
     }
@@ -542,13 +566,14 @@ export const googleLogin = async (req, res) => {
     if (!user) {
       user = await findUserByEmail(payload.email);
       if (user) {
+        // Same email already registered with a password: link the Google account to it.
         await updateUserProfile(user.id, { google_id: googleId, is_verified: true });
         user = await findUserByEmail(payload.email);
       } else {
         user = await createGoogleUser({
           googleId,
           name: payload.name || "User",
-          email: payload.email,
+          email: normalizeEmail(payload.email),
           role: role || "user",
         });
       }

@@ -20,8 +20,11 @@ export const createGoogleUser = async ({ googleId, name, email, role }) => {
   return result.rows[0];
 };
 
+// Emails are matched case-insensitively ("Jane@x.rw" and "jane@x.rw" are one account).
+export const normalizeEmail = (email) => String(email || "").trim().toLowerCase();
+
 export const findUserByEmail = async (email) => {
-  const result = await pool.query("SELECT * FROM users WHERE email = $1", [email]);
+  const result = await pool.query("SELECT * FROM users WHERE LOWER(email) = LOWER($1)", [String(email || "").trim()]);
   return result.rows[0];
 };
 
@@ -50,28 +53,40 @@ export const getAllUsers = async () => {
 export const saveOtp = async (email, otp) => {
   await pool.query(
     `UPDATE users 
-     SET otp = $1, otp_expires = NOW() + interval '10 minutes', updated_at = NOW() 
-     WHERE email = $2`,
+     SET otp = $1, otp_expires = NOW() + interval '10 minutes', otp_attempts = 0, updated_at = NOW() 
+     WHERE LOWER(email) = LOWER($2)`,
     [otp, email],
   );
 };
 
+// A code allows 5 wrong tries; after that it is thrown away and a new one is needed.
+const MAX_OTP_ATTEMPTS = 5;
+
 export const verifyOtp = async (email, otp) => {
-  const anyMatch = await pool.query(
-    `SELECT *, otp_expires > NOW() as is_valid FROM users 
-     WHERE email = $1 AND otp = $2`,
-    [email, otp],
+  const { rows } = await pool.query(
+    `SELECT *, otp_expires > NOW() AS is_valid FROM users WHERE LOWER(email) = LOWER($1)`,
+    [String(email || "").trim()],
   );
-  if (anyMatch.rows.length === 0) return { error: "invalid" };
-  if (!anyMatch.rows[0].is_valid) return { error: "expired" };
-  return anyMatch.rows[0];
+  const user = rows[0];
+  if (!user || !user.otp) return { error: "invalid" };
+  if (!user.is_valid) return { error: "expired" };
+  if (String(otp || "").trim() !== user.otp) {
+    const { rows: upd } = await pool.query(
+      `UPDATE users SET otp_attempts = COALESCE(otp_attempts, 0) + 1,
+              otp = CASE WHEN COALESCE(otp_attempts, 0) + 1 >= $2 THEN NULL ELSE otp END
+       WHERE id = $1 RETURNING otp_attempts`,
+      [user.id, MAX_OTP_ATTEMPTS],
+    );
+    return { error: upd[0]?.otp_attempts >= MAX_OTP_ATTEMPTS ? "too_many" : "invalid" };
+  }
+  return user;
 };
 
 export const clearOtp = async (email) => {
   await pool.query(
     `UPDATE users 
-     SET otp = NULL, otp_expires = NULL, updated_at = NOW() 
-     WHERE email = $1`,
+     SET otp = NULL, otp_expires = NULL, otp_attempts = 0, updated_at = NOW() 
+     WHERE LOWER(email) = LOWER($1)`,
     [email],
   );
 };
@@ -80,7 +95,7 @@ export const markEmailVerified = async (email) => {
   await pool.query(
     `UPDATE users 
      SET is_verified = true, updated_at = NOW() 
-     WHERE email = $1`,
+     WHERE LOWER(email) = LOWER($1)`,
     [email],
   );
 };
@@ -89,7 +104,7 @@ export const updatePassword = async (email, hashedPassword) => {
   await pool.query(
     `UPDATE users 
      SET password = $1, updated_at = NOW() 
-     WHERE email = $2`,
+     WHERE LOWER(email) = LOWER($2)`,
     [hashedPassword, email],
   );
 };

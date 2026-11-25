@@ -77,12 +77,16 @@ export function AuthProvider({ children }) {
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({ email: String(email || '').trim(), password }),
     });
-    const data = await response.json();
+    const data = await response.json().catch(() => ({}));
 
     if (!response.ok) {
-      throw new Error(data.message || 'Login failed');
+      // Keep the server's code (e.g. EMAIL_NOT_VERIFIED) so the page can show the right next step.
+      const err = new Error(data.message || 'Login failed');
+      err.code = data.code;
+      err.email = data.email;
+      throw err;
     }
 
     // Prepend backend URL to avatar path if it's a relative path

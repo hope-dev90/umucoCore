@@ -17,6 +17,7 @@ export default function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [needsConfirm, setNeedsConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
 
   if (user) return <Navigate to={from} replace />;
@@ -24,16 +25,21 @@ export default function Login() {
   const submit = async (e) => {
     e.preventDefault();
     setError('');
+    setNeedsConfirm(false);
     setBusy(true);
     try {
       await login(email, password);
       navigate(from, { replace: true });
     } catch (err) {
       setError(err.message);
+      setNeedsConfirm(err.code === 'EMAIL_NOT_VERIFIED');
     } finally {
       setBusy(false);
     }
   };
+
+  // Codes, confirmation and password resets run on UmucoCore.rw (one account for both sites).
+  const umucoLogin = (extra = '') => `${UMUCO_URL}/login?email=${encodeURIComponent(email.trim())}${extra}`;
 
   const input = 'w-full px-4 py-3 rounded-xl border border-[#EADBC8] bg-[#FDFBF7] text-sm outline-none focus:border-[#8D493A]';
   return (
@@ -51,7 +57,17 @@ export default function Login() {
             {t('login.password')}
             <input type="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} className={`${input} mt-1.5`} />
           </label>
-          {error && <p className="text-sm text-[#8D493A] bg-[#FCDFD3]/50 rounded-lg px-3 py-2" role="alert">{error}</p>}
+          {error && (
+            <p className="text-sm text-[#8D493A] bg-[#FCDFD3]/50 rounded-lg px-3 py-2" role="alert">
+              {error}
+              {needsConfirm && (
+                <>
+                  {' '}<a href={umucoLogin()} className="font-semibold underline">{t('login.confirmOnUmuco')}</a>
+                </>
+              )}
+            </p>
+          )}
+          <a href={umucoLogin('&reset=1')} className="-mt-1 self-end text-xs font-semibold text-[#8D493A] hover:underline">{t('login.forgot')}</a>
           <button disabled={busy} className="mt-1 bg-[#8D493A] hover:bg-[#3E2723] disabled:opacity-60 text-[#FDFBF7] py-3 rounded-[25px] text-sm font-semibold transition-colors">
             {busy ? t('login.submitting') : t('login.submit')}
           </button>

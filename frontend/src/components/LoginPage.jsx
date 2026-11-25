@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { Mail, Lock, Eye, EyeOff, ArrowLeft, ShieldCheck, ArrowUpRight } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { Mail, Lock, Eye, EyeOff, ArrowLeft, ShieldCheck, ArrowUpRight, CheckCircle2 } from 'lucide-react';
 import { GoogleLogin } from '@react-oauth/google';
 import authLeftBg from '../assets/tra.png';
 import authLeftBg2 from '../assets/tradi.jpg';
@@ -154,28 +154,95 @@ function LeftSlideshow() {
 
 function LoginPage({ onNavigate, onLoginSuccess, isGovLogin = false }) {
   const { t, language } = useLanguage();
-  const { login, googleLogin } = useAuth();
+  const { login, googleLogin, completeLogin } = useAuth();
+  // t() echoes the key back when a string is missing; fall back to English then.
+  const tx = (key, fallback) => { const v = t(key); return !v || v === key ? fallback : v; };
+
+  // ?reset=1&email=... opens "Forgot password" directly (used by Mining.UmucoCore).
+  const params = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
+  const linkedEmail = params?.get('email') || '';
 
   const [showPassword, setShowPassword] = useState(false);
-  const [isForgotPassword, setIsForgotPassword] = useState(false);
+  const [isForgotPassword, setIsForgotPassword] = useState(params?.get('reset') === '1');
+  const [isVerifyingEmail, setIsVerifyingEmail] = useState(false); // signed in with an unconfirmed email
   const [verificationStep, setVerificationStep] = useState('email');
-  const [resetEmail, setResetEmail] = useState('');
+  const [resetEmail, setResetEmail] = useState(linkedEmail);
   const [verificationCode, setVerificationCode] = useState(['', '', '', '', '', '']);
-  const [formData, setFormData] = useState({ email: '', password: '', rememberMe: false });
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmNewPassword, setConfirmNewPassword] = useState('');
+  const [formData, setFormData] = useState({ email: linkedEmail, password: '', rememberMe: false });
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+  const [resendIn, setResendIn] = useState(0);
+  const resendTimer = useRef(null);
+
+  useEffect(() => () => clearInterval(resendTimer.current), []);
+
+  const startResendCooldown = () => {
+    clearInterval(resendTimer.current);
+    setResendIn(30);
+    resendTimer.current = setInterval(() => {
+      setResendIn((s) => {
+        if (s <= 1) { clearInterval(resendTimer.current); return 0; }
+        return s - 1;
+      });
+    }, 1000);
+  };
+
+  const postJson = async (path, body) => {
+    const response = await fetch(apiUrl(path), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.message || 'Something went wrong. Please try again.');
+    return data;
+  };
+
+  const resetCodeInputs = () => setVerificationCode(['', '', '', '', '', '']);
+
+  const backToSignIn = (email) => {
+    setIsForgotPassword(false);
+    setIsVerifyingEmail(false);
+    setVerificationStep('email');
+    resetCodeInputs();
+    setNewPassword('');
+    setConfirmNewPassword('');
+    setError('');
+    if (email) setFormData((prev) => ({ ...prev, email, password: '' }));
+  };
+
+  const openForgotPassword = () => {
+    setIsForgotPassword(true);
+    setVerificationStep('email');
+    setResetEmail(formData.email.trim());
+    resetCodeInputs();
+    setError('');
+    setNotice('');
+  };
 
   const handleInputChange = (e) => {
     const { name, value, type, checked } = e.target;
     setFormData(prev => ({ ...prev, [name]: type === 'checkbox' ? checked : value }));
   };
 
+  // Accepts one digit per box, or several at once (fast typing, SMS/email autofill),
+  // spreading them across the following boxes.
   const handleCodeChange = (element, index) => {
-    if (isNaN(element.value)) return false;
+    const digits = element.value.replace(/\D/g, '');
     const newCode = [...verificationCode];
-    newCode[index] = element.value;
+    if (!digits) {
+      newCode[index] = '';
+      setVerificationCode(newCode);
+      return;
+    }
+    digits.slice(0, 6 - index).split('').forEach((d, i) => { newCode[index + i] = d; });
     setVerificationCode(newCode);
-    if (element.nextSibling && element.value) element.nextSibling.focus();
+    const inputs = element.parentElement?.querySelectorAll('input');
+    const next = Math.min(index + digits.length, 5);
+    if (inputs && inputs[next]) inputs[next].focus();
   };
 
   const handleKeyDown = (e, index) => {
@@ -209,9 +276,47 @@ function LoginPage({ onNavigate, onLoginSuccess, isGovLogin = false }) {
         onNavigate('dashboard');
       }
     } catch (err) {
+      if (err?.code === 'EMAIL_NOT_VERIFIED') {
+        setIsVerifyingEmail(true);
+        resetCodeInputs();
+        setNotice(tx('auth.verifyNotice', `We sent a 6-digit code to ${err.email || formData.email}. Enter it to finish signing in.`));
+        startResendCooldown();
+        return;
+      }
       setError(err?.message || 'Unable to sign in. Please try again.');
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const handleVerifyEmailSubmit = async (e) => {
+    e.preventDefault();
+    const code = verificationCode.join('');
+    if (code.length !== 6) { setError(tx('auth.enterAllDigits', 'Enter all 6 digits.')); return; }
+    setIsLoading(true);
+    setError('');
+    try {
+      const data = await postJson('/auth/verify-email', { email: formData.email.trim(), otp: code });
+      const signedIn = completeLogin(data.token, data.user);
+      if (onLoginSuccess) onLoginSuccess(signedIn);
+      else onNavigate('dashboard');
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const resendVerificationCode = async () => {
+    if (resendIn > 0) return;
+    setError('');
+    try {
+      await postJson('/auth/resend-otp', { email: formData.email.trim() });
+      setNotice(tx('auth.codeResent', 'A new code is on its way. Check your inbox and spam folder.'));
+      resetCodeInputs();
+      startResendCooldown();
+    } catch (err) {
+      setError(err.message);
     }
   };
 
@@ -247,18 +352,11 @@ function LoginPage({ onNavigate, onLoginSuccess, isGovLogin = false }) {
     setIsLoading(true);
 
     try {
-      const response = await fetch(apiUrl('/auth/forgot-password'), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: resetEmail }),
-      });
-
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        throw new Error(data.message || 'Failed to send reset code');
-      }
-
+      await postJson('/auth/forgot-password', { email: resetEmail.trim() });
+      resetCodeInputs();
+      setNotice(tx('auth.reset.codeSent', 'If an account uses this email, a 6-digit code is on its way. It expires in 10 minutes.'));
       setVerificationStep('code');
+      startResendCooldown();
     } catch (err) {
       setError(err?.message || 'Failed to send reset code. Please try again.');
     } finally {
@@ -266,9 +364,36 @@ function LoginPage({ onNavigate, onLoginSuccess, isGovLogin = false }) {
     }
   };
 
-  const handleCodeSubmit = (e) => {
+  const resendResetCode = async () => {
+    if (resendIn > 0) return;
+    setError('');
+    try {
+      await postJson('/auth/forgot-password', { email: resetEmail.trim() });
+      setNotice(tx('auth.codeResent', 'A new code is on its way. Check your inbox and spam folder.'));
+      resetCodeInputs();
+      startResendCooldown();
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
+  const handleCodeSubmit = async (e) => {
     e.preventDefault();
-    if (verificationCode.join('').length === 6) setVerificationStep('success');
+    setError('');
+    const code = verificationCode.join('');
+    if (code.length !== 6) { setError(tx('auth.enterAllDigits', 'Enter all 6 digits.')); return; }
+    if (newPassword.length < 8) { setError(tx('auth.passwordTooShort', 'Use at least 8 characters for the new password.')); return; }
+    if (newPassword !== confirmNewPassword) { setError(tx('auth.passwordsDontMatch', 'The two passwords do not match.')); return; }
+    setIsLoading(true);
+    try {
+      await postJson('/auth/reset-password', { email: resetEmail.trim(), otp: code, newPassword });
+      setNotice('');
+      setVerificationStep('success');
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const govTitle =
@@ -325,7 +450,48 @@ function LoginPage({ onNavigate, onLoginSuccess, isGovLogin = false }) {
         </div>
 
         <div className="relative w-full max-w-md mx-auto my-auto">
-          {!isForgotPassword ? (
+          {isVerifyingEmail ? (
+            <>
+              <div className="login-rise text-left mb-8" style={{ '--i': 0 }}>
+                <button type="button" onClick={() => backToSignIn()}
+                  className="inline-flex items-center space-x-2 text-xs font-semibold text-[#8D493A] hover:text-[#3E2723] mb-4 transition-colors">
+                  <ArrowLeft className="w-4 h-4" /><span>{tx('auth.backToSignIn', 'Back to sign in')}</span>
+                </button>
+                <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-[#8D493A] mb-2">{tx('auth.verifyEmail', 'Confirm your email')}</h1>
+                <p className="text-xs md:text-sm text-[#6F5B55]">{tx('auth.enterCode', 'Enter the 6-digit code sent to')} {formData.email.trim()}.</p>
+              </div>
+              {notice && !error && (
+                <p className="login-rise mb-4 rounded-2xl border border-[#EADBC8] bg-white px-4 py-3 text-xs leading-relaxed text-[#5F5650]" role="status" style={{ '--i': 0 }}>{notice}</p>
+              )}
+              {error && (
+                <p className="login-rise mb-4 rounded-2xl border border-[#E8C9BE] bg-[#FCEFEA] px-4 py-3 text-xs leading-relaxed text-[#8D493A]" role="alert" style={{ '--i': 0 }}>{error}</p>
+              )}
+              <form onSubmit={handleVerifyEmailSubmit} className="space-y-6">
+                <div className="login-rise text-left" style={{ '--i': 1 }}>
+                  <div className="flex justify-between gap-2 max-w-sm mx-auto" onPaste={handleOtpPaste}>
+                      {verificationCode.map((data, index) => (
+                        <input key={index} type="text" inputMode="numeric" autoComplete={index === 0 ? 'one-time-code' : 'off'} name="code" maxLength="6" value={data}
+                          aria-label={`${tx('auth.verificationCode', 'Verification code')} ${index + 1}`}
+                          onChange={(e) => handleCodeChange(e.target, index)}
+                          onKeyDown={(e) => handleKeyDown(e, index)}
+                          onFocus={(e) => e.target.select()}
+                          className="w-12 h-12 bg-white border border-[#EADBC8] rounded-2xl text-center text-sm font-bold text-[#2C1A14] shadow-[0_1px_2px_rgba(44,26,20,0.04)] focus:outline-none focus:border-[#8D493A] focus:ring-4 focus:ring-[#8D493A]/10 transition-all duration-200" />
+                      ))}
+                    </div>
+                </div>
+                <button type="submit" disabled={isLoading} className="login-rise w-full bg-[#8D493A] hover:bg-[#3E2723] disabled:opacity-70 text-white py-3.5 px-4 rounded-2xl font-semibold text-xs tracking-widest uppercase transition-all duration-200 shadow-[0_10px_24px_-12px_rgba(141,73,58,0.65)] hover:-translate-y-0.5" style={{ '--i': 2 }}>
+                  {isLoading ? tx('auth.loading.verifying', 'Checking...') : tx('auth.confirmAndSignIn', 'Confirm and sign in')}
+                </button>
+                  <p className="text-center text-xs text-[#6F5B55]">
+                    {tx('auth.noCode', 'No email?')}{' '}
+                    <button type="button" onClick={resendVerificationCode} disabled={resendIn > 0}
+                      className="font-bold text-[#8D493A] hover:underline disabled:text-neutral-400 disabled:no-underline bg-transparent border-none p-0">
+                      {resendIn > 0 ? tx('auth.resendIn', 'Resend in {seconds}s').replace('{seconds}', resendIn) : tx('auth.resendOtp', 'Resend code')}
+                    </button>
+                  </p>
+              </form>
+            </>
+          ) : !isForgotPassword ? (
             <>
               <div className="login-rise text-left mb-8" style={{ '--i': 0 }}>
                 <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-[#8D493A] mb-2 font-sans">
@@ -365,7 +531,7 @@ function LoginPage({ onNavigate, onLoginSuccess, isGovLogin = false }) {
                             Need help?{' '}
                             <button
                               type="button"
-                              onClick={() => { setIsForgotPassword(true); setVerificationStep('email'); setError(''); }}
+                              onClick={openForgotPassword}
                               className="font-bold bg-transparent border-none p-0 cursor-pointer hover:underline"
                               style={{ color: '#6b3e26' }}
                             >
@@ -401,7 +567,7 @@ function LoginPage({ onNavigate, onLoginSuccess, isGovLogin = false }) {
                     <label className="text-[10px] font-bold text-[#2C1A14] tracking-wider uppercase">{t('auth.labelPassword') || 'Password'}</label>
                     <button
                       type="button"
-                      onClick={() => { setIsForgotPassword(true); setVerificationStep('email'); setError(''); }}
+                      onClick={openForgotPassword}
                       className="text-[10px] font-bold text-[#8D493A] hover:underline focus:outline-none"
                     >
                       {t('auth.forgotPassword') || 'Forgot password?'}
@@ -505,17 +671,23 @@ function LoginPage({ onNavigate, onLoginSuccess, isGovLogin = false }) {
           ) : (
             <>
               <div className="login-rise text-left mb-8" style={{ '--i': 0 }}>
-                <button onClick={() => { setIsForgotPassword(false); setError(''); }}
+                <button type="button" onClick={() => backToSignIn()}
                   className="inline-flex items-center space-x-2 text-xs font-semibold text-[#8D493A] hover:text-[#3E2723] mb-4 transition-colors">
                   <ArrowLeft className="w-4 h-4" /><span>{t('auth.backToSignIn') || 'Back to Sign In'}</span>
                 </button>
                 <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-[#8D493A] mb-2">{t('auth.resetPassword') || 'Reset Password'}</h1>
                 <p className="text-xs md:text-sm text-[#6F5B55]">
-                  {verificationStep === 'email' && (t('auth.reset.emailLabel') || "Enter your verified account email to receive a verification code.")}
-                  {verificationStep === 'code' && `${t('auth.enterCode') || 'Enter the 6-digit code sent to'} ${resetEmail}.`}
-                  {verificationStep === 'success' && (t('auth.reset.successLabel') || "Your verification is complete.")}
+                  {verificationStep === 'email' && tx('auth.reset.emailLabel', 'Enter the email you sign in with. We will send you a 6-digit code.')}
+                  {verificationStep === 'code' && `${tx('auth.reset.codeLabel', 'Enter the code sent to')} ${resetEmail.trim()} ${tx('auth.reset.andNewPassword', 'and choose a new password.')}`}
+                  {verificationStep === 'success' && tx('auth.reset.successLabel', 'Your password has been changed.')}
                 </p>
               </div>
+              {notice && !error && verificationStep !== 'success' && (
+                <p className="login-rise mb-4 rounded-2xl border border-[#EADBC8] bg-white px-4 py-3 text-xs leading-relaxed text-[#5F5650]" role="status" style={{ '--i': 0 }}>{notice}</p>
+              )}
+              {error && (
+                <p className="login-rise mb-4 rounded-2xl border border-[#E8C9BE] bg-[#FCEFEA] px-4 py-3 text-xs leading-relaxed text-[#8D493A]" role="alert" style={{ '--i': 0 }}>{error}</p>
+              )}
 
               {verificationStep === 'email' && (
                 <form onSubmit={handleEmailSubmit} className="space-y-5">
@@ -531,20 +703,21 @@ function LoginPage({ onNavigate, onLoginSuccess, isGovLogin = false }) {
                   </div>
                   <button type="submit"
                     disabled={isLoading}
-                    className="login-rise w-full bg-[#8D493A] hover:bg-[#3E2723] text-white py-3.5 px-4 rounded-2xl font-semibold text-xs tracking-widest uppercase transition-all duration-200 shadow-[0_10px_24px_-12px_rgba(141,73,58,0.65)] hover:-translate-y-0.5"
+                    className="login-rise w-full bg-[#8D493A] hover:bg-[#3E2723] disabled:opacity-70 text-white py-3.5 px-4 rounded-2xl font-semibold text-xs tracking-widest uppercase transition-all duration-200 shadow-[0_10px_24px_-12px_rgba(141,73,58,0.65)] hover:-translate-y-0.5"
                     style={{ '--i': 2 }}>
-                    {isLoading ? 'Sending...' : (t('auth.reset.sendCode') || 'Send Code')}
+                    {isLoading ? tx('auth.sending', 'Sending...') : tx('auth.reset.sendCode', 'Send code')}
                   </button>
                 </form>
               )}
 
               {verificationStep === 'code' && (
-                <form onSubmit={handleCodeSubmit} className="space-y-6">
+                <form onSubmit={handleCodeSubmit} className="space-y-5">
                   <div className="login-rise text-left" style={{ '--i': 1 }}>
-                    <label className="block text-[10px] font-bold text-[#2C1A14] tracking-wider uppercase mb-3 text-center">{t('auth.verificationCode') || 'Verification Code'}</label>
+                    <label className="block text-[10px] font-bold text-[#2C1A14] tracking-wider uppercase mb-3 text-center">{tx('auth.verificationCode', 'Verification code')}</label>
                     <div className="flex justify-between gap-2 max-w-sm mx-auto" onPaste={handleOtpPaste}>
                       {verificationCode.map((data, index) => (
-                        <input key={index} type="text" name="code" maxLength="1" value={data}
+                        <input key={index} type="text" inputMode="numeric" autoComplete={index === 0 ? 'one-time-code' : 'off'} name="code" maxLength="6" value={data}
+                          aria-label={`${tx('auth.verificationCode', 'Verification code')} ${index + 1}`}
                           onChange={(e) => handleCodeChange(e.target, index)}
                           onKeyDown={(e) => handleKeyDown(e, index)}
                           onFocus={(e) => e.target.select()}
@@ -552,24 +725,52 @@ function LoginPage({ onNavigate, onLoginSuccess, isGovLogin = false }) {
                       ))}
                     </div>
                   </div>
-                  <button type="submit"
-                    className="login-rise w-full bg-[#8D493A] hover:bg-[#3E2723] text-white py-3.5 px-4 rounded-2xl font-semibold text-xs tracking-widest uppercase transition-all duration-200 shadow-[0_10px_24px_-12px_rgba(141,73,58,0.65)] hover:-translate-y-0.5"
-                    style={{ '--i': 2 }}>
-                    {t('auth.reset.verifyCode') || 'Verify Code'}
+                  <div className="login-rise relative text-left" style={{ '--i': 2 }}>
+                    <label htmlFor="new-password" className="block text-[10px] font-bold text-[#2C1A14] tracking-wider uppercase mb-1.5">{tx('auth.newPassword', 'New password')}</label>
+                    <div className="relative">
+                      <input id="new-password" type={showPassword ? 'text' : 'password'} autoComplete="new-password" minLength={8} required
+                        value={newPassword} onChange={(e) => setNewPassword(e.target.value)}
+                        placeholder={tx('auth.newPasswordHint', 'At least 8 characters')}
+                        className="w-full bg-white border border-[#EADBC8] rounded-2xl pl-10 pr-10 py-3 text-xs text-[#2C1A14] placeholder-neutral-400 shadow-[0_1px_2px_rgba(44,26,20,0.04)] focus:outline-none focus:border-[#8D493A] focus:ring-4 focus:ring-[#8D493A]/10 transition-all duration-200" />
+                      <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400"><Lock className="w-4 h-4" /></span>
+                      <button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? tx('auth.hidePassword', 'Hide password') : tx('auth.showPassword', 'Show password')}
+                        className="absolute right-3.5 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-600 focus:outline-none">
+                        {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      </button>
+                    </div>
+                  </div>
+                  <div className="login-rise relative text-left" style={{ '--i': 3 }}>
+                    <label htmlFor="confirm-new-password" className="block text-[10px] font-bold text-[#2C1A14] tracking-wider uppercase mb-1.5">{tx('auth.confirmNewPassword', 'Repeat new password')}</label>
+                    <div className="relative">
+                      <input id="confirm-new-password" type={showPassword ? 'text' : 'password'} autoComplete="new-password" minLength={8} required
+                        value={confirmNewPassword} onChange={(e) => setConfirmNewPassword(e.target.value)}
+                        className="w-full bg-white border border-[#EADBC8] rounded-2xl pl-10 pr-10 py-3 text-xs text-[#2C1A14] placeholder-neutral-400 shadow-[0_1px_2px_rgba(44,26,20,0.04)] focus:outline-none focus:border-[#8D493A] focus:ring-4 focus:ring-[#8D493A]/10 transition-all duration-200" />
+                      <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400"><Lock className="w-4 h-4" /></span>
+                    </div>
+                  </div>
+                  <button type="submit" disabled={isLoading} className="login-rise w-full bg-[#8D493A] hover:bg-[#3E2723] disabled:opacity-70 text-white py-3.5 px-4 rounded-2xl font-semibold text-xs tracking-widest uppercase transition-all duration-200 shadow-[0_10px_24px_-12px_rgba(141,73,58,0.65)] hover:-translate-y-0.5" style={{ '--i': 4 }}>
+                    {isLoading ? tx('auth.saving', 'Saving...') : tx('auth.reset.save', 'Save new password')}
                   </button>
+                  <p className="text-center text-xs text-[#6F5B55]">
+                    {tx('auth.noCode', 'No email?')}{' '}
+                    <button type="button" onClick={resendResetCode} disabled={resendIn > 0}
+                      className="font-bold text-[#8D493A] hover:underline disabled:text-neutral-400 disabled:no-underline bg-transparent border-none p-0">
+                      {resendIn > 0 ? tx('auth.resendIn', 'Resend in {seconds}s').replace('{seconds}', resendIn) : tx('auth.resendOtp', 'Resend code')}
+                    </button>
+                  </p>
                 </form>
               )}
 
               {verificationStep === 'success' && (
                 <div className="login-rise bg-[#FCDFD3]/15 border border-[#EADBC8]/30 rounded-2xl p-6 flex flex-col items-center text-center shadow-[0_16px_32px_-20px_rgba(44,26,20,0.25)]" style={{ '--i': 1 }}>
                   <div className="w-12 h-12 bg-[#8D493A]/20 rounded-full flex items-center justify-center mb-3">
-                    <ShieldCheck className="w-6 h-6 text-[#8D493A]" />
+                    <CheckCircle2 className="w-6 h-6 text-[#8D493A]" />
                   </div>
-                  <p className="text-sm font-bold text-[#8D493A] mb-1">{t('auth.success.identityVerified') || 'Identity Verified'}</p>
+                  <p className="text-sm font-bold text-[#8D493A] mb-1">{tx('auth.reset.doneTitle', 'Password changed')}</p>
                   <p className="text-xs text-[#6F5B55] leading-relaxed max-w-xs">
-                    {t('auth.success.description') || 'Security gateway validation complete. You may now continue inside your secure user instance panel.'}
+                    {tx('auth.reset.doneText', 'Sign in with your new password.')}
                   </p>
-                  <button onClick={() => { setIsForgotPassword(false); setError(''); }}
+                  <button type="button" onClick={() => { setNotice(''); backToSignIn(resetEmail.trim()); }}
                     className="mt-5 w-full bg-[#8D493A] hover:bg-[#3E2723] text-white py-3 px-4 rounded-2xl font-semibold text-xs tracking-wide transition-all duration-200 hover:-translate-y-0.5">
                     {t('auth.reset.backLogin') || 'Return to Log In'}
                   </button>

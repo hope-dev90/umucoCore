@@ -77,12 +77,17 @@ export function AuthProvider({ children }) {
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({ email: String(email || '').trim(), password }),
     });
-    const data = await response.json();
+    const data = await response.json().catch(() => ({}));
 
     if (!response.ok) {
-      throw new Error(data.message || 'Login failed');
+      // Keep the server's code (e.g. EMAIL_NOT_VERIFIED) so the page can show the right next step.
+      const err = new Error(data.message || 'Login failed');
+      err.code = data.code;
+      err.email = data.email;
+      err.status = response.status;
+      throw err;
     }
 
     // Prepend backend URL to avatar path if it's a relative path
@@ -140,6 +145,14 @@ export function AuthProvider({ children }) {
     return { success: true, user: mergedUser };
   }, []);
 
+  // Sign in with a token the server already issued (e.g. after confirming an email code).
+  const completeLogin = useCallback((token, nextUser) => {
+    localStorage.setItem('token', token);
+    const merged = { ...nextUser, profileImage: assetUrl(nextUser?.avatar) || null };
+    setUser(merged);
+    return merged;
+  }, []);
+
   const logout = useCallback(() => {
     localStorage.clear();
     setUser(null);
@@ -151,10 +164,11 @@ export function AuthProvider({ children }) {
     login,
     register,
     googleLogin,
+    completeLogin,
     logout,
     updateUser,
     getToken,
-  }), [user, loading, login, register, googleLogin, logout, updateUser, getToken]);
+  }), [user, loading, login, register, googleLogin, completeLogin, logout, updateUser, getToken]);
 
   return (
     <AuthContext.Provider value={value}>

@@ -481,12 +481,20 @@ function SignUpPage({ onNavigate }) {
     setFormData(prev => ({ ...prev, [name]: type === 'checkbox' ? checked : value }));
   };
 
+  // Accepts one digit per box, or several at once (fast typing, SMS/email autofill).
   const handleCodeChange = (element, index) => {
-    if (isNaN(element.value)) return false;
+    const digits = element.value.replace(/\D/g, '');
     const newCode = [...verificationCode];
-    newCode[index] = element.value;
+    if (!digits) {
+      newCode[index] = '';
+      setVerificationCode(newCode);
+      return;
+    }
+    digits.slice(0, 6 - index).split('').forEach((d, i) => { newCode[index + i] = d; });
     setVerificationCode(newCode);
-    if (element.nextSibling && element.value) element.nextSibling.focus();
+    const inputs = element.parentElement?.querySelectorAll('input');
+    const next = Math.min(index + digits.length, 5);
+    if (inputs && inputs[next]) inputs[next].focus();
   };
 
   const handleKeyDown = (e, index) => {
@@ -951,7 +959,7 @@ function SignUpPage({ onNavigate }) {
                         key={index}
                         type="text"
                         name="code"
-                        maxLength="1"
+                        maxLength="6"
                         value={data}
                         onChange={(e) => handleCodeChange(e.target, index)}
                         onKeyDown={(e) => handleKeyDown(e, index)}

@@ -243,6 +243,8 @@ const en = {
   'login.noAccount': 'No account yet?',
   'login.signupOnUmuco': 'Create one on UmucoCore.rw',
   'login.or': 'or',
+  'login.forgot': 'Forgot password?',
+  'login.confirmOnUmuco': 'Enter the code on UmucoCore.rw',
 
   'chat.title': 'Mining Guide',
   'chat.greeting': 'Hello! Ask me about Rwanda’s rocks, minerals, geology or mining.',
@@ -613,6 +615,8 @@ const fr = {
   'login.noAccount': 'Pas encore de compte ?',
   'login.signupOnUmuco': 'Créez-en un sur UmucoCore.rw',
   'login.or': 'ou',
+  'login.forgot': 'Mot de passe oublié ?',
+  'login.confirmOnUmuco': 'Saisir le code sur UmucoCore.rw',
 
   'chat.title': 'Guide minier',
   'chat.greeting': 'Bonjour ! Posez-moi vos questions sur les roches, minéraux, la géologie ou les mines du Rwanda.',
@@ -951,6 +955,8 @@ const rw = {
   'login.noAccount': 'Nta konti ufite?',
   'login.signupOnUmuco': 'Yifungure kuri UmucoCore.rw',
   'login.or': 'cyangwa',
+  'login.forgot': 'Wibagiwe ijambo ry’ibanga?',
+  'login.confirmOnUmuco': 'Andika kode kuri UmucoCore.rw',
 
   'chat.title': "Umuyobozi w'ubucukuzi",
   'chat.greeting': "Muraho! Mbaza ku mabuye, amabuye y'agaciro, imiterere y'isi cyangwa ubucukuzi mu Rwanda.",
