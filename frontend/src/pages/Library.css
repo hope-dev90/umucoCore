@@ -153,3 +153,124 @@
   .lib-body { grid-template-columns: minmax(0, 1fr); }
   .lib-preview { position: static; }
 }
+
+/* ── Catalogue covers (no copied book covers: title on an imigongo band) ── */
+.lib-cover {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 4px;
+  padding: 12px 12px 12px;
+  color: #FDFBF7;
+  background-color: #8D493A;
+  /* zigzag band along the top, like imigongo relief */
+  background-image:
+    linear-gradient(135deg, rgba(255,255,255,0.16) 25%, transparent 25%),
+    linear-gradient(225deg, rgba(255,255,255,0.16) 25%, transparent 25%);
+  background-size: 18px 18px;
+  background-repeat: repeat-x;
+  background-position: 0 0, 9px 0;
+}
+.lib-cover--online   { background-color: #2F6B3D; }
+.lib-cover--article  { background-color: #5B2A1E; }
+.lib-cover--publisher { background-color: #C88542; }
+
+.lib-cover-type {
+  position: absolute;
+  top: 26px;
+  left: 12px;
+  font-size: 11px;
+  font-weight: 700;
+  opacity: 0.85;
+}
+.lib-cover-title {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.lib-cover-author {
+  font-size: 11px;
+  opacity: 0.85;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lib-book-actions a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--primary);
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 4px;
+  text-decoration: none;
+}
+.lib-book-actions a:hover { background: #fff; }
+
+.lib-count { margin: 8px 2px 0; font-size: 12px; color: var(--text-muted); }
+
+.lib-sources {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 4px 2px 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+.lib-sources svg { flex-shrink: 0; margin-top: 2px; }
+
+.lib-type-tag {
+  display: inline-block;
+  margin-bottom: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.lib-note {
+  margin-top: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #F7F3EE;
+  border: 1px solid var(--border);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+/* catalogue summaries are short: no drop cap, no fade */
+.lib-excerpt--plain { max-height: none; }
+.lib-excerpt--plain::after { display: none; }
+.lib-excerpt--plain p:first-child::first-letter { float: none; font-size: inherit; margin: 0; }
+
+.lib-preview .lib-meta { flex-direction: column; gap: 6px; }
+.lib-preview .lib-meta span { align-items: flex-start; line-height: 1.4; }
+.lib-preview .lib-meta svg { flex-shrink: 0; margin-top: 2px; }
+
+a.lib-read {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-decoration: none;
+}
+
+.lib-hint { margin-top: 8px; font-size: 11px; line-height: 1.45; color: var(--text-muted); }
+
+.lib-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

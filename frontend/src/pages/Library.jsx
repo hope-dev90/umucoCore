@@ -1,10 +1,11 @@
 import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, Award, BookOpen, Clock } from 'lucide-react';
+import { ArrowRight, Award, BookOpen, Clock, ExternalLink, Globe2, Info, Languages } from 'lucide-react';
 import Layout from '../components/Layout';
 import { useLanguage } from '../contexts/LanguageContext';
 import { StoryReadModal } from '../components/Gamification/StoryReadModal';
 import { ALL_STORIES } from '../data/stories';
+import { CATALOG, LANGUAGE_NAMES, catalogLink } from '../data/libraryCatalog';
 import { localizeStory } from '../utils/storyLocalization';
 import { trackView } from '../utils/trackView';
 import proverbsData from '../data/proverbs.json';
@@ -31,6 +32,9 @@ const toText = (content, language) => {
 
 const minutesFor = (text) => Math.max(2, Math.round(text.split(/\s+/).length / 200));
 
+// Search ignores accents and case, so "recit", "récit" and "RÉCIT" all match.
+const fold = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
 export default function Library() {
   const { t, language } = useLanguage();
   const navigate = useNavigate();
@@ -53,6 +57,7 @@ export default function Library() {
         shelf: SHELF_FOR_CATEGORY[raw.explorerCategory] || 'folklore',
         excerpt: body.split(/\n\s*\n/)[0] || story.desc,
         desc: story.desc,
+        searchText: `${story.title} ${story.category} ${story.desc} ${raw.title}`,
         minutes: minutesFor(body),
         xp: raw.xpReward ?? 50,
         story: raw,
@@ -67,30 +72,64 @@ export default function Library() {
       subtitle: t('library.proverbsSubtitle', { count: proverbs.length }),
       image: bookImg,
       shelf: 'folklore',
-      excerpt: proverbs.slice(0, 4).map((p) => `${p.rw} — ${language === 'fr' && p.fr ? p.fr : p.en}`).join('\n'),
+      excerpt: proverbs.slice(0, 4).map((p) => `${p.rw}: ${language === 'fr' && p.fr ? p.fr : p.en}`).join('\n'),
       desc: t('library.proverbsDesc'),
+      searchText: `${t('library.proverbsTitle')} imigani proverbs proverbes`,
       minutes: Math.max(5, Math.round(proverbs.length / 6)),
       xp: null,
     };
 
-    return [proverbBook, ...storyBooks];
+    // Researched books, articles and free online collections (data/libraryCatalog.js).
+    const catalogBooks = CATALOG.map((item) => {
+      const desc = item.desc[language] || item.desc.en;
+      return {
+        id: item.id,
+        kind: 'catalog',
+        type: item.type,
+        title: item.title,
+        subtitle: [item.author, item.year].filter(Boolean).join(' · '),
+        shelf: item.shelf,
+        excerpt: desc,
+        desc,
+        item,
+        // Every language's description is searchable, so a French or Kinyarwanda
+        // search finds English-only entries too.
+        searchText: [item.title, item.author, item.publisher, item.year, item.translations, item.awards,
+          ...(item.topics || []), ...Object.values(item.desc)].join(' '),
+      };
+    });
+
+    return [proverbBook, ...storyBooks, ...catalogBooks];
   }, [language, t]);
 
   const shelves = [
     { id: 'all', label: t('library.allBooks') },
+    { id: 'free', label: t('library.shelfFree') },
+    { id: 'books', label: t('library.shelfBooks') },
+    { id: 'articles', label: t('library.shelfArticles') },
     { id: 'royal', label: t('library.royalChronicles') },
     { id: 'folklore', label: t('library.folkloreProverbs') },
     { id: 'music', label: t('library.musicArts') },
   ];
 
-  const query = topbarSearch.trim().toLowerCase();
+  const query = fold(topbarSearch.trim());
+  const terms = query.split(/\s+/).filter(Boolean);
   const visibleBooks = books.filter((b) => (shelf === 'all' || b.shelf === shelf)
-    && (!query || `${b.title} ${b.subtitle} ${b.desc}`.toLowerCase().includes(query)));
+    && (!terms.length || terms.every((term) => fold(b.searchText).includes(term))));
 
   const selected = books.find((b) => b.id === selectedId) || visibleBooks[0] || books[0];
   const featured = books.filter((b) => b.kind === 'story')[Math.floor(Date.now() / 86400000) % ALL_STORIES.length];
 
+  const actionLabel = (book) => {
+    if (book.kind !== 'catalog') return t('library.read');
+    if (book.type === 'article') return t('library.openArticle');
+    if (book.item.url) return t('library.readFree');
+    if (book.type === 'publisher') return t('library.findBooks');
+    return t('library.findBook');
+  };
+
   const openBook = (book) => {
+    if (book.kind === 'catalog') return; // handled by the link itself
     if (book.kind === 'proverbs') {
       navigate('/listen');
       return;
@@ -99,8 +138,39 @@ export default function Library() {
     trackView({ type: 'Article', itemId: book.id, title: book.title, image: book.image || '', category: book.subtitle || 'Library' });
   };
 
+  const typeLabel = (type) => t(`library.type.${type}`);
+
+  const Cover = ({ book }) => (book.kind === 'catalog' ? (
+    <div className={`lib-cover lib-cover--${book.type}`}>
+      <span className="lib-cover-type">{typeLabel(book.type)}</span>
+      <span className="lib-cover-title">{book.title}</span>
+      {book.item.author && <span className="lib-cover-author">{book.item.author}</span>}
+    </div>
+  ) : (
+    <img src={book.image} alt="" />
+  ));
+
+  const PrimaryAction = ({ book, className }) => (book.kind === 'catalog' ? (
+    <a
+      className={className}
+      href={catalogLink(book.item)}
+      target="_blank"
+      rel="noopener noreferrer"
+      onClick={(e) => e.stopPropagation()}
+    >
+      {actionLabel(book)} <ExternalLink size={12} aria-hidden="true" />
+      <span className="lib-sr">{t('library.opensNewTab')}</span>
+    </a>
+  ) : (
+    <button type="button" className={className} onClick={(e) => { e.stopPropagation(); openBook(book); }}>
+      {actionLabel(book)} {className?.includes('lib-read') && <ArrowRight size={12} aria-hidden="true" />}
+    </button>
+  ));
+
+  const langList = (codes = []) => codes.map((c) => LANGUAGE_NAMES[c]?.[language] || c).join(', ');
+
   return (
-    <Layout searchPlaceholder={t('ui.searchArchive')} searchQuery={topbarSearch} onSearchChange={setTopbarSearch}>
+    <Layout searchPlaceholder={t('library.searchPlaceholder')} searchQuery={topbarSearch} onSearchChange={setTopbarSearch}>
       <div className="ds-page lib">
         <div className="ds-hero-row">
           <section className="ds-hero">
@@ -115,7 +185,7 @@ export default function Library() {
               <span className="ds-pill">{t('library.featured')}</span>
               <small>{featured.subtitle}</small>
               <strong>{featured.title}</strong>
-              <span className="ds-promo-link">{t('library.preview')} →</span>
+              <span className="ds-promo-link">{t('library.preview')} <ArrowRight size={12} aria-hidden="true" /></span>
             </button>
           )}
         </div>
@@ -126,11 +196,12 @@ export default function Library() {
               <span className="ds-section-label">{t('library.categories')}</span>
               <div className="ds-chips">
                 {shelves.map((s) => (
-                  <button key={s.id} type="button" className={`ds-chip ${shelf === s.id ? 'active' : ''}`} onClick={() => setShelf(s.id)}>
+                  <button key={s.id} type="button" className={`ds-chip ${shelf === s.id ? 'active' : ''}`} onClick={() => setShelf(s.id)} aria-pressed={shelf === s.id}>
                     {s.label}
                   </button>
                 ))}
               </div>
+              <p className="lib-count" aria-live="polite">{visibleBooks.length === 1 ? t('library.countOne') : t('library.count', { n: visibleBooks.length })}</p>
             </div>
 
             {visibleBooks.length === 0 ? (
@@ -143,37 +214,58 @@ export default function Library() {
                     className={`lib-book ${selected?.id === book.id ? 'is-selected' : ''}`}
                     onClick={() => setSelectedId(book.id)}
                   >
-                    <div className="lib-book-cover">
-                      <img src={book.image} alt="" />
-                    </div>
+                    <div className="lib-book-cover"><Cover book={book} /></div>
                     <h3>{book.title}</h3>
                     <p>{book.subtitle}</p>
                     <div className="lib-book-actions">
-                      <button type="button" onClick={(e) => { e.stopPropagation(); openBook(book); }}>{t('library.read')}</button>
+                      <PrimaryAction book={book} />
                       <button type="button" onClick={(e) => { e.stopPropagation(); setSelectedId(book.id); }}>{t('library.details')}</button>
                     </div>
                   </article>
                 ))}
               </div>
             )}
+            <p className="lib-sources"><Info size={13} aria-hidden="true" /> {t('library.sourcesNote')}</p>
           </div>
 
           {selected && (
             <aside className="lib-preview">
               <span className="ds-section-label">{t('library.previewLabel')}</span>
               <div className="lib-preview-card">
+                {selected.kind === 'catalog' && <span className="lib-type-tag">{typeLabel(selected.type)}</span>}
                 <h2>{selected.title}</h2>
-                <small>{t('library.knowMore')}</small>
-                <div className="lib-excerpt">
+                {selected.kind === 'catalog' ? (
+                  <small>{[selected.item.author, selected.item.year, selected.item.publisher].filter(Boolean).join(' · ')}</small>
+                ) : (
+                  <small>{t('library.knowMore')}</small>
+                )}
+
+                {selected.kind === 'catalog' && selected.item.sensitive && (
+                  <p className="lib-note">{t('library.sensitiveNote')}</p>
+                )}
+
+                <div className={`lib-excerpt ${selected.kind === 'catalog' ? 'lib-excerpt--plain' : ''}`}>
                   {selected.excerpt.split('\n').filter(Boolean).map((line, i) => <p key={i}>{line}</p>)}
                 </div>
+
                 <div className="lib-meta">
-                  <span><Clock size={13} /> {t('library.minRead', { minutes: selected.minutes })}</span>
-                  {selected.xp ? <span><Award size={13} /> +{selected.xp} XP</span> : <span><BookOpen size={13} /> {t('library.collection')}</span>}
+                  {selected.kind === 'catalog' ? (
+                    <>
+                      <span><Languages size={13} aria-hidden="true" /> {t('library.availableIn')} {langList(selected.item.languages)}</span>
+                      {selected.item.translations && <span><Globe2 size={13} aria-hidden="true" /> {t('library.englishEdition')} {selected.item.translations}</span>}
+                      {selected.item.awards && <span><Award size={13} aria-hidden="true" /> {selected.item.awards}</span>}
+                    </>
+                  ) : (
+                    <>
+                      <span><Clock size={13} aria-hidden="true" /> {t('library.minRead', { minutes: selected.minutes })}</span>
+                      {selected.xp ? <span><Award size={13} aria-hidden="true" /> +{selected.xp} XP</span> : <span><BookOpen size={13} aria-hidden="true" /> {t('library.collection')}</span>}
+                    </>
+                  )}
                 </div>
-                <button type="button" className="ds-btn ds-btn--soft lib-read" onClick={() => openBook(selected)}>
-                  {t('library.read')} <ArrowRight size={12} />
-                </button>
+                <PrimaryAction book={selected} className="ds-btn ds-btn--soft lib-read" />
+                {selected.kind === 'catalog' && !selected.item.url && (
+                  <p className="lib-hint">{t('library.findHint')}</p>
+                )}
               </div>
             </aside>
           )}
