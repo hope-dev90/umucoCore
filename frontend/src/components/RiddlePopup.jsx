@@ -176,27 +176,27 @@ export default function RiddlePopup() {
 
   // ── Labels ──
   const L = {
-    badge:       i18n(language, 'Riddle', 'Devinette', 'Igisakuzo'),
-    askTitle:    i18n(language, 'Riddles await you!', 'Des devinettes vous attendent !', 'Ibisakuzo biraguteye !'),
-    askSub:      i18n(language, 'Are you in the mood for some Rwandan riddles?', 'Êtes-vous prêt pour des devinettes rwandaises ?', 'Urashaka gukina ibisakuzo byo mu Rwanda?'),
-    yes:         i18n(language, "Yes, let's go!", 'Oui, allons-y !', 'Yego, twagiye!'),
-    no:          i18n(language, 'Not now', 'Pas maintenant', 'Oya, nta byonshaka'),
-    maybe:       i18n(language, "I'm not sure — show me", "Je ne sais pas — montrez-moi", 'Simbizi — mbwira'),
-    yourAnswer:  i18n(language, 'Your answer…', 'Votre réponse…', 'Igisubizo cyawe…'),
-    submit:      i18n(language, 'Submit', 'Envoyer', 'Ohereza'),
-    hooray:      i18n(language, '🎉 Hooray! Correct!', '🎉 Bravo ! Bonne réponse !', '🎉 Yegoooo!'),
-    oops:        i18n(language, 'Oops! The answer is:', 'Oups ! La réponse est :', 'Igisubizo ni:'),
-    // Fixed label — "Ngicyo" is shown as-is in every language, with a translated
+    kicker:      i18n(language, 'Igisakuzo', 'Igisakuzo', 'Igisakuzo'),
+    dialog:      i18n(language, 'Rwandan riddle', 'Devinette rwandaise', 'Igisakuzo'),
+    askTitle:    i18n(language, 'Play ibisakuzo?', 'Jouer aux ibisakuzo ?', 'Dukine ibisakuzo?'),
+    askSub:      i18n(language, 'Traditional Rwandan riddles. Guess the answer, or just read them.', 'Devinettes traditionnelles du Rwanda. Devinez la réponse, ou lisez-les simplement.', 'Ibisakuzo bya Kinyarwanda. Kekeranya igisubizo, cyangwa ubisome gusa.'),
+    yes:         i18n(language, "Yes, let's play", 'Oui, jouons', 'Yego, dukine'),
+    no:          i18n(language, 'Not now', 'Pas maintenant', 'Ubu oya'),
+    maybe:       i18n(language, 'Just show me the answers', 'Montrez-moi les réponses', 'Nyereka ibisubizo gusa'),
+    yourAnswer:  i18n(language, 'Your answer', 'Votre réponse', 'Igisubizo cyawe'),
+    submit:      i18n(language, 'Check', 'Vérifier', 'Reba'),
+    hooray:      i18n(language, 'Correct.', 'Bonne réponse.', 'Ni byo.'),
+    oops:        i18n(language, 'The answer is', 'La réponse est', 'Igisubizo ni'),
+    // "Ngicyo" is shown as-is in every language, with a translated
     // tooltip/aria-label so screen readers and non-Kinyarwanda speakers still get the meaning.
     idkLabel:    'Ngicyo',
     idkTitle:    i18n(language, "I don't know", 'Je ne sais pas', 'Ngicyo'),
-    adventure:   i18n(language, 'Continue adventuring →', 'Continuer l\'aventure →', 'Komeza urugendo →'),
-    reveal:      i18n(language, 'Show me the answer', 'Me montrer la réponse', 'Mbwira igisubizo'),
+    adventure:   i18n(language, 'Next riddle', 'Devinette suivante', 'Igisakuzo gikurikira'),
+    reveal:      i18n(language, 'Show the answer', 'Voir la réponse', 'Nyereka igisubizo'),
     answer:      i18n(language, 'Answer', 'Réponse', 'Igisubizo'),
-    close:       i18n(language, 'Dismiss', 'Fermer', 'Funga'),
-    pause:       i18n(language, 'Pause riddles', 'Mettre en pause', 'Hagarika ibisakuzo'),
-    resume:      i18n(language, '▶ Resume riddles', '▶ Reprendre les devinettes', '▶ Subira mu bisakuzo'),
-    paused:      i18n(language, 'Riddles paused', 'Devinettes en pause', 'Ibisakuzo byahagaritswe'),
+    close:       i18n(language, 'Close', 'Fermer', 'Funga'),
+    pause:       i18n(language, 'Pause riddles', 'Mettre les devinettes en pause', 'Hagarika ibisakuzo'),
+    resume:      i18n(language, 'Resume riddles', 'Reprendre les devinettes', 'Subukura ibisakuzo'),
     next:        i18n(language, 'Next riddle', 'Devinette suivante', 'Igisakuzo gikurikira'),
     source:      `#${current?.source_no}`,
   };
@@ -216,13 +216,13 @@ export default function RiddlePopup() {
         className={`riddle-popup${visible ? ' riddle-popup--visible' : ''}${animating ? ' riddle-popup--enter' : ''}`}
         role="dialog"
         aria-modal="true"
-        aria-label={L.badge}
+        aria-label={L.dialog}
       >
         {/* ── PREFERENCE PHASE ── */}
         {phase === 'ask' && (
           <>
             <div className="riddle-popup__header">
-              <span className="riddle-popup__badge">{L.badge}</span>
+              <span className="riddle-popup__kicker">{L.kicker}</span>
               <button className="riddle-popup__close" onClick={dismiss} aria-label={L.close}>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                   <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
@@ -230,7 +230,6 @@ export default function RiddlePopup() {
               </button>
             </div>
             <div className="riddle-popup__ask">
-              <div className="riddle-popup__ask-icon">🎭</div>
               <p className="riddle-popup__ask-title">{L.askTitle}</p>
               <p className="riddle-popup__ask-sub">{L.askSub}</p>
               <div className="riddle-popup__ask-btns">
@@ -246,7 +245,7 @@ export default function RiddlePopup() {
         {phase === 'riddle' && current && (
           <>
             <div className="riddle-popup__header">
-              <span className="riddle-popup__badge">{L.badge}</span>
+              <span className="riddle-popup__kicker">{L.kicker}</span>
               <button className="riddle-popup__close" onClick={dismiss} aria-label={L.close}>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                   <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
@@ -360,7 +359,7 @@ export default function RiddlePopup() {
           <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
             <polygon points="5 3 19 12 5 21 5 3"/>
           </svg>
-          {L.paused}
+          {L.resume}
         </button>
       )}
     </>

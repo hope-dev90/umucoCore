@@ -226,7 +226,7 @@ export default function Collections() {
       cat: '',
       catLabel: t('collections.visualArt'),
       count: '115 ' + t('collections.items'),
-      desc: 'A catalog of over 100 geometric variants used in traditional wall art, including the symbolic...',
+      desc: 'Imigongo is the geometric wall art of eastern Rwanda, traditionally made from cow dung mixed with ash and natural pigments and shaped into raised spirals, zigzags and diamonds. This collection gathers more than 100 pattern variants, with notes on where each design comes from and how it is made.',
       images: [IMG.imigongo],
     },
     {
@@ -235,7 +235,7 @@ export default function Collections() {
       cat: '',
       catLabel: t('collections.architecture'),
       count: '18 ' + t('collections.items'),
-      desc: '3D reconstructions and high-fidelity photographs of the King\'s Palace and traditional...',
+      desc: 'Photographs of the King\'s Palace at Nyanza and of traditional Rwandan houses (inzu), with their woven reed walls, thatched roofs and inner spaces such as the hearth and the sleeping area. The collection shows how these buildings were laid out and what each part was used for.',
       images: [IMG.sacredSpaces],
     },
     {
@@ -244,7 +244,7 @@ export default function Collections() {
       cat: '',
       catLabel: t('collections.craftsmanship'),
       count: '56 ' + t('collections.items'),
-      desc: 'Tracing the history of the Agaseke basket, from its role in royal gift-giving to its modern...',
+      desc: 'The history of the agaseke, the lidded woven basket of Rwanda: how it is made from sisal and sweetgrass, how it was given as a gift at weddings and at the royal court, and how weavers carry the craft on today.',
       images: [IMG.weaving],
     },
   ];
@@ -451,44 +451,44 @@ export default function Collections() {
       </div>
 
       {activeCollection && (
-        <div className="gallery-modal-overlay" onClick={closeGallery}>
-          <div className="gallery-modal" onClick={(e) => e.stopPropagation()}>
-            <div className="gallery-modal-header">
+        <div className="coll-modal-overlay" onClick={closeGallery}>
+          <div className="coll-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="coll-modal-header">
               <div>
                 <h2>{activeCollection.title}</h2>
                 {activeCollection.catLabel && (
-                  <span className="gallery-modal-cat">{activeCollection.catLabel}</span>
+                  <span className="coll-modal-cat">{activeCollection.catLabel}</span>
                 )}
               </div>
-              <button className="gallery-modal-close" onClick={closeGallery}>&times;</button>
+              <button className="coll-modal-close" onClick={closeGallery}>&times;</button>
             </div>
 
-            <div className="gallery-modal-main">
+            <div className="coll-modal-main">
               {activeCollection.images.length > 1 && (
-                <button className="gallery-nav-btn gallery-nav-prev" onClick={prevImage}>&#10094;</button>
+                <button className="coll-nav-btn coll-nav-prev" onClick={prevImage}>&#10094;</button>
               )}
               <img
                 src={activeCollection.images[activeImageIndex]}
                 alt={`${activeCollection.title} ${activeImageIndex + 1}`}
-                className="gallery-modal-main-img"
+                className="coll-modal-main-img"
               />
               {activeCollection.images.length > 1 && (
-                <button className="gallery-nav-btn gallery-nav-next" onClick={nextImage}>&#10095;</button>
+                <button className="coll-nav-btn coll-nav-next" onClick={nextImage}>&#10095;</button>
               )}
             </div>
 
             {activeCollection.desc && (
-              <p className="gallery-modal-desc">{activeCollection.desc}</p>
+              <p className="coll-modal-desc">{activeCollection.desc}</p>
             )}
 
             {activeCollection.images.length > 1 && (
-              <div className="gallery-modal-thumbs">
+              <div className="coll-modal-thumbs">
                 {activeCollection.images.map((img, i) => (
                   <img
                     key={i}
                     src={img}
                     alt={`${activeCollection.title} thumbnail ${i + 1}`}
-                    className={`gallery-thumb ${i === activeImageIndex ? 'gallery-thumb-active' : ''}`}
+                    className={`coll-thumb ${i === activeImageIndex ? 'coll-thumb-active' : ''}`}
                     onClick={() => setActiveImageIndex(i)}
                   />
                 ))}

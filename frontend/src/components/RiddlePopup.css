@@ -21,8 +21,8 @@
   left: 50%;
   width: 380px;
   max-width: calc(100vw - 40px);
-  background: linear-gradient(145deg, #FDFBF7 0%, #FFF5E6 100%);
-  border: 2px solid var(--border-light, #E8DCC8);
+  background: #FDFBF7;
+  border: 1px solid var(--border, #ECE5DC);
   border-radius: 20px;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.18), 0 4px 12px rgba(0, 0, 0, 0.08);
   padding: 24px;
@@ -57,15 +57,10 @@
   margin-bottom: 12px;
 }
 
-.riddle-popup__badge {
-  background: var(--primary, #C88542);
-  color: white;
-  font-size: 10px;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.8px;
-  padding: 4px 10px;
-  border-radius: 12px;
+.riddle-popup__kicker {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted, #8C847E);
 }
 
 .riddle-popup__close {
@@ -139,8 +134,8 @@
 
 /* ── ANSWER SECTION ── */
 .riddle-popup__answer {
-  background: linear-gradient(145deg, rgba(200, 133, 66, 0.08) 0%, rgba(200, 133, 66, 0.04) 100%);
-  border: 1.5px dashed var(--primary, #C88542);
+  background: var(--bg-soft, #F7F3EE);
+  border: 1px solid var(--border, #ECE5DC);
   border-radius: 10px;
   padding: 12px;
   margin-bottom: 12px;
@@ -378,13 +373,13 @@
 }
 
 .riddle-popup__verdict--correct {
-  background: linear-gradient(135deg, #E8F5E9 0%, #F1FBF2 100%);
-  border: 1.5px solid #81C784;
+  background: #EEF5EF;
+  border: 1px solid #B9D6BF;
 }
 
 .riddle-popup__verdict--wrong {
-  background: linear-gradient(135deg, #FFF3E0 0%, #FFF8F0 100%);
-  border: 1.5px solid var(--primary, #C88542);
+  background: var(--bg-soft, #F7F3EE);
+  border: 1px solid var(--border, #ECE5DC);
 }
 
 .riddle-popup__verdict-msg {
@@ -447,26 +442,19 @@
   padding: 12px 20px;
   font-size: 13px;
   font-weight: 700;
-  box-shadow: 0 6px 16px rgba(200, 133, 66, 0.3);
+  box-shadow: 0 4px 12px rgba(44, 26, 20, 0.18);
   cursor: pointer;
   display: flex;
   align-items: center;
   gap: 8px;
   z-index: 9997;
-  transition: all 0.25s ease;
-  animation: resumePulse 2s ease-in-out infinite;
+  transition: background 0.2s ease;
 }
 
 .riddle-resume-pill:hover {
-  background: var(--primary-dark, #A76D30);
-  box-shadow: 0 8px 20px rgba(200, 133, 66, 0.4);
-  transform: translateY(-2px);
+  background: var(--primary-dark, #74392D);
 }
 
-@keyframes resumePulse {
-  0%, 100% { transform: translateY(0); box-shadow: 0 6px 16px rgba(200, 133, 66, 0.3); }
-  50%      { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(200, 133, 66, 0.35); }
-}
 
 @media (max-width: 980px) {
   .riddle-resume-pill {

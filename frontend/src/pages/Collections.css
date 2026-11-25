@@ -294,7 +294,7 @@
 }
 
 /* ── GALLERY MODAL ── */
-.gallery-modal-overlay {
+.coll-modal-overlay {
   position: fixed;
   inset: 0;
   background: rgba(0, 0, 0, 0.75);
@@ -305,9 +305,9 @@
   padding: 20px;
 }
 
-.gallery-modal {
+.coll-modal {
   background: #fff;
-  border-radius: 12px;
+  border-radius: 16px;
   max-width: 760px;
   width: 100%;
   max-height: 90vh;
@@ -315,19 +315,19 @@
   padding: 24px;
 }
 
-.gallery-modal-header {
+.coll-modal-header {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
   margin-bottom: 16px;
 }
 
-.gallery-modal-header h2 {
+.coll-modal-header h2 {
   margin: 0 0 4px 0;
   font-size: 22px;
 }
 
-.gallery-modal-cat {
+.coll-modal-cat {
   font-size: 13px;
   color: #8D493A;
   font-weight: 600;
@@ -335,7 +335,7 @@
   letter-spacing: 0.03em;
 }
 
-.gallery-modal-close {
+.coll-modal-close {
   border: none;
   background: transparent;
   font-size: 28px;
@@ -344,24 +344,24 @@
   color: #555;
 }
 
-.gallery-modal-main {
+.coll-modal-main {
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   background: #f4f1ee;
-  border-radius: 8px;
+  border-radius: 12px;
   overflow: hidden;
-  min-height: 320px;
 }
 
-.gallery-modal-main-img {
-  max-width: 100%;
-  max-height: 60vh;
-  object-fit: contain;
+.coll-modal-main-img {
+  display: block;
+  width: 100%;
+  height: min(60vh, 520px);
+  object-fit: cover; /* fill the frame instead of leaving grey bars */
 }
 
-.gallery-nav-btn {
+.coll-nav-btn {
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
@@ -375,24 +375,24 @@
   font-size: 14px;
 }
 
-.gallery-nav-prev { left: 10px; }
-.gallery-nav-next { right: 10px; }
+.coll-nav-prev { left: 10px; }
+.coll-nav-next { right: 10px; }
 
-.gallery-modal-desc {
-  margin: 16px 0;
-  color: #555;
-  font-size: 14px;
-  line-height: 1.5;
+.coll-modal-desc {
+  margin: 16px 0 4px;
+  color: var(--text-secondary, #5F5650);
+  font-size: 15px;
+  line-height: 1.65;
 }
 
-.gallery-modal-thumbs {
+.coll-modal-thumbs {
   display: flex;
   gap: 8px;
   overflow-x: auto;
   padding-bottom: 4px;
 }
 
-.gallery-thumb {
+.coll-thumb {
   width: 64px;
   height: 64px;
   object-fit: cover;
@@ -402,8 +402,8 @@
   border: 2px solid transparent;
   transition: opacity 0.15s ease, border-color 0.15s ease;
 }
-.gallery-thumb:hover { opacity: 0.9; }
-.gallery-thumb-active {
+.coll-thumb:hover { opacity: 0.9; }
+.coll-thumb-active {
   opacity: 1;
   border-color: #8D493A;
 }
@@ -726,13 +726,13 @@
     gap: 12px;
   }
 
-  .gallery-modal {
+  .coll-modal {
     padding: 16px;
     max-width: 100%;
   }
 
-  .gallery-modal-main {
-    min-height: 240px;
+  .coll-modal-main-img {
+    height: 42vh;
   }
 
   .contact-modal {
@@ -788,7 +788,7 @@
     font-size: 18px;
   }
 
-  .gallery-nav-btn {
+  .coll-nav-btn {
     width: 32px;
     height: 32px;
   }

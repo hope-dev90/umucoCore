@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { MapPin } from 'lucide-react';
 import { ReadingProgress } from './ReadingProgress';
 import { useGamificationContext } from '../../contexts/GamificationContext';
 import { ReadingCompletePopup } from './ReadingCompletePopup';
@@ -106,8 +107,10 @@ export function StoryReadModal({ story, onClose, onComplete }) {
   const category = localizedStory?.category || '';
   const location = localizedStory?.location || '';
 
-  // Generate rich placeholder content when no content field exists
-  const readableContent = localizedStory?.content || generatePlaceholderContent(title, desc, category);
+  // The story's own article text, or its description when no article exists yet.
+  // (A generic filler used to be generated here; it read the same for every place.)
+  const readableContent = localizedStory?.content || desc;
+  const paragraphs = String(readableContent || '').split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
 
   return (
     <>
@@ -171,25 +174,14 @@ export function StoryReadModal({ story, onClose, onComplete }) {
 
                 {/* Header */}
                 <div style={{ padding: '1.25rem 1.5rem 0' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-                    {category && (
-                      <span style={{
-                        background: 'rgba(44,26,20,0.08)', color: '#8D493A',
-                        fontSize: '0.65rem', fontWeight: 700, textTransform: 'uppercase',
-                        letterSpacing: '0.06em', padding: '3px 10px', borderRadius: 999,
-                      }}>
-                        {category}
+                  <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '4px 10px', marginBottom: 6, fontSize: '0.78rem', color: '#6F5B55' }}>
+                    {category && <span style={{ fontWeight: 700, color: '#8D493A' }}>{category}</span>}
+                    {category && location && <span aria-hidden="true" style={{ color: '#C9B8AC' }}>&middot;</span>}
+                    {location && (
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                        <MapPin size={13} aria-hidden="true" /> {location}
                       </span>
                     )}
-                    {location && (
-                      <span style={{ fontSize: '0.72rem', color: '#6F5B55' }}>📍 {location}</span>
-                    )}
-                    <span style={{
-                      marginLeft: 'auto', background: '#FEF3C7', color: '#92400E',
-                      fontSize: '0.7rem', fontWeight: 700, padding: '3px 10px', borderRadius: 999,
-                    }}>
-                      +{xpReward} XP
-                    </span>
                   </div>
 
                   <h2 style={{ margin: 0, fontSize: '1.4rem', fontWeight: 800, color: '#2C1A14', lineHeight: 1.3 }}>
@@ -198,11 +190,12 @@ export function StoryReadModal({ story, onClose, onComplete }) {
                 </div>
 
                 {/* Body text */}
-                <div style={{ padding: '1rem 1.5rem 2rem' }}>
-                  {readableContent.split('\n\n').map((paragraph, i) => (
-                    <p key={i} style={{
-                      margin: '0 0 1rem', fontSize: '0.95rem', lineHeight: 1.75,
-                      color: '#3B2A24',
+                <div style={{ padding: '0.9rem 1.5rem 2rem', maxWidth: '62ch' }}>
+                  {paragraphs.map((paragraph, i) => (
+                    <p key={i} style={i === 0 ? {
+                      margin: '0 0 1.1rem', fontSize: '1.05rem', lineHeight: 1.7, color: '#2C1A14', fontWeight: 500,
+                    } : {
+                      margin: '0 0 1rem', fontSize: '0.95rem', lineHeight: 1.75, color: '#3B2A24',
                     }}>
                       {paragraph}
                     </p>
@@ -261,20 +254,4 @@ export function StoryReadModal({ story, onClose, onComplete }) {
       </AnimatePresence>
     </>
   );
-}
-
-/**
- * Generates multi-paragraph placeholder reading content from a title + description
- * when no dedicated `content` field exists on the story object.
- */
-function generatePlaceholderContent(title, desc, category) {
-  const intro = desc || `Discover the rich history and cultural significance of ${title}.`;
-  return [
-    intro,
-    `${title} is one of the most significant aspects of Rwandan cultural heritage. For generations, this tradition has been passed down through storytelling, art, and daily practice. The knowledge carried within it speaks to the resilience and creativity of the Rwandan people.`,
-    `Historians and community elders describe ${title} as a living testament to the values that have shaped society for centuries. Each element tells a story — from the materials used to the rituals performed and the songs sung during gatherings.`,
-    `The cultural depth embedded in ${title} extends beyond its physical or artistic form. It represents a philosophy of community, a way of understanding the world, and a bridge between the ancestors and the living.`,
-    `Today, efforts to preserve and celebrate ${title} continue through cultural festivals, educational programs, and community initiatives. Young Rwandans are encouraged to learn, engage with, and carry forward these traditions into the modern era.`,
-    `As you explore this piece of heritage, consider the countless hands that shaped it, the voices that sang about it, and the generations that protected it so that it could reach you today.`,
-  ].join('\n\n');
 }
