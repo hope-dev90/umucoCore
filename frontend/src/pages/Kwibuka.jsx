@@ -25,7 +25,7 @@ const IMPORTANT_SITES = [
 
 function KwibukaFlameLogo({ className = '' }) {
   return (
-    <svg className={className} viewBox="0 0 120 160" role="img" aria-label="Kwibuka remembrance flame">
+    <svg className={className} viewBox="0 0 120 160" aria-hidden="true" focusable="false">
       <path d="M67 7C47 35 42 61 53 84c5 11 4 21-3 31 25-16 38-39 33-67-2-13-8-27-16-41Z" fill="currentColor" />
       <path d="M39 55C22 78 20 103 34 124c7 10 16 17 28 22-13-20-8-38 9-55-10 8-20 7-26-2-6-9-6-21-6-34Z" fill="currentColor" />
       <path d="M73 88c20 22 20 44-2 66 31-15 44-39 36-65-3-11-10-21-20-30 3 13-1 22-14 29Z" fill="currentColor" />

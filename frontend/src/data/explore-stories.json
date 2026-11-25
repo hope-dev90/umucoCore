@@ -8,9 +8,9 @@
     "era": "pre-colonial",
     "locationKey": "Nyanza",
     "category": {
-      "en": "Ubwami",
-      "fr": "Ubwami",
-      "rw": "Ubwami"
+      "en": "Royal heritage",
+      "fr": "Patrimoine royal",
+      "rw": "Umurage w’ibwami"
     },
     "title": {
       "en": "The Royal Palace of Nyanza",
@@ -37,9 +37,9 @@
     "era": "pre-colonial",
     "locationKey": "Nyanza",
     "category": {
-      "en": "Ubutwari",
-      "fr": "Ubutwari",
-      "rw": "Ubutwari"
+      "en": "Dance",
+      "fr": "Danse",
+      "rw": "Imbyino"
     },
     "title": {
       "en": "Intore – The Dance of Warriors",
@@ -66,8 +66,8 @@
     "era": "pre-colonial",
     "locationKey": "National",
     "category": {
-      "en": "Umuziki",
-      "fr": "Umuziki",
+      "en": "Music",
+      "fr": "Musique",
       "rw": "Umuziki"
     },
     "title": {
@@ -95,9 +95,9 @@
     "era": "pre-colonial",
     "locationKey": "National",
     "category": {
-      "en": "Imigani",
-      "fr": "Imigani",
-      "rw": "Imigani"
+      "en": "Oral tradition",
+      "fr": "Tradition orale",
+      "rw": "Ubuvanganzo nyemvugo"
     },
     "title": {
       "en": "Imigani – Fireside Stories",
@@ -124,9 +124,9 @@
     "era": "colonial",
     "locationKey": "Kigali",
     "category": {
-      "en": "Ubwami",
-      "fr": "Ubwami",
-      "rw": "Ubwami"
+      "en": "History",
+      "fr": "Histoire",
+      "rw": "Amateka"
     },
     "title": {
       "en": "Kigeli IV Rwabugiri – The Warrior King",
@@ -153,9 +153,9 @@
     "era": "pre-colonial",
     "locationKey": "Nyanza",
     "category": {
-      "en": "Imigani",
-      "fr": "Imigani",
-      "rw": "Imigani"
+      "en": "Royal heritage",
+      "fr": "Patrimoine royal",
+      "rw": "Umurage w’ibwami"
     },
     "title": {
       "en": "Ubwiru – Royal Court Ceremonies",
@@ -182,9 +182,9 @@
     "era": "pre-colonial",
     "locationKey": "National",
     "category": {
-      "en": "Imigani",
-      "fr": "Imigani",
-      "rw": "Imigani"
+      "en": "Oral tradition",
+      "fr": "Tradition orale",
+      "rw": "Ubuvanganzo nyemvugo"
     },
     "title": {
       "en": "Ibyivugo – Warrior Praise Poetry",
@@ -211,9 +211,9 @@
     "era": "pre-colonial",
     "locationKey": "National",
     "category": {
-      "en": "Imigani",
-      "fr": "Imigani",
-      "rw": "Imigani"
+      "en": "Oral tradition",
+      "fr": "Tradition orale",
+      "rw": "Ubuvanganzo nyemvugo"
     },
     "title": {
       "en": "Inzira z'Ubwenge – Riddles and Wisdom",
@@ -240,8 +240,8 @@
     "era": "pre-colonial",
     "locationKey": "Nyanza",
     "category": {
-      "en": "Umuziki",
-      "fr": "Umuziki",
+      "en": "Music",
+      "fr": "Musique",
       "rw": "Umuziki"
     },
     "title": {
@@ -269,8 +269,8 @@
     "era": "pre-colonial",
     "locationKey": "National",
     "category": {
-      "en": "Umuziki",
-      "fr": "Umuziki",
+      "en": "Music",
+      "fr": "Musique",
       "rw": "Umuziki"
     },
     "title": {
@@ -298,9 +298,9 @@
     "era": "colonial",
     "locationKey": "National",
     "category": {
-      "en": "Rusange",
-      "fr": "Rusange",
-      "rw": "Rusange"
+      "en": "Community life",
+      "fr": "Vie communautaire",
+      "rw": "Ubufatanye"
     },
     "title": {
       "en": "Ubudehe – Community Cooperation",
@@ -327,9 +327,9 @@
     "era": "pre-colonial",
     "locationKey": "National",
     "category": {
-      "en": "Rusange",
-      "fr": "Rusange",
-      "rw": "Rusange"
+      "en": "Crafts",
+      "fr": "Artisanat",
+      "rw": "Ubukorikori"
     },
     "title": {
       "en": "Agaseke – Baskets of Peace",
@@ -356,9 +356,9 @@
     "era": "post-1994",
     "locationKey": "Kigali",
     "category": {
-      "en": "Ubutwari",
-      "fr": "Ubutwari",
-      "rw": "Ubutwari"
+      "en": "History",
+      "fr": "Histoire",
+      "rw": "Amateka"
     },
     "title": {
       "en": "Ingabo – The Royal Guard",
@@ -385,14 +385,14 @@
     "era": "pre-colonial",
     "locationKey": "Rusizi",
     "category": {
-      "en": "Ibyitangira Cyumweru",
-      "fr": "Ibyitangira Cyumweru",
-      "rw": "Ibyitangira Cyumweru"
+      "en": "Nature",
+      "fr": "Nature",
+      "rw": "Ibidukikije"
     },
     "title": {
       "en": "Nyungwe Forest National Park",
       "fr": "Parc national de la forêt de Nyungwe",
-      "rw": "Nyungwe Forest National Park"
+      "rw": "Pariki y’Igihugu ya Nyungwe"
     },
     "location": {
       "en": "Rusizi",
@@ -414,14 +414,14 @@
     "era": "pre-colonial",
     "locationKey": "Kayonza",
     "category": {
-      "en": "Ibyitangira Cyumweru",
-      "fr": "Ibyitangira Cyumweru",
-      "rw": "Ibyitangira Cyumweru"
+      "en": "Nature",
+      "fr": "Nature",
+      "rw": "Ibidukikije"
     },
     "title": {
       "en": "Akagera National Park",
       "fr": "Parc national de l'Akagera",
-      "rw": "Akagera National Park"
+      "rw": "Pariki y’Igihugu y’Akagera"
     },
     "location": {
       "en": "Kayonza",
@@ -443,14 +443,14 @@
     "era": "pre-colonial",
     "locationKey": "Rubavu",
     "category": {
-      "en": "Ibyitangira Cyumweru",
-      "fr": "Ibyitangira Cyumweru",
-      "rw": "Ibyitangira Cyumweru"
+      "en": "Lakes & rivers",
+      "fr": "Lacs et rivières",
+      "rw": "Ibiyaga n’imigezi"
     },
     "title": {
       "en": "Lake Kivu",
       "fr": "Lac Kivu",
-      "rw": "Lake Kivu"
+      "rw": "Ikiyaga cya Kivu"
     },
     "location": {
       "en": "Rubavu",
@@ -472,14 +472,14 @@
     "era": "colonial",
     "locationKey": "Gitarama",
     "category": {
-      "en": "Ubwenge",
-      "fr": "Ubwenge",
-      "rw": "Ubwenge"
+      "en": "Museums",
+      "fr": "Musées",
+      "rw": "Ingoro ndangamurage"
     },
     "title": {
       "en": "Butare National Museum of Rwanda",
       "fr": "Musée national du Rwanda à Butare",
-      "rw": "Butare National Museum of Rwanda"
+      "rw": "Ingoro Ndangamurage y’u Rwanda i Huye"
     },
     "location": {
       "en": "Huye",
@@ -501,14 +501,14 @@
     "era": "post-1994",
     "locationKey": "Gitarama",
     "category": {
-      "en": "Amateka",
-      "fr": "Amateka",
-      "rw": "Amateka"
+      "en": "Remembrance",
+      "fr": "Mémoire",
+      "rw": "Kwibuka"
     },
     "title": {
       "en": "Murambi Genocide Memorial",
       "fr": "Mémorial du génocide de Murambi",
-      "rw": "Murambi Genocide Memorial"
+      "rw": "Urwibutso rwa Jenoside rwa Murambi"
     },
     "location": {
       "en": "Nyamagabe",
@@ -530,14 +530,14 @@
     "era": "colonial",
     "locationKey": "Kigali",
     "category": {
-      "en": "Ubwenge",
-      "fr": "Ubwenge",
-      "rw": "Ubwenge"
+      "en": "Places of faith",
+      "fr": "Lieux de culte",
+      "rw": "Ahantu h’ukwemera"
     },
     "title": {
       "en": "Nyarugenge Church",
       "fr": "Église de Nyarugenge",
-      "rw": "Nyarugenge Church"
+      "rw": "Kiliziya y’i Nyarugenge"
     },
     "location": {
       "en": "Kigali",
@@ -559,14 +559,14 @@
     "era": "colonial",
     "locationKey": "Gitarama",
     "category": {
-      "en": "Ubwenge",
-      "fr": "Ubwenge",
-      "rw": "Ubwenge"
+      "en": "Places of faith",
+      "fr": "Lieux de culte",
+      "rw": "Ahantu h’ukwemera"
     },
     "title": {
       "en": "Kibeho Shrine",
       "fr": "Sanctuaire de Kibeho",
-      "rw": "Kibeho Shrine"
+      "rw": "Ingoro ya Bikira Mariya i Kibeho"
     },
     "location": {
       "en": "Nyaruguru",
@@ -588,14 +588,14 @@
     "era": "pre-colonial",
     "locationKey": "Kayonza",
     "category": {
-      "en": "Ibyitangira Cyumweru",
-      "fr": "Ibyitangira Cyumweru",
-      "rw": "Ibyitangira Cyumweru"
+      "en": "Nature",
+      "fr": "Nature",
+      "rw": "Ibidukikije"
     },
     "title": {
       "en": "Rwankeri Hill",
       "fr": "Colline de Rwankeri",
-      "rw": "Rwankeri Hill"
+      "rw": "Umusozi wa Rwankeri"
     },
     "location": {
       "en": "Rwamagana",
@@ -617,14 +617,14 @@
     "era": "pre-colonial",
     "locationKey": "Kayonza",
     "category": {
-      "en": "Ibyitangira Cyumweru",
-      "fr": "Ibyitangira Cyumweru",
-      "rw": "Ibyitangira Cyumweru"
+      "en": "Lakes & rivers",
+      "fr": "Lacs et rivières",
+      "rw": "Ibiyaga n’imigezi"
     },
     "title": {
       "en": "Lake Muhazi",
       "fr": "Lac Muhazi",
-      "rw": "Lake Muhazi"
+      "rw": "Ikiyaga cya Muhazi"
     },
     "location": {
       "en": "Rwamagana",
@@ -646,14 +646,14 @@
     "era": "post-1994",
     "locationKey": "Rubavu",
     "category": {
-      "en": "Amateka",
-      "fr": "Amateka",
-      "rw": "Amateka"
+      "en": "Remembrance",
+      "fr": "Mémoire",
+      "rw": "Kwibuka"
     },
     "title": {
       "en": "Bisesero Genocide Memorial",
       "fr": "Mémorial du génocide de Bisesero",
-      "rw": "Bisesero Genocide Memorial"
+      "rw": "Urwibutso rwa Jenoside rwa Bisesero"
     },
     "location": {
       "en": "Karongi",
@@ -675,14 +675,14 @@
     "era": "pre-colonial",
     "locationKey": "Musanze",
     "category": {
-      "en": "Ibyitangira Cyumweru",
-      "fr": "Ibyitangira Cyumweru",
-      "rw": "Ibyitangira Cyumweru"
+      "en": "Nature",
+      "fr": "Nature",
+      "rw": "Ibidukikije"
     },
     "title": {
       "en": "Mount Karisimbi",
       "fr": "Mont Karisimbi",
-      "rw": "Mount Karisimbi"
+      "rw": "Ikirunga cya Karisimbi"
     },
     "location": {
       "en": "Musanze",
@@ -704,14 +704,14 @@
     "era": "pre-colonial",
     "locationKey": "Musanze",
     "category": {
-      "en": "Ibyitangira Cyumweru",
-      "fr": "Ibyitangira Cyumweru",
-      "rw": "Ibyitangira Cyumweru"
+      "en": "Nature",
+      "fr": "Nature",
+      "rw": "Ibidukikije"
     },
     "title": {
       "en": "Gishwati Forest",
       "fr": "Forêt de Gishwati",
-      "rw": "Gishwati Forest"
+      "rw": "Ishyamba rya Gishwati"
     },
     "location": {
       "en": "Ngororero",
@@ -733,14 +733,14 @@
     "era": "pre-colonial",
     "locationKey": "Musanze",
     "category": {
-      "en": "Ibyitangira Cyumweru",
-      "fr": "Ibyitangira Cyumweru",
-      "rw": "Ibyitangira Cyumweru"
+      "en": "Lakes & rivers",
+      "fr": "Lacs et rivières",
+      "rw": "Ibiyaga n’imigezi"
     },
     "title": {
       "en": "Rugezi Marsh",
       "fr": "Marais de Rugezi",
-      "rw": "Rugezi Marsh"
+      "rw": "Igishanga cy’Urugezi"
     },
     "location": {
       "en": "Burera",
@@ -762,14 +762,14 @@
     "era": "post-1994",
     "locationKey": "Gitarama",
     "category": {
-      "en": "Rusange",
-      "fr": "Rusange",
-      "rw": "Rusange"
+      "en": "Crafts",
+      "fr": "Artisanat",
+      "rw": "Ubukorikori"
     },
     "title": {
       "en": "Gatagara Crafts Village",
       "fr": "Village artisanal de Gatagara",
-      "rw": "Gatagara Crafts Village"
+      "rw": "Umudugudu w’ubukorikori wa Gatagara"
     },
     "location": {
       "en": "Huye",
@@ -791,14 +791,14 @@
     "era": "pre-colonial",
     "locationKey": "Gitarama",
     "category": {
-      "en": "Ibyitangira Cyumweru",
-      "fr": "Ibyitangira Cyumweru",
-      "rw": "Ibyitangira Cyumweru"
+      "en": "Nature",
+      "fr": "Nature",
+      "rw": "Ibidukikije"
     },
     "title": {
       "en": "Huye Mountain",
       "fr": "Mont Huye",
-      "rw": "Huye Mountain"
+      "rw": "Umusozi wa Huye"
     },
     "location": {
       "en": "Huye",
@@ -820,14 +820,14 @@
     "era": "pre-colonial",
     "locationKey": "Kayonza",
     "category": {
-      "en": "Ibyitangira Cyumweru",
-      "fr": "Ibyitangira Cyumweru",
-      "rw": "Ibyitangira Cyumweru"
+      "en": "Lakes & rivers",
+      "fr": "Lacs et rivières",
+      "rw": "Ibiyaga n’imigezi"
     },
     "title": {
       "en": "Rusumo Falls",
       "fr": "Chutes de Rusumo",
-      "rw": "Rusumo Falls"
+      "rw": "Isumo rya Rusumo"
     },
     "location": {
       "en": "Rusumo",
@@ -849,14 +849,14 @@
     "era": "post-1994",
     "locationKey": "Kigali",
     "category": {
-      "en": "Ubwenge",
-      "fr": "Ubwenge",
-      "rw": "Ubwenge"
+      "en": "Landmarks",
+      "fr": "Lieux emblématiques",
+      "rw": "Ahantu nyaburanga"
     },
     "title": {
       "en": "Amahoro National Stadium",
       "fr": "Stade national Amahoro",
-      "rw": "Amahoro National Stadium"
+      "rw": "Sitade Amahoro"
     },
     "location": {
       "en": "Kigali",
@@ -878,14 +878,14 @@
     "era": "post-1994",
     "locationKey": "Kigali",
     "category": {
-      "en": "Ubwenge",
-      "fr": "Ubwenge",
-      "rw": "Ubwenge"
+      "en": "Museums",
+      "fr": "Musées",
+      "rw": "Ingoro ndangamurage"
     },
     "title": {
       "en": "Rwanda Art Museum",
       "fr": "Musée d'art du Rwanda",
-      "rw": "Rwanda Art Museum"
+      "rw": "Ingoro Ndangamurage y’Ubugeni"
     },
     "location": {
       "en": "Kigali",

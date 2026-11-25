@@ -143,7 +143,7 @@ const TRADITIONAL_SONGS = [
     title: "Ihorere Mwana w'Ibuhoro",
     artist: 'Jean Marie Muyango / Gakondo Tradition',
     genre: 'gakondo',
-    description: "A classic Gakondo piece featuring inanga and vocal harmonies. Popularised by Jean Marie Muyango in the 1990s and still performed across Rwanda today.",
+    description: 'listen.song.inanga-gakondo.desc',
     duration: '~4 min',
     imageKey: 'inanga',
   },
@@ -151,9 +151,9 @@ const TRADITIONAL_SONGS = [
     id: 'music-intore',
     youtubeSearch: 'Rwanda+Intore+dance+traditional+warriors+UNESCO',
     title: 'Intore — Dance of Heroes',
-    artist: 'Rwanda Traditional Performers',
+    artist: 'Traditional performers',
     genre: 'intore',
-    description: 'The Intore (Dance of Heroes) — inscribed by UNESCO as Intangible Cultural Heritage in 2024. Warriors leap and strike to the beat of ingoma drums.',
+    description: 'listen.song.intore.desc',
     duration: '~5 min',
     imageKey: 'intore',
   },
@@ -163,7 +163,7 @@ const TRADITIONAL_SONGS = [
     title: 'Ingoma — Royal Drum Ceremony',
     artist: 'Rwanda Cultural Heritage',
     genre: 'ingoma',
-    description: 'The sacred royal drums of Rwanda — ingoma were at the heart of every royal ceremony and are still played at national celebrations today.',
+    description: 'listen.song.ingoma.desc',
     duration: '~6 min',
     imageKey: 'drums',
   },
@@ -173,7 +173,7 @@ const TRADITIONAL_SONGS = [
     title: "Imvyino — Celebration Songs",
     artist: "Amasimbi n'Amakombe",
     genre: 'imvyino',
-    description: "Imvyino are joyful group songs for celebrations, weddings, and community gatherings. Amasimbi n'Amakombe was one of Rwanda's most celebrated cultural groups.",
+    description: 'listen.song.imvyino.desc',
     duration: '~4 min',
     imageKey: 'royal',
   },
@@ -183,7 +183,7 @@ const TRADITIONAL_SONGS = [
     title: 'Inanga — Solo Performance',
     artist: 'Sophie Nzayisenga',
     genre: 'inanga',
-    description: "Sophie Nzayisenga is one of Rwanda's most celebrated inanga players, continuing the legacy of her father Thomas Kirusu. A rare and beautiful solo performance.",
+    description: 'listen.song.sophie-inanga.desc',
     duration: '~7 min',
     imageKey: 'inanga',
   },
@@ -191,9 +191,9 @@ const TRADITIONAL_SONGS = [
     id: 'music-ikinimba',
     youtubeSearch: 'Rwanda+ikinimba+traditional+dance+kings+epic',
     title: 'Ikinimba — Epic Dance of Kings',
-    artist: 'Rwanda Ballet National',
+    artist: 'Traditional performers',
     genre: 'ikinimba',
-    description: "Ikinimba is Rwanda's most revered dance tradition — it tells the stories of kings and heroes through movement, accompanied by ngoma, ikembe, and inanga.",
+    description: 'listen.song.ikinimba.desc',
     duration: '~8 min',
     imageKey: 'mwami',
   },
@@ -345,7 +345,7 @@ export default function Listen() {
               meaning: p.meaning || '',
               meaningRw: p.meaningRw || p.meaning_rw || '',
               meaningFr: p.meaningFr || p.meaning_fr || '',
-              source: p.source || "Rwandan oral tradition",
+              source: p.source || t('listen.oralTradition'),
             }));
           setProverbs(apiProverbs);
           return;
@@ -376,19 +376,19 @@ export default function Listen() {
 
   const handleAddToLibrary = useCallback(async (track) => {
     if (!user) {
-      alert("Please sign in to save to your library.");
+      alert(t('listen.signInToSave'));
       return;
     }
     // item_id in the DB is an integer — validate before sending
     const itemId = Number(track?.id);
     if (!track?.id || !Number.isFinite(itemId) || itemId <= 0) {
-      alert("This track cannot be saved yet — it has no archive entry.");
+      alert(t('listen.cannotSave'));
       return;
     }
     try {
       const token = localStorage.getItem("token");
       if (!token) {
-        alert("Please sign in to save to your library.");
+        alert(t('listen.signInToSave'));
         return;
       }
       const res = await apiFetch('/api/saved', {
@@ -410,7 +410,7 @@ export default function Listen() {
       setTimeout(() => setSavingTrackId(null), 1500);
     } catch (err) {
       console.error("Save to library failed:", err);
-      alert(err.message || "Failed to add to library.");
+      alert(err.message || t('listen.saveFailed'));
     }
   }, [user]);
 
@@ -446,7 +446,7 @@ export default function Listen() {
       narrationText = `${track.title}. ${track.content}`;
     } else {
       // Last resort: title + short description
-      narrationText = `${track.title}. ${track.narrator || track.genre || 'A story from Rwanda cultural heritage.'}`;
+      narrationText = `${track.title}. ${track.narrator || track.genre || t('listen.storyFallback')}`;
     }
     
     const wordCount = narrationText.split(/\s+/).length;
@@ -512,7 +512,7 @@ export default function Listen() {
 
   const speakNarration = useCallback((narration) => {
     if (!window.speechSynthesis) {
-      alert("Your browser does not support AI voice narration.");
+      alert(t('listen.noTts'));
       return;
     }
     stopSpeech();
@@ -564,7 +564,7 @@ export default function Listen() {
       speakNarration(narration);
     } catch (err) {
       console.error("Playback failed:", err);
-      alert(err.message || "Playback failed.");
+      alert(err.message || t('listen.playbackFailed'));
     }
   }, [fetchNarration, speakNarration, stopProverbSpeech, stopSpeech]);
 
@@ -666,7 +666,7 @@ export default function Listen() {
 
   const speakProverb = useCallback((proverb, lang) => {
     if (!window.speechSynthesis) {
-      alert('Audio is not supported in your browser.');
+      alert(t('listen.noAudio'));
       return;
     }
     const { id } = proverb;
@@ -765,10 +765,10 @@ export default function Listen() {
     const songRows = TRADITIONAL_SONGS.map((song) => ({
       key: `song-${song.id}`,
       kind: 'song',
-      title: song.title,
+      title: t(`listen.song.${song.id.replace(/^music-/, '')}.title`),
       tag: t(`listen.musicGenre.${song.genre}`) || song.genre,
       genre: song.genre,
-      desc: song.description,
+      desc: t(song.description),
       duration: song.duration,
       song,
       href: `https://www.youtube.com/results?search_query=${song.youtubeSearch}`,
@@ -980,7 +980,7 @@ export default function Listen() {
                               type="button"
                               className={`proverb-lang-btn${isActive ? ' active' : ''}`}
                               onClick={(e) => { e.stopPropagation(); speakProverb(proverb, lang); }}
-                              aria-label={`${isActive ? 'Stop' : 'Play'} proverb in ${cfg.label}`}
+                              aria-label={t(isActive ? 'listen.stopProverb' : 'listen.playProverb', { lang: cfg.label })}
                             >
                               {isActive ? <Pause size={8} fill="currentColor" /> : <Play size={8} fill="currentColor" />}
                               {cfg.label}

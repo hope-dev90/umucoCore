@@ -60,7 +60,7 @@ function CommunityGuardian({ onNavigate }) {
           <div className="hidden lg:block lg:col-span-6 relative w-full h-auto min-h-[300px]">
             <img
               src={joinImg}
-              alt="Rwandan Audio Archive Workstation Studio"
+              alt={t('community.studioAlt')}
               className="absolute inset-0 w-full h-full object-cover object-center"
             />
             <div className="absolute inset-0 bg-[var(--primary-dark)]/10 blend-multiply" />

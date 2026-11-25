@@ -2,19 +2,27 @@ import React from "react";
 import { X } from "lucide-react";
 import UmucoLogo from "./UmucoLogo";
 
+import { useLanguage } from "../contexts/LanguageContext";
 const SignupWelcomeModal = ({
   onMaybeLater = () => {},
   onCreateAccount = () => {},
   onSecondaryAction = null,
   heroImageSrc,
   heroImageAlt = "",
-  heading = "Welcome to Umuco Core",
-  description = "You're one step away from unlocking Rwanda's stories, traditions, and living heritage.",
-  primaryLabel = "Create Account →",
-  secondaryLabel = "Maybe later",
-  switchPrompt = "Already have an account?",
-  switchLabel = "Log in",
+  heading,
+  description,
+  primaryLabel,
+  secondaryLabel,
+  switchPrompt,
+  switchLabel,
 }) => {
+  const { t } = useLanguage();
+  heading = heading ?? t('welcome.signupHeading');
+  description = description ?? t('welcome.signupText');
+  primaryLabel = primaryLabel ?? t('welcome.createAccount');
+  secondaryLabel = secondaryLabel ?? t('welcome.maybeLater');
+  switchPrompt = switchPrompt ?? t('welcome.haveAccount');
+  switchLabel = switchLabel ?? t('welcome.logIn');
   return (
     <div
       className="fixed inset-0 z-[999] flex items-center justify-center bg-black/60 p-4"
@@ -24,7 +32,7 @@ const SignupWelcomeModal = ({
         {/* Close */}
         <button
           onClick={onMaybeLater}
-          aria-label="Close"
+          aria-label={t('welcome.close')}
           className="absolute right-3 top-3 z-10 flex h-7 w-7 items-center justify-center rounded-full text-[#5a2d0c] hover:bg-black/5 transition-colors"
         >
           <X size={16} />

@@ -37,20 +37,20 @@ const RECENT_MARKS_META = {
   streak: Flame,
 };
 
-function getRecentMarkCopy(item) {
+function getRecentMarkCopy(item, t) {
   switch (item.type) {
     case 'xp':
-      return { title: `+${item.payload?.amount || 0} XP`, subtitle: 'New marks added to your progress.' };
+      return { title: `+${item.payload?.amount || 0} XP`, subtitle: t('profile.mark.xpSub') };
     case 'levelUp':
-      return { title: `Level ${item.payload?.level || 1} reached`, subtitle: 'You moved up to a new rank.' };
+      return { title: t('profile.mark.level', { level: item.payload?.level || 1 }), subtitle: t('profile.mark.levelSub') };
     case 'badge':
-      return { title: item.payload?.badge?.name || 'New badge unlocked', subtitle: 'This mark now shows on your profile.' };
+      return { title: item.payload?.badge?.name || t('profile.mark.badge'), subtitle: t('profile.mark.badgeSub') };
     case 'collectible':
-      return { title: item.payload?.collectible?.name || 'New collectible found', subtitle: 'A new reward was added to your collection.' };
+      return { title: item.payload?.collectible?.name || t('profile.mark.collectible'), subtitle: t('profile.mark.collectibleSub') };
     case 'streak':
-      return { title: `${item.payload?.streak || 0}-day streak`, subtitle: 'You kept your streak alive.' };
+      return { title: t('profile.mark.streak', { n: item.payload?.streak || 0 }), subtitle: t('profile.mark.streakSub') };
     default:
-      return { title: 'New achievement', subtitle: 'A fresh mark was added to your profile.' };
+      return { title: t('profile.mark.other'), subtitle: t('profile.mark.otherSub') };
   }
 }
 
@@ -102,13 +102,13 @@ export default function Profile() {
         headers: { Authorization: `Bearer ${token}` },
         body: formData,
       });
-      if (!response.ok) throw new Error('Failed to upload avatar');
+      if (!response.ok) throw new Error(t('profile.err.avatar'));
       const data = await response.json();
       const fullAvatarUrl = assetUrl(data.avatar);
       setProfileImage(fullAvatarUrl);
       updateUser({ profileImage: fullAvatarUrl, avatar: fullAvatarUrl });
     } catch (err) {
-      setSaveError(err.message || 'Failed to upload avatar');
+      setSaveError(err.message || t('profile.err.avatar'));
     } finally {
       setSaving(false);
     }
@@ -123,8 +123,8 @@ export default function Profile() {
       const token = getToken();
       const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` };
       const trimmedName = name.trim();
-      if (!trimmedName) throw new Error('Name is required');
-      if (!explorerType) throw new Error('Please choose an explorer type');
+      if (!trimmedName) throw new Error(t('profile.err.name'));
+      if (!explorerType) throw new Error(t('profile.err.explorer'));
 
       const profileResponse = await apiFetch('/api/users/profile', {
         method: 'PUT',
@@ -134,7 +134,7 @@ export default function Profile() {
       });
       if (!profileResponse.ok) {
         const data = await profileResponse.json().catch(() => ({}));
-        throw new Error(data.error || 'Failed to save profile');
+        throw new Error(data.error || t('profile.err.save'));
       }
 
       const explorerResponse = await apiFetch('/api/users/explorer-type', {
@@ -145,13 +145,13 @@ export default function Profile() {
       });
       if (!explorerResponse.ok) {
         const data = await explorerResponse.json().catch(() => ({}));
-        throw new Error(data.error || 'Failed to save explorer type');
+        throw new Error(data.error || t('profile.err.saveExplorer'));
       }
 
       updateUser({ name: trimmedName, explorerType, explorer_type: explorerType });
       setEditMode(false);
     } catch (err) {
-      setSaveError(err.name === 'AbortError' ? 'Saving took too long. Please check the backend and try again.' : err.message || 'Failed to save changes');
+      setSaveError(err.name === 'AbortError' ? t('profile.err.timeout') : err.message || t('profile.err.generic'));
     } finally {
       clearTimeout(timeoutId);
       setSaving(false);
@@ -172,11 +172,11 @@ export default function Profile() {
               <div className="pf-id-card__band" />
               <div className="pf-id-card__body">
                 <button type="button" className="pf-avatar" onClick={() => fileInputRef.current?.click()} aria-label={t('profile.tapToChangePhoto')}>
-                  {profileImage ? <img src={profileImage} alt="Profile" /> : <div className="pf-avatar-placeholder">{user?.name ? user.name.charAt(0).toUpperCase() : <UserRound size={34} />}</div>}
+                  {profileImage ? <img src={profileImage} alt={t('profile.photo')} /> : <div className="pf-avatar-placeholder">{user?.name ? user.name.charAt(0).toUpperCase() : <UserRound size={34} />}</div>}
                 </button>
                 <input type="file" ref={fileInputRef} hidden accept="image/*" onChange={handleImageUpload} />
                 <div className="pf-avatar-hint">{t('profile.tapToChangePhoto')}</div>
-                <div className="pf-name">{user?.name || 'Guest'}</div>
+                <div className="pf-name">{user?.name || t('profile.guest')}</div>
                 <div className="pf-role">
                   <ExplorerIcon size={15} aria-hidden="true" />
                   {currentExplorerType ? explorerLabel(currentExplorerType) : t('gamification.explorer')}
@@ -208,7 +208,7 @@ export default function Profile() {
                       return (
                         <button key={key} type="button" className={`pf-explorer-option ${selected ? 'selected' : ''}`} onClick={() => setExplorerType(key)} role="radio" aria-checked={selected}>
                           <ExplorerTypeImage type={key} label={explorerLabel(key)} selected={selected} size={42} />
-                          <span className="pf-explorer-option__text"><span>{explorerLabel(key)}</span><small>{profile.label}</small></span>
+                          <span className="pf-explorer-option__text"><span>{explorerLabel(key)}</span><small>{t(`explorer.${key}.tagline`)}</small></span>
                           {selected ? <CheckCircle2 size={18} aria-hidden="true" /> : <OptionIcon size={18} aria-hidden="true" />}
                         </button>
                       );
@@ -224,9 +224,9 @@ export default function Profile() {
               </div>
               {saveError ? <div className="pf-error">{saveError}</div> : null}
               <div className="pf-button-row">
-                {editMode ? <button className="btn-update btn-muted" type="button" disabled={saving} onClick={() => { setEditMode(false); setName(user?.name || ''); setExplorerType(currentExplorerType || ''); }}>Cancel</button> : null}
+                {editMode ? <button className="btn-update btn-muted" type="button" disabled={saving} onClick={() => { setEditMode(false); setName(user?.name || ''); setExplorerType(currentExplorerType || ''); }}>{t('profile.cancel')}</button> : null}
                 <button className="btn-update" type="button" disabled={saving} onClick={editMode ? handleSave : () => setEditMode(true)}>
-                  {saving ? 'Saving...' : editMode ? t('profile.save') : t('profile.edit')}
+                  {saving ? t('profile.saving') : editMode ? t('profile.save') : t('profile.edit')}
                 </button>
               </div>
             </div>
@@ -234,11 +234,11 @@ export default function Profile() {
 
           <div className="pf-right-col">
             <div className="pf-section">
-              <div className="pf-section__header"><span className="pf-section__title">Recent Marks</span><span className="pf-section__count">{recentMarks.length}</span></div>
-              {recentMarks.length === 0 ? <div className="pf-empty">Your latest rewards will show here.</div> : (
+              <div className="pf-section__header"><span className="pf-section__title">{t('profile.recentMarks')}</span><span className="pf-section__count">{recentMarks.length}</span></div>
+              {recentMarks.length === 0 ? <div className="pf-empty">{t('profile.recentEmpty')}</div> : (
                 <div className="pf-marks-list">
                   {recentMarks.map((item) => {
-                    const copy = getRecentMarkCopy(item);
+                    const copy = getRecentMarkCopy(item, t);
                     const MarkIcon = RECENT_MARKS_META[item.type] || Star;
                     return (
                       <div key={item.id} className="pf-mark-item">

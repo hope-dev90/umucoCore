@@ -4,12 +4,15 @@ import { useGamificationContext } from '../contexts/GamificationContext';
 import { trackView } from '../utils/trackView';
 import './MuseumGallery.css';
 
+import { useLanguage } from '../contexts/LanguageContext';
+import { categoryText } from '../data/artifactText';
 /**
  * MuseumGallery
  * Renders inline (inside Layout) so the sidebar stays visible.
  * Awards XP when the user browses images.
  */
 export default function MuseumGallery({ onClose, filterArtifact }) {
+  const { t, language } = useLanguage();
   const all = galleryData.gallery;
   const categories = ['All', ...Array.from(new Set(all.map(i => i.category)))];
 
@@ -84,11 +87,11 @@ export default function MuseumGallery({ onClose, filterArtifact }) {
       {/* Header */}
       <div className="museum-header">
         <div className="museum-header-left">
-          <span className="museum-label">Museum Gallery</span>
-          <h2 className="museum-title">Rwandan Heritage Collection</h2>
-          <p className="museum-subtitle">Browse artifacts — earn <span className="museum-xp-hint">+10 XP</span> per artifact viewed</p>
+          <span className="museum-label">{t('museum.label')}</span>
+          <h2 className="museum-title">{t('museum.title')}</h2>
+          <p className="museum-subtitle">{t('museum.subtitle', { xp: '+10 XP' })}</p>
         </div>
-        <button className="museum-close" onClick={onClose}>← Back to Collections</button>
+        <button className="museum-close" onClick={onClose}>{t('museum.back')}</button>
       </div>
 
       {/* Category filter bar */}
@@ -99,7 +102,7 @@ export default function MuseumGallery({ onClose, filterArtifact }) {
             className={`museum-filter-btn ${activeCategory === cat ? 'museum-filter-btn--active' : ''}`}
             onClick={() => { setActiveCategory(cat); setLightboxIndex(null); }}
           >
-            {cat}
+            {cat === 'All' ? t('museum.all') : categoryText(cat, language)}
           </button>
         ))}
         <span className="museum-count">{filtered.length} items</span>
@@ -112,7 +115,7 @@ export default function MuseumGallery({ onClose, filterArtifact }) {
             <img src={item.url} alt={item.artifact} loading="lazy" />
             <div className="museum-cell-caption">
               <span className="museum-cell-artifact">{item.artifact}</span>
-              <span className="museum-cell-cat">{item.category}</span>
+              <span className="museum-cell-cat">{categoryText(item.category, language)}</span>
             </div>
           </div>
         ))}

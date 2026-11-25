@@ -142,7 +142,7 @@ export default function SurvivorTestimonyView() {
 
           <div className="testimony-view-header">
             <div className="testimony-view-badge">{t('testimonies.badge')}</div>
-            <h1 className="testimony-view-title">{testimony.title || 'Testimony'}</h1>
+            <h1 className="testimony-view-title">{testimony.title || t('testimony.title')}</h1>
 
             <div className="testimony-view-meta">
               {testimony.district && (
@@ -164,7 +164,7 @@ export default function SurvivorTestimonyView() {
           <div className="testimony-view-content">
             <div className="testimony-view-summary">
               <h2>{t('testimonies.summaryTitle')}</h2>
-              <p>{testimony.summary || 'No summary available.'}</p>
+              <p>{testimony.summary || t('testimony.noSummary')}</p>
             </div>
 
             {links.length > 0 && (
@@ -180,7 +180,7 @@ export default function SurvivorTestimonyView() {
                   <div className="testimony-video-embed">
                     <iframe
                       src={`https://www.youtube.com/embed/${activeYouTubeId}?rel=0`}
-                      title={testimony.title || 'Testimony video'}
+                      title={testimony.title || t('testimony.video')}
                       allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                       allowFullScreen
                     />

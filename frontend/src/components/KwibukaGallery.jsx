@@ -7,8 +7,8 @@ function KwibukaFlameLogo({ className = '' }) {
     <svg
       className={className}
       viewBox="0 0 120 160"
-      role="img"
-      aria-label="Kwibuka remembrance flame"
+      aria-hidden="true"
+      focusable="false"
     >
       <path
         d="M67 7C47 35 42 61 53 84c5 11 4 21-3 31 25-16 38-39 33-67-2-13-8-27-16-41Z"
@@ -78,7 +78,7 @@ export default function KwibukaGallery({ videos, songs, onClose }) {
             type="button"
             className="gallery-modal-close"
             onClick={onClose}
-            aria-label="Close"
+            aria-label={t('kwibuka.close')}
           >
             &times;
           </button>

@@ -94,7 +94,7 @@ export function DashboardStoryView({ story, onClose, onComplete }) {
   const desc = localizedStory?.desc || localizedStory?.description || '';
   const category = localizedStory?.category || '';
   const location = localizedStory?.location || '';
-  const readableContent = localizedStory?.content || desc || 'This heritage note is ready to explore in the archive.';
+  const readableContent = localizedStory?.content || desc || '';
   const contentParagraphs = useMemo(
     () => readableContent.split('\n\n').map(paragraph => paragraph.trim()).filter(Boolean),
     [readableContent]
@@ -161,7 +161,7 @@ export function DashboardStoryView({ story, onClose, onComplete }) {
 
         {!showQuiz && (
           <div className="dashboard-story-controls" aria-label={t('reader.readingControls')}>
-            <button type="button" onClick={decreaseFont} aria-label="Decrease reading text size">
+            <button type="button" onClick={decreaseFont} aria-label={t('reader.smallerText')}>
               <Minus size={15} />
             </button>
             <span>{Math.round(fontScale * 100)}%</span>

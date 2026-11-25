@@ -15,7 +15,7 @@ function Footer() {
     setError('');
     
     if (!email || !email.includes('@')) {
-      setError(language === 'rw' ? 'Injiza imeri yabo' : language === 'fr' ? 'Entrez votre email' : 'Please enter a valid email');
+      setError(t('footer.err.email'));
       return;
     }
 

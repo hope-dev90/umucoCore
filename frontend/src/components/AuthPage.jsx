@@ -11,6 +11,7 @@ import TribalLogo from './UmucoLogo';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useAuth } from '../contexts/AuthContext';
 import { apiUrl } from '../config/api';
+import { serverMessage } from '../utils/serverMessages';
 
 const getSlides = (t) => [
   {
@@ -518,11 +519,11 @@ function SignUpPage({ onNavigate }) {
     setError('');
 
     if (formData.password !== formData.confirmPassword) {
-      setError('Passwords do not match.');
+      setError(t('auth.passwordsMismatch'));
       return;
     }
     if (!formData.termsAccepted) {
-      setError('Please accept the Terms of Service and Privacy Policy.');
+      setError(t('auth.acceptTerms'));
       return;
     }
 
@@ -532,7 +533,7 @@ function SignUpPage({ onNavigate }) {
       await register(formData.name, formData.email, formData.password, explorerType);
       setIsVerifying(true);
     } catch (err) {
-      setError(err?.message || 'Unable to create your account.');
+      setError(serverMessage(err?.message, t) || t('auth.somethingWrong'));
     } finally {
       setIsLoading(false);
       setShowVerificationNotice(false);
@@ -567,7 +568,7 @@ function SignUpPage({ onNavigate }) {
       }
       setShowExplorerModal(true);
     } catch (err) {
-      setError(err?.message || 'Unable to verify your email.');
+      setError(serverMessage(err?.message, t) || t('auth.verificationFailed'));
     } finally {
       setIsLoading(false);
     }
@@ -597,7 +598,7 @@ function SignUpPage({ onNavigate }) {
         });
       }, 1000);
     } catch (err) {
-      setError(err?.message || 'Unable to resend the verification code.');
+      setError(serverMessage(err?.message, t) || t('auth.somethingWrong'));
     } finally {
       setResendLoading(false);
     }
@@ -605,7 +606,7 @@ function SignUpPage({ onNavigate }) {
 
   const handleGoogleSuccess = async (response) => {
     if (!response?.credential) {
-      setError('Google did not return a valid credential. Please try again.');
+      setError(t('auth.googleNoCredential'));
       return;
     }
     setIsLoading(true);
@@ -614,7 +615,7 @@ function SignUpPage({ onNavigate }) {
       await googleLogin(response.credential);
       onNavigate('dashboard');
     } catch (err) {
-      setError(err?.message || 'Google sign-in failed.');
+      setError(serverMessage(err?.message, t) || t('server.googleFailed'));
     } finally {
       setIsLoading(false);
     }
@@ -669,7 +670,7 @@ function SignUpPage({ onNavigate }) {
             )}
 
             <h1 className="text-3xl font-bold text-[#2C1A14] mb-3 leading-tight">
-              {selectedExplorer ? selectedExplorerCopy.adventureTitle : (t('auth.youreIn') || "You're in! \ud83c\udf89")}
+              {selectedExplorer ? selectedExplorerCopy.adventureTitle : t('auth.youreIn')}
             </h1>
             <p className="text-sm text-[#6F5B55] leading-relaxed mb-1">
               {t('auth.welcomeTo') || 'Welcome to UmucoCore,'}{' '}
@@ -685,7 +686,7 @@ function SignUpPage({ onNavigate }) {
               onClick={() => onNavigate('login')}
               className="w-full bg-[#8D493A] hover:bg-[#3E2723] text-white py-3.5 px-6 rounded-xl font-semibold text-sm tracking-wide transition-colors duration-200 mb-3"
             >
-              {selectedExplorer ? `${selectedExplorerCopy.cta} \u2192` : (t('auth.enterArchive') || 'Login \u2192')}
+              {selectedExplorer ? selectedExplorerCopy.cta : t('auth.enterArchive')}
             </button>
             <button
               onClick={() => onNavigate('home')}
@@ -766,7 +767,7 @@ function SignUpPage({ onNavigate }) {
                       <ShieldCheck className="w-5 h-5 text-[#8D493A]" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-xs font-bold mb-0.5" style={{ color: '#4b2e1e' }}>Something went wrong</p>
+                      <p className="text-xs font-bold mb-0.5" style={{ color: '#4b2e1e' }}>{t('auth.somethingWrong')}</p>
                       <p className="text-xs leading-relaxed" style={{ color: '#6b4c3b' }}>{error}</p>
                     </div>
                   </div>
@@ -829,14 +830,14 @@ function SignUpPage({ onNavigate }) {
                 </div>
 
                 <div className="relative text-left">
-                  <label className="block text-[10px] font-bold text-[#2C1A14] tracking-wider uppercase mb-1.5">Confirm Password</label>
+                  <label className="block text-[10px] font-bold text-[#2C1A14] tracking-wider uppercase mb-1.5">{t('auth.confirmPassword')}</label>
                   <div className="relative">
                     <input
                       type={showPassword ? 'text' : 'password'}
                       name="confirmPassword"
                       value={formData.confirmPassword}
                       onChange={handleInputChange}
-                      placeholder="Repeat your password"
+                      placeholder={t('auth.repeatPassword')}
                       className="w-full bg-white border border-[#EADBC8]/60 rounded-xl pl-10 pr-10 py-3 text-xs text-[#2C1A14] placeholder-neutral-400/70 focus:outline-none focus:border-[#8D493A] transition-colors"
                       required
                     />
@@ -941,7 +942,7 @@ function SignUpPage({ onNavigate }) {
                       <Mail className="w-4 h-4" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-xs font-bold mb-0.5" style={{ color: '#4b2e1e' }}>Verification failed</p>
+                      <p className="text-xs font-bold mb-0.5" style={{ color: '#4b2e1e' }}>{t('auth.verificationFailed')}</p>
                       <p className="text-xs leading-relaxed" style={{ color: '#6b4c3b' }}>{error}</p>
                     </div>
                   </div>

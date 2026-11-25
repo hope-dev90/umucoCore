@@ -2,9 +2,11 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { subscribeBadgeUnlocks } from '../../utils/rewardFeed';
 import './BadgeUnlockToast.css';
 
+import { useLanguage } from '../../contexts/LanguageContext';
 const DISPLAY_MS = 4000;
 
 export default function BadgeUnlockToast() {
+  const { t } = useLanguage();
   const [queue, setQueue] = useState([]);
   const [current, setCurrent] = useState(null);
   const [visible, setVisible] = useState(false);
@@ -64,7 +66,7 @@ export default function BadgeUnlockToast() {
       aria-live="polite"
       aria-label={`New badge unlocked: ${current.name}`}
     >
-      <p className="badge-toast__subtitle">🎉 New badge unlocked!</p>
+      <p className="badge-toast__subtitle">{t('badge.unlocked')}</p>
       <div className="badge-toast__icon">{current.icon || '🏅'}</div>
       <p className="badge-toast__name">{current.name}</p>
       {current.xp_reward > 0 && (
@@ -73,7 +75,7 @@ export default function BadgeUnlockToast() {
       <div className="badge-toast__progress">
         <div className="badge-toast__progress-fill" style={{ width: `${progress}%` }} />
       </div>
-      <button className="badge-toast__close" onClick={dismiss} aria-label="Dismiss">
+      <button className="badge-toast__close" onClick={dismiss} aria-label={t('badge.dismiss')}>
         Dismiss
       </button>
     </div>

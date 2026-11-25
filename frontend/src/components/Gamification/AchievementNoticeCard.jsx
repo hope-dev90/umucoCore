@@ -1,98 +1,141 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Award, CheckCircle2, Flame, Gem, Sparkles, TrendingUp, X } from 'lucide-react';
+import { Award, Flame, Gem, X } from 'lucide-react';
+import { useLanguage } from '../../contexts/LanguageContext';
+import './Gamification.css';
 
-const CARD_META = {
-  xp: { Icon: Sparkles, accent: '#C4724A' },
-  levelUp: { Icon: TrendingUp, accent: '#8D493A' },
-  badge: { Icon: Award, accent: '#A9821F' },
-  collectible: { Icon: Gem, accent: '#8D493A' },
-  streak: { Icon: Flame, accent: '#E67E22' },
+// How long RewardToastContainer keeps a notice on screen (the gold bar empties over it).
+const SHOW_MS = 4500;
+
+const ACCENT = {
+  xp: '#8D493A',
+  levelUp: '#5B2A1E',
+  badge: '#A9821F',
+  collectible: '#2F6B3D',
+  streak: '#C4724A',
 };
 
-function cleanReason(reason = '') {
-  if (!reason) return '';
-  if (reason === 'story_completed') return 'Finished reading a story';
-  if (reason === 'quiz_completed') return 'Completed a story quiz';
-  if (reason === 'daily_login') return 'Daily visit reward';
-  return reason
-    .replace(/^Read dashboard item:\s*/i, 'Read: ')
-    .replace(/_/g, ' ')
-    .replace(/\b\w/g, (letter) => letter.toUpperCase());
+// What the reward was for, in plain words.
+function reasonKey(reason = '') {
+  if (reason === 'story_completed') return 'reward.reason.story';
+  if (reason === 'quiz_completed') return 'reward.reason.quiz';
+  if (reason === 'daily_login') return 'reward.reason.daily';
+  if (/^Read dashboard item:/i.test(reason)) return 'reward.reason.read';
+  return null;
 }
 
-function getCopy(notice) {
-  const { type, payload } = notice;
-  const reason = cleanReason(payload?.reason);
-
+function getCopy(notice, t) {
+  const { type, payload = {} } = notice;
   switch (type) {
-    case 'xp':
+    case 'xp': {
+      const key = reasonKey(payload.reason);
+      const readTitle = String(payload.reason || '').replace(/^Read dashboard item:\s*/i, '');
       return {
-        kicker: reason || 'Progress Reward',
-        title: `+${payload.amount} XP`,
-        subtitle: reason ? `Awarded because you ${reason.toLowerCase()}.` : 'Awarded for a completed learning action.',
+        label: t('reward.xpLabel'),
+        title: key === 'reward.reason.read' ? readTitle || t('reward.reason.story') : t(key || 'reward.reason.other'),
+        subtitle: t('reward.xpSub', { amount: payload.amount }),
+        seal: { big: `+${payload.amount}`, small: 'XP' },
       };
+    }
     case 'levelUp':
       return {
-        kicker: 'Level Up',
-        title: `Level ${payload.level} reached`,
-        subtitle: 'You moved up to a new rank.',
+        label: t('reward.levelLabel'),
+        title: t('reward.levelTitle', { level: payload.level }),
+        subtitle: t('reward.levelSub'),
+        seal: { big: String(payload.level), small: t('reward.levelShort') },
       };
     case 'badge':
       return {
-        kicker: 'Badge Unlocked',
-        title: payload.badge?.name || 'New badge unlocked',
-        subtitle: 'A new badge was added to your profile.',
+        label: t('reward.badgeLabel'),
+        title: payload.badge?.name || t('reward.badgeTitle'),
+        subtitle: t('reward.badgeSub'),
+        seal: { Icon: Award },
       };
     case 'collectible':
       return {
-        kicker: 'Collectible Found',
-        title: payload.collectible?.name || 'New collectible found',
-        subtitle: 'A new reward was added to your collection.',
+        label: t('reward.collectibleLabel'),
+        title: payload.collectible?.name || t('reward.collectibleTitle'),
+        subtitle: t('reward.collectibleSub'),
+        seal: { Icon: Gem },
       };
     case 'streak':
       return {
-        kicker: 'Streak',
-        title: `${payload.streak}-day streak`,
-        subtitle: 'You kept your learning momentum going.',
+        label: t('reward.streakLabel'),
+        title: t('reward.streakTitle', { n: payload.streak }),
+        subtitle: t('reward.streakSub', { n: payload.streak }),
+        seal: { Icon: Flame, big: String(payload.streak) },
       };
     default:
-      return {
-        kicker: 'Achievement',
-        title: 'New achievement',
-        subtitle: 'Your profile has a new mark.',
-      };
+      return { label: t('reward.otherLabel'), title: t('reward.otherTitle'), subtitle: t('reward.otherSub'), seal: { Icon: Award } };
   }
 }
 
+/** Round seal with a turning imigongo zigzag ring and the reward in the middle. */
+function Seal({ seal, accent }) {
+  const { Icon, big, small } = seal;
+  return (
+    <motion.div
+      className="reward-seal"
+      style={{ '--accent': accent }}
+      initial={{ scale: 0.4, rotate: -40, opacity: 0 }}
+      animate={{ scale: 1, rotate: 0, opacity: 1, transition: { type: 'spring', stiffness: 380, damping: 16, delay: 0.08 } }}
+    >
+      <svg className="reward-seal-ring" viewBox="0 0 64 64" aria-hidden="true">
+        <circle cx="32" cy="32" r="30" fill="var(--accent)" />
+        {/* zigzag band, like imigongo relief */}
+        <path
+          d={Array.from({ length: 24 }, (_, i) => {
+            const a = (i / 24) * Math.PI * 2;
+            const r = i % 2 ? 24 : 28;
+            return `${i ? 'L' : 'M'}${(32 + Math.cos(a) * r).toFixed(2)} ${(32 + Math.sin(a) * r).toFixed(2)}`;
+          }).join(' ') + 'Z'}
+          fill="none"
+          stroke="#FDFBF7"
+          strokeOpacity="0.55"
+          strokeWidth="2"
+          strokeLinejoin="round"
+        />
+        <circle cx="32" cy="32" r="20" fill="#FDFBF7" />
+      </svg>
+      <span className="reward-seal-content">
+        {Icon && <Icon size={big ? 13 : 20} strokeWidth={2.4} aria-hidden="true" />}
+        {big && <strong>{big}</strong>}
+        {small && <small>{small}</small>}
+      </span>
+      <span className="reward-seal-burst" aria-hidden="true">
+        {Array.from({ length: 8 }, (_, i) => (
+          <i key={i} style={{ '--a': `${i * 45}deg` }} />
+        ))}
+      </span>
+    </motion.div>
+  );
+}
+
 export function AchievementNoticeCard({ notice, onDismiss }) {
-  const meta = CARD_META[notice.type] || CARD_META.xp;
-  const copy = getCopy(notice);
-  const Icon = meta.Icon || CheckCircle2;
+  const { t } = useLanguage();
+  const accent = ACCENT[notice.type] || ACCENT.xp;
+  const copy = getCopy(notice, t);
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 18, scale: 0.96 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      exit={{ opacity: 0, y: 12, scale: 0.96 }}
-      transition={{ duration: 0.24, ease: 'easeOut' }}
-      className="achievement-notice-card"
-      style={{ '--notice-accent': meta.accent }}
+      role="status"
+      initial={{ opacity: 0, x: 40 }}
+      animate={{ opacity: 1, x: 0 }}
+      exit={{ opacity: 0, x: 24 }}
+      transition={{ duration: 0.28, ease: 'easeOut' }}
+      className="reward-card"
+      style={{ '--accent': accent, '--show-ms': `${SHOW_MS}ms` }}
     >
-      <div className="achievement-notice-bar" />
-      <div className="achievement-notice-body">
-        <div className="achievement-notice-icon">
-          <Icon size={22} aria-hidden="true" />
-        </div>
-        <div className="achievement-notice-copy">
-          <div className="achievement-notice-kicker">{copy.kicker}</div>
-          <div className="achievement-notice-title">{copy.title}</div>
-          <div className="achievement-notice-subtitle">{copy.subtitle}</div>
-        </div>
-        <button type="button" onClick={onDismiss} className="achievement-notice-close" aria-label="Dismiss reward notice">
-          <X size={16} aria-hidden="true" />
-        </button>
+      <Seal seal={copy.seal} accent={accent} />
+      <div className="reward-copy">
+        <span className="reward-label">{copy.label}</span>
+        <strong className="reward-title">{copy.title}</strong>
+        <span className="reward-subtitle">{copy.subtitle}</span>
       </div>
+      <button type="button" onClick={onDismiss} className="reward-close" aria-label={t('reward.dismiss')}>
+        <X size={15} aria-hidden="true" />
+      </button>
+      <span className="reward-timer" aria-hidden="true" />
     </motion.div>
   );
 }

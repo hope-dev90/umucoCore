@@ -47,13 +47,13 @@ function ExplorerPickerModal({ onSave }) {
       });
       if (!response.ok) {
         const data = await response.json().catch(() => ({}));
-        throw new Error(data.error || 'Failed to save explorer type');
+        throw new Error(data.error || t('home.err.saveExplorer'));
       }
       onSave(selected);
     } catch (err) {
       setError(err.name === 'AbortError'
-        ? 'Saving took too long. Please check the backend and try again.'
-        : err.message || 'Failed to save explorer type');
+        ? t('home.err.timeout')
+        : err.message || t('home.err.saveExplorer'));
     } finally {
       clearTimeout(timeoutId);
       setSaving(false);
@@ -347,7 +347,7 @@ export default function Home() {
   const activeExplorer = EXPLORER_TYPES.find(type => type.id === activeExplorerType);
   const activeExplorerLabel = activeExplorer ? t(activeExplorer.labelKey) : '';
   const activeExplorerTagline = activeExplorer ? t(activeExplorer.taglineKey) : '';
-  const firstName  = user?.name?.split(' ')[0] || 'Explorer';
+  const firstName  = user?.name?.split(' ')[0] || t('home.explorerFallback');
 
   const welcomeHeading = greeting
     ? `${greeting.prefix} ${firstName}`
@@ -391,13 +391,14 @@ export default function Home() {
   const handleViewAllCalendar = () => navigate('/intl-days');
 
   const storyBodies = {
-    'Intore Culture': 'The Intore tradition preserves stories of discipline, courage, rhythm, and ceremonial movement passed through generations.',
-    'Kigeli IV Rwabugiri': 'Kigeli IV Rwabugiri shaped Rwanda through expansion, court life, diplomacy, and powerful oral histories still studied today.',
-    'Traditional Music': 'Traditional music carries memory through instruments, praise poetry, songs, and communal performance.',
-    Ubudehe: 'Ubudehe reflects shared work, mutual responsibility, and the community values that organize daily life.',
-    'Cultural Diversity Day': 'A day for recognizing cultural expression, dialogue, and the need to preserve living heritage.',
-    "International Widows' Day": 'A day focused on community care, dignity, and remembering women whose stories are often missing from archives.',
-    'Day of Indigenous Peoples': 'A global reminder that language, land, memory, and cultural knowledge need active protection.',
+    // Keyed by the English title; the text itself is translated.
+    'Intore Culture': t('home.body.intore'),
+    'Kigeli IV Rwabugiri': t('home.body.rwabugiri'),
+    'Traditional Music': t('home.body.music'),
+    Ubudehe: t('home.body.ubudehe'),
+    'Cultural Diversity Day': t('home.body.diversity'),
+    "International Widows' Day": t('home.body.widows'),
+    'Day of Indigenous Peoples': t('home.body.indigenous'),
   };
 
   const routeForRecentItem = (type) => ({ audio: '/listen', video: '/videos', doc: '/history' }[type] || '/history');
@@ -409,8 +410,8 @@ export default function Home() {
     setActiveStory({
       ...item,
       title,
-      content: item.content || storyBodies[title] || item.body || 'This heritage note is ready to explore in the archive.',
-      category: item.category || 'Discovery',
+      content: item.content || storyBodies[item.titleFallback] || storyBodies[title] || item.body || '',
+      category: item.category || t('home.discovery'),
     });
     // Track every view — topic chip, explore card, recent item, etc.
     trackView({

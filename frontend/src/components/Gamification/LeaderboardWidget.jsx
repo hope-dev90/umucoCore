@@ -77,7 +77,7 @@ export function LeaderboardWidget({ entries = [], currentUserId, limit = 10 }) {
       {selectedEntry ? (
         <div className="leaderboard-detail-backdrop" role="presentation" onClick={() => setSelectedEntry(null)}>
           <div className="leaderboard-detail" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
-            <button type="button" className="leaderboard-detail-close" onClick={() => setSelectedEntry(null)} aria-label="Close">
+            <button type="button" className="leaderboard-detail-close" onClick={() => setSelectedEntry(null)} aria-label={t('leaderboard.close')}>
               <X size={16} />
             </button>
             <div className="leaderboard-detail-top">
@@ -88,14 +88,14 @@ export function LeaderboardWidget({ entries = [], currentUserId, limit = 10 }) {
               </div>
             </div>
             <div className="leaderboard-detail-grid">
-              <div><Trophy size={18} /><span>Rank</span><strong>#{selectedRank || '-'}</strong></div>
+              <div><Trophy size={18} /><span>{t('leaderboard.rank')}</span><strong>#{selectedRank || '-'}</strong></div>
               <div><Star size={18} /><span>XP</span><strong>{(selectedEntry.xp || selectedEntry.total_xp || 0).toLocaleString()}</strong></div>
-              <div><Award size={18} /><span>Level</span><strong>{selectedEntry.level || 1}</strong></div>
-              <div><Flame size={18} /><span>Streak</span><strong>{selectedEntry.currentStreak || selectedEntry.current_streak || 0}</strong></div>
+              <div><Award size={18} /><span>{t('leaderboard.level')}</span><strong>{selectedEntry.level || 1}</strong></div>
+              <div><Flame size={18} /><span>{t('leaderboard.streak')}</span><strong>{selectedEntry.currentStreak || selectedEntry.current_streak || 0}</strong></div>
             </div>
             <div className="leaderboard-detail-note">
               <CheckCircle2 size={16} />
-              <span>This explorer is building progress through stories, quests, and saved discoveries.</span>
+              <span>{t('leaderboard.bio')}</span>
             </div>
           </div>
         </div>

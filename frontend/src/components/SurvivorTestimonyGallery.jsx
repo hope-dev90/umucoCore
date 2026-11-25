@@ -17,8 +17,8 @@ function KwibukaFlameLogo({ className = '' }) {
     <svg
       className={className}
       viewBox="0 0 120 160"
-      role="img"
-      aria-label="Kwibuka remembrance flame"
+      aria-hidden="true"
+      focusable="false"
     >
       <path
         d="M67 7C47 35 42 61 53 84c5 11 4 21-3 31 25-16 38-39 33-67-2-13-8-27-16-41Z"
@@ -112,7 +112,7 @@ function TestimonyCard({ testimony, onReadFull, t }) {
       </div>
 
       <div className="testimony-card-body">
-        <h3 className="testimony-card-name">{testimony.subjects?.join(' & ') || 'Testimony'}</h3>
+        <h3 className="testimony-card-name">{testimony.subjects?.join(' & ') || t('testimony.title')}</h3>
 
         <div className="testimony-card-meta">
           {testimony.district && (
@@ -188,7 +188,7 @@ function TestimonyModal({ testimony, onClose, t }) {
           type="button"
           className="testimony-modal-close"
           onClick={onClose}
-          aria-label="Close"
+          aria-label={t('testimony.close')}
         >
           <CloseIcon />
         </button>
@@ -218,7 +218,7 @@ function TestimonyModal({ testimony, onClose, t }) {
               <div className="testimony-modal-video">
                 <iframe
                   src={`https://www.youtube.com/embed/${activeVideo.id}?rel=0`}
-                  title={testimony.title || 'Testimony video'}
+                  title={testimony.title || t('testimony.video')}
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                   allowFullScreen
                 />

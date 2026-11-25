@@ -668,9 +668,9 @@ export default function Explore() {
       {tourOpen && (
         <KandtTourLauncher
           place={{
-            name: 'Kandt House Museum',
+            name: t('tour.kandtName'),
             province: 'Kigali',
-            description: "Kigali's oldest building, once home to Richard Kandt, now a natural history museum.",
+            description: t('tour.kandtDesc'),
             image: artifactImg,
             tour: 'kandt-house',
           }}
@@ -706,7 +706,7 @@ export default function Explore() {
             <div style={{ padding: '1.5rem', borderBottom: '1px solid #EADBC8', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div>
                 <div style={{ fontSize: '0.7rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#8D493A', marginBottom: 4 }}>
-                  {getLocalizedText(selectedAudio.category, language) || 'Audio'}
+                  {getLocalizedText(selectedAudio.category, language) || t('explore.audio')}
                 </div>
                 <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 800, color: '#2C1A14' }}>
                   {getLocalizedText(selectedAudio.title, language)}
@@ -714,7 +714,7 @@ export default function Explore() {
               </div>
               <button
                 onClick={() => setSelectedAudio(null)}
-                aria-label="Close audio player"
+                aria-label={t('explore.closeAudio')}
                 style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: '1.2rem', color: '#6F5B55' }}
               >
                 {'\u2715'}

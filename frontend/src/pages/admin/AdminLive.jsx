@@ -114,11 +114,12 @@ export function BarList({ rows = [], format = formatNumber, emptyTitle = 'No dat
 }
 
 export function DailyBars({ rows = [], valueKey = 'value', secondaryKey, labelKey = 'label', emptyTitle = 'No activity yet', emptyBody }) {
+  const ta = useAdminText();
   const max = Math.max(1, ...rows.map((row) => Number(row[valueKey] || 0)));
   if (!rows.length || rows.every((row) => !Number(row[valueKey]))) return <Empty title={emptyTitle} body={emptyBody} />;
   const step = Math.ceil(rows.length / 7);
   return (
-    <div className={`adm-bars ${secondaryKey ? '' : 'adm-bars--single'}`} role="img" aria-label="Daily activity chart">
+    <div className={`adm-bars ${secondaryKey ? '' : 'adm-bars--single'}`} role="img" aria-label={ta('Daily activity chart')}>
       {rows.map((row, index) => {
         const total = Number(row[valueKey] || 0);
         const secondary = secondaryKey ? Number(row[secondaryKey] || 0) : 0;

@@ -18,6 +18,7 @@ import weaving from '../assets/collections/weaving.jpg';
 import curatorAvatar from '../assets/collections/curator.jpg';
 import artifactsData from '../data/artifacts.json';
 
+import { CATEGORY_FIX, artifactText, categoryText } from '../data/artifactText';
 const IMG = {
   inanga,
   royalCourt,
@@ -28,7 +29,7 @@ const IMG = {
 };
 
 export default function Collections() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { user } = useAuth();
   const { fetchUserActivityItems } = useGamificationContext();
   const location = useLocation();
@@ -117,8 +118,8 @@ export default function Collections() {
   };
 
   const handleSave = useCallback(async (c) => {
-    if (!user) { setMessage('Sign in to save items'); setTimeout(() => setMessage(''), 3000); return; }
-    if (savedIds.includes(c.id)) { setMessage('Already saved'); setTimeout(() => setMessage(''), 2000); return; }
+    if (!user) { setMessage(t('collections.msg.signIn')); setTimeout(() => setMessage(''), 3000); return; }
+    if (savedIds.includes(c.id)) { setMessage(t('collections.msg.already')); setTimeout(() => setMessage(''), 2000); return; }
     const token = localStorage.getItem('token');
     if (!token) return;
 
@@ -142,12 +143,12 @@ export default function Collections() {
       if (res.ok) {
         const next = [...savedIds, c.id];
         setSavedIds(next);
-        setMessage('Saved to your library ✓');
+        setMessage(t('collections.msg.saved'));
       } else {
-        setMessage('Failed to save');
+        setMessage(t('collections.msg.failed'));
       }
     } catch {
-      setMessage('Failed to save');
+      setMessage(t('collections.msg.failed'));
     } finally {
       setSavingId(null);
       setTimeout(() => setMessage(''), 2500);
@@ -165,12 +166,12 @@ export default function Collections() {
     // "Message sent!" success state.
     setShowContact(false);
     setContactForm({ name: '', email: '', subject: '', message: '' });
-    setMessage('Thanks for reaching out — this feature is coming soon.');
+    setMessage(t('collections.msg.contactSoon'));
     setTimeout(() => setMessage(''), 4000);
   };
 
   const handleSubscribe = () => {
-    setMessage("Thank you for subscribing!");
+    setMessage(t('collections.msg.subscribed'));
     setTimeout(() => setMessage(""), 3000);
   };
 
@@ -222,29 +223,29 @@ export default function Collections() {
   const smallCollections = [
     {
       id: 'imigongo',
-      title: 'Imigongo Patterns',
+      title: t('collections.small.imigongo.title'),
       cat: '',
       catLabel: t('collections.visualArt'),
       count: '115 ' + t('collections.items'),
-      desc: 'Imigongo is the geometric wall art of eastern Rwanda, traditionally made from cow dung mixed with ash and natural pigments and shaped into raised spirals, zigzags and diamonds. This collection gathers more than 100 pattern variants, with notes on where each design comes from and how it is made.',
+      desc: t('collections.small.imigongo.desc'),
       images: [IMG.imigongo],
     },
     {
       id: 'sacred-spaces',
-      title: 'Sacred Spaces',
+      title: t('collections.small.sacred.title'),
       cat: '',
       catLabel: t('collections.architecture'),
       count: '18 ' + t('collections.items'),
-      desc: 'Photographs of the King\'s Palace at Nyanza and of traditional Rwandan houses (inzu), with their woven reed walls, thatched roofs and inner spaces such as the hearth and the sleeping area. The collection shows how these buildings were laid out and what each part was used for.',
+      desc: t('collections.small.sacred.desc'),
       images: [IMG.sacredSpaces],
     },
     {
       id: 'weaving',
-      title: 'Woven Narratives',
+      title: t('collections.small.woven.title'),
       cat: '',
       catLabel: t('collections.craftsmanship'),
       count: '56 ' + t('collections.items'),
-      desc: 'The history of the agaseke, the lidded woven basket of Rwanda: how it is made from sisal and sweetgrass, how it was given as a gift at weddings and at the royal court, and how weavers carry the craft on today.',
+      desc: t('collections.small.woven.desc'),
       images: [IMG.weaving],
     },
   ];
@@ -254,9 +255,9 @@ export default function Collections() {
     id: a.id,
     title: a.title,
     cat: '',
-    catLabel: a.category,
-    count: a.count,
-    desc: a.description,
+    catLabel: categoryText(CATEGORY_FIX[a.id] || a.category, language),
+    count: t('collections.photoCount', { n: a.images.length }),
+    desc: artifactText(a.id, language, a.description),
     images: a.images,
   }));
 
@@ -309,11 +310,11 @@ export default function Collections() {
             <p>{t('collections.subtitle')}</p>
           </div>
           <div className="collections-sort">
-            <label>Sort by:</label>
-            <select value={sortOrder} onChange={e => setSortOrder(e.target.value)}>
-              <option value="default">Default</option>
-              <option value="viewed">Recently Viewed</option>
-              <option value="az">A-Z</option>
+            <label htmlFor="collections-sort">{t('collections.sortBy')}</label>
+            <select id="collections-sort" value={sortOrder} onChange={e => setSortOrder(e.target.value)}>
+              <option value="default">{t('collections.sortDefault')}</option>
+              <option value="viewed">{t('collections.sortViewed')}</option>
+              <option value="az">{t('collections.sortAz')}</option>
             </select>
           </div>
         </div>
@@ -321,7 +322,7 @@ export default function Collections() {
         <div className="featured-row">
           <div className="featured-main" onClick={() => setMuseumOpen(true)}>
             <div className="featured-main-img">
-              <img src={IMG.inanga} alt="The Inanga Tradition" />
+              <img src={IMG.inanga} alt={t('collections.inangaAlt')} />
               <span className="coll-badge">{t('collections.oralTradition')}</span>
             </div>
             <div className="featured-main-body">
@@ -335,7 +336,7 @@ export default function Collections() {
               <div className="featured-curator">
                 <div className="curator-info">
                   <div className="curator-avatar">
-                    <img src={IMG.curatorAvatar} alt="Dr. Aimé N." />
+                    <img src={IMG.curatorAvatar} alt={t('collections.curatorAlt')} />
                   </div>
                   <span className="curator-name">{t('collections.curatedBy')}</span>
                 </div>
@@ -352,7 +353,7 @@ export default function Collections() {
 
           <div className="featured-side" onClick={() => openGallery(royalCourtFeatured)}>
             <div className="featured-side-img">
-              <img src={IMG.royalCourt} alt="Royal Court Rituals" />
+              <img src={IMG.royalCourt} alt={t('collections.royalAlt')} />
               <div className="featured-side-title">{t('collections.royalCourtTitle')}</div>
             </div>
             <div className="featured-side-body">
@@ -374,7 +375,7 @@ export default function Collections() {
               <div className="coll-card-img">
                 <img src={c.images[0]} alt={c.title} />
                 {viewedIds.includes(c.id) && (
-                  <span className="coll-viewed-badge">Viewed</span>
+                  <span className="coll-viewed-badge">{t('collections.viewed')}</span>
                 )}
               </div>
               <div className="coll-card-body">
@@ -388,13 +389,14 @@ export default function Collections() {
                     className="coll-view-gallery-btn"
                     onClick={() => handleOpenGallery(c)}
                   >
-                    View Gallery ({c.images.length})
+                    {t('collections.viewGallery', { n: c.images.length })}
                   </button>
                   <button
                     className={`coll-save-btn ${savedIds.includes(c.id) ? 'coll-save-btn--saved' : ''}`}
                     onClick={() => handleSave(c)}
                     disabled={savingId === c.id}
-                    title={savedIds.includes(c.id) ? 'Saved' : 'Save to library'}
+                    title={savedIds.includes(c.id) ? t('collections.saved') : t('collections.saveToLibrary')}
+                    aria-label={savedIds.includes(c.id) ? t('collections.saved') : t('collections.saveToLibrary')}
                   >
                     {savedIds.includes(c.id) ? '♥' : '♡'}
                   </button>
@@ -514,33 +516,33 @@ export default function Collections() {
         <div className="contact-modal" onClick={e => e.stopPropagation()}>
           <div className="contact-modal-header">
             <div>
-              <h2>Contact the Archive</h2>
-              <p>Have a question, contribution, or research inquiry? Reach out.</p>
+              <h2>{t('collections.contactTitle')}</h2>
+              <p>{t('collections.contactSub')}</p>
             </div>
-            <button className="contact-modal-close" onClick={() => setShowContact(false)}>&times;</button>
+            <button className="contact-modal-close" onClick={() => setShowContact(false)} aria-label={t('collections.close')}>&times;</button>
           </div>
 
           {contactSent ? (
             <div className="contact-success">
               <span className="contact-success-icon">✓</span>
-              <h3>Message sent!</h3>
-              <p>We'll get back to you as soon as possible.</p>
+              <h3>{t('collections.sentTitle')}</h3>
+              <p>{t('collections.sentSub')}</p>
             </div>
           ) : (
             <form className="contact-form" onSubmit={handleContactSubmit}>
               <div className="contact-form-row">
                 <div className="contact-form-group">
-                  <label>Name</label>
+                  <label>{t('collections.name')}</label>
                   <input
                     type="text"
-                    placeholder="Your name"
+                    placeholder={t('collections.yourName')}
                     value={contactForm.name}
                     onChange={e => setContactForm(f => ({ ...f, name: e.target.value }))}
                     required
                   />
                 </div>
                 <div className="contact-form-group">
-                  <label>Email</label>
+                  <label>{t('collections.email')}</label>
                   <input
                     type="email"
                     placeholder="your@email.com"
@@ -551,28 +553,28 @@ export default function Collections() {
                 </div>
               </div>
               <div className="contact-form-group">
-                <label>Subject</label>
+                <label>{t('collections.subject')}</label>
                 <input
                   type="text"
-                  placeholder="e.g. Artifact inquiry, Research request..."
+                  placeholder={t('collections.subjectPh')}
                   value={contactForm.subject}
                   onChange={e => setContactForm(f => ({ ...f, subject: e.target.value }))}
                   required
                 />
               </div>
               <div className="contact-form-group">
-                <label>Message</label>
+                <label>{t('collections.message')}</label>
                 <textarea
                   rows={5}
-                  placeholder="Describe your inquiry..."
+                  placeholder={t('collections.messagePh')}
                   value={contactForm.message}
                   onChange={e => setContactForm(f => ({ ...f, message: e.target.value }))}
                   required
                 />
               </div>
               <div className="contact-form-actions">
-                <button type="button" className="contact-cancel-btn" onClick={() => setShowContact(false)}>Cancel</button>
-                <button type="submit" className="contact-submit-btn">Send Message</button>
+                <button type="button" className="contact-cancel-btn" onClick={() => setShowContact(false)}>{t('collections.cancel')}</button>
+                <button type="submit" className="contact-submit-btn">{t('collections.send')}</button>
               </div>
             </form>
           )}

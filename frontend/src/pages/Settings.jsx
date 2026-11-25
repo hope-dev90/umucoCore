@@ -74,11 +74,11 @@ export default function Settings() {
         method: 'PUT',
         body: JSON.stringify(notifications),
       });
-      if (!response.ok) throw new Error('Failed to save preferences');
+      if (!response.ok) throw new Error(t('settings.msg.savePrefsFailed'));
       updateUser({ notifications });
-      showMessage('Notification preferences saved');
+      showMessage(t('settings.msg.prefsSaved'));
     } catch (err) {
-      showMessage(err.message || 'Failed to save preferences', 'error');
+      showMessage(err.message || t('settings.msg.savePrefsFailed'), 'error');
     } finally {
       setSavingKey('');
     }
@@ -92,11 +92,11 @@ export default function Settings() {
         method: 'PUT',
         body: JSON.stringify(accessibility),
       });
-      if (!response.ok) throw new Error('Failed to save accessibility settings');
+      if (!response.ok) throw new Error(t('settings.msg.saveAccessFailed'));
       updateUser({ accessibility });
-      showMessage('Accessibility settings saved');
+      showMessage(t('settings.msg.accessSaved'));
     } catch (err) {
-      showMessage(err.message || 'Failed to save settings', 'error');
+      showMessage(err.message || t('settings.msg.saveFailed'), 'error');
     } finally {
       setSavingKey('');
     }
@@ -109,19 +109,19 @@ export default function Settings() {
         method: 'PUT',
         body: JSON.stringify({ language: langCtx }),
       });
-      if (!profileResponse.ok) throw new Error('Failed to save display settings');
+      if (!profileResponse.ok) throw new Error(t('settings.msg.saveDisplayFailed'));
 
       const accessibility = { fontSize: Number(fontSize), highContrast, reduceMotion: reducedMotion, voice: selectedVoice, dateFormat, timezone };
       const accessibilityResponse = await authedFetch('/api/users/accessibility', {
         method: 'PUT',
         body: JSON.stringify(accessibility),
       });
-      if (!accessibilityResponse.ok) throw new Error('Failed to save display settings');
+      if (!accessibilityResponse.ok) throw new Error(t('settings.msg.saveDisplayFailed'));
 
       updateUser({ language: langCtx, accessibility });
-      showMessage('Display settings saved');
+      showMessage(t('settings.msg.displaySaved'));
     } catch (err) {
-      showMessage(err.message || 'Failed to save display settings', 'error');
+      showMessage(err.message || t('settings.msg.saveDisplayFailed'), 'error');
     } finally {
       setSavingKey('');
     }
@@ -146,11 +146,11 @@ export default function Settings() {
         body: JSON.stringify(passwordForm),
       });
       const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data.error || 'Failed to update password');
+      if (!response.ok) throw new Error(data.error || t('settings.msg.passwordFailed'));
       resetModalState();
-      showMessage('Password updated successfully');
+      showMessage(t('settings.msg.passwordUpdated'));
     } catch (err) {
-      showMessage(err.message || 'Failed to update password', 'error');
+      showMessage(err.message || t('settings.msg.passwordFailed'), 'error');
     } finally {
       setSavingKey('');
     }
@@ -161,10 +161,10 @@ export default function Settings() {
     try {
       const response = await authedFetch('/api/users/sessions');
       const data = await response.json();
-      if (!response.ok) throw new Error(data.error || 'Failed to fetch sessions');
+      if (!response.ok) throw new Error(data.error || t('settings.msg.sessionsFailed'));
       showMessage(`${data.sessions?.length || 0} active server sessions found`);
     } catch (err) {
-      showMessage(err.message || 'Failed to fetch sessions', 'error');
+      showMessage(err.message || t('settings.msg.sessionsFailed'), 'error');
     } finally {
       setSavingKey('');
     }
@@ -175,7 +175,7 @@ export default function Settings() {
     try {
       const response = await authedFetch('/api/users/export-data');
       const data = await response.json();
-      if (!response.ok) throw new Error(data.error || 'Export failed');
+      if (!response.ok) throw new Error(data.error || t('settings.msg.exportFailed'));
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
@@ -183,9 +183,9 @@ export default function Settings() {
       link.download = 'umuco-core-data.json';
       link.click();
       URL.revokeObjectURL(url);
-      showMessage('Data export downloaded');
+      showMessage(t('settings.msg.exportDone'));
     } catch (err) {
-      showMessage(err.message || 'Export failed', 'error');
+      showMessage(err.message || t('settings.msg.exportFailed'), 'error');
     } finally {
       setSavingKey('');
     }
@@ -194,18 +194,18 @@ export default function Settings() {
   const handleCookiePrefs = () => {
     const next = !cookieAnalytics;
     setCookieAnalytics(next);
-    showMessage(next ? 'Analytics cookies enabled' : 'Analytics cookies disabled');
+    showMessage(next ? t('settings.msg.analyticsOn') : t('settings.msg.analyticsOff'));
   };
 
   const submitDeactivate = async () => {
     setSavingKey('deactivate');
     try {
       const response = await authedFetch('/api/users/deactivate', { method: 'POST' });
-      if (!response.ok) throw new Error('Deactivation failed');
+      if (!response.ok) throw new Error(t('settings.msg.deactivateFailed'));
       logout();
       navigate('/login');
     } catch (err) {
-      showMessage(err.message || 'Deactivation failed', 'error');
+      showMessage(err.message || t('settings.msg.deactivateFailed'), 'error');
       setSavingKey('');
     }
   };
@@ -213,7 +213,7 @@ export default function Settings() {
   const submitDelete = async (e) => {
     e.preventDefault();
     if (!deletePassword) {
-      showMessage('Password is required to delete account', 'error');
+      showMessage(t('settings.msg.passwordRequired'), 'error');
       return;
     }
     setSavingKey('delete');
@@ -223,11 +223,11 @@ export default function Settings() {
         body: JSON.stringify({ password: deletePassword }),
       });
       const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data.error || 'Account deletion failed');
+      if (!response.ok) throw new Error(data.error || t('settings.msg.deleteFailed'));
       logout();
       navigate('/signup');
     } catch (err) {
-      showMessage(err.message || 'Account deletion failed', 'error');
+      showMessage(err.message || t('settings.msg.deleteFailed'), 'error');
       setSavingKey('');
     }
   };
@@ -264,11 +264,11 @@ export default function Settings() {
                   <button type="button" aria-pressed={val} aria-label={label} className={`toggle-switch ${val ? 'on' : 'off'}`} onClick={() => set((v) => !v)} />
                 </div>
               ))}
-              <button className="btn-save-notifs" onClick={saveNotifications} disabled={savingKey === 'notifications'}>{savingKey === 'notifications' ? 'Saving...' : 'Save Preferences'}</button>
+              <button className="btn-save-notifs" onClick={saveNotifications} disabled={savingKey === 'notifications'}>{savingKey === 'notifications' ? t('settings.saving') : t('settings.savePrefs')}</button>
             </div>
 
             <div className="settings-panel">
-              <PanelTitle icon={Globe2} label="Language & Display" />
+              <PanelTitle icon={Globe2} label={t('settings.langDisplay')} />
               <div className="form-group">
                 <label className="form-label">{t('settings.language')}</label>
                 <select className="form-select" value={langCtx} onChange={(e) => setLangCtx(e.target.value)}>
@@ -291,7 +291,7 @@ export default function Settings() {
                   <option value="Europe/London">{t('settings.timezone.london')}</option>
                 </select>
               </div>
-              <button className="btn-save-notifs" onClick={saveDisplay} disabled={savingKey === 'display'}>{savingKey === 'display' ? 'Saving...' : 'Save Display'}</button>
+              <button className="btn-save-notifs" onClick={saveDisplay} disabled={savingKey === 'display'}>{savingKey === 'display' ? t('settings.saving') : t('settings.saveDisplay')}</button>
             </div>
           </div>
 
@@ -314,7 +314,7 @@ export default function Settings() {
                   <button type="button" aria-pressed={val} aria-label={label} className={`toggle-switch ${val ? 'on' : 'off'}`} onClick={() => set((v) => !v)} />
                 </div>
               ))}
-              <button className="save-access-btn" onClick={saveAccessibility} disabled={savingKey === 'accessibility'}>{savingKey === 'accessibility' ? 'Saving...' : t('settings.saveAccessibility')}</button>
+              <button className="save-access-btn" onClick={saveAccessibility} disabled={savingKey === 'accessibility'}>{savingKey === 'accessibility' ? t('settings.saving') : t('settings.saveAccessibility')}</button>
             </div>
 
             <div className="settings-panel">
@@ -324,10 +324,10 @@ export default function Settings() {
                 <button type="button" key={voice.name} className={`voice-option ${Number(selectedVoice) === voice.id ? 'selected' : ''}`} onClick={() => setSelectedVoice(voice.id)}>
                   <div className="voice-option-avatar"><img src={voice.img} alt={voice.name} onError={(e) => { e.currentTarget.style.display = 'none'; }} /></div>
                   <div className="voice-option-info"><h4>{voice.name}</h4><p>{t(voice.key)}</p></div>
-                  {Number(selectedVoice) === voice.id ? <span className="voice-active-badge">Active</span> : null}
+                  {Number(selectedVoice) === voice.id ? <span className="voice-active-badge">{t('settings.active')}</span> : null}
                 </button>
               ))}
-              <button className="save-access-btn" onClick={saveAccessibility} disabled={savingKey === 'accessibility'}>{savingKey === 'accessibility' ? 'Saving...' : 'Save Voice'}</button>
+              <button className="save-access-btn" onClick={saveAccessibility} disabled={savingKey === 'accessibility'}>{savingKey === 'accessibility' ? t('settings.saving') : t('settings.saveVoice')}</button>
             </div>
           </div>
 
@@ -372,7 +372,7 @@ export default function Settings() {
               <div className="settings-modal-icon"><KeyRound size={20} /></div>
               <h2>{t('settings.changePassword')}</h2>
               <p>{t('settings.changePassword.desc')}</p>
-              <label className="form-label" htmlFor="current-password">Current password</label>
+              <label className="form-label" htmlFor="current-password">{t('settings.currentPassword')}</label>
               <input
                 id="current-password"
                 className="form-input"
@@ -381,7 +381,7 @@ export default function Settings() {
                 onChange={(e) => setPasswordForm((prev) => ({ ...prev, currentPassword: e.target.value }))}
                 autoFocus
               />
-              <label className="form-label" htmlFor="new-password">New password</label>
+              <label className="form-label" htmlFor="new-password">{t('settings.newPassword')}</label>
               <input
                 id="new-password"
                 className="form-input"
@@ -390,9 +390,9 @@ export default function Settings() {
                 onChange={(e) => setPasswordForm((prev) => ({ ...prev, newPassword: e.target.value }))}
               />
               <div className="settings-modal-actions">
-                <button type="button" className="btn-deactivate" onClick={resetModalState}>Cancel</button>
+                <button type="button" className="btn-deactivate" onClick={resetModalState}>{t('settings.cancel')}</button>
                 <button type="submit" className="btn-save-notifs" disabled={savingKey === 'password'}>
-                  {savingKey === 'password' ? 'Saving...' : 'Update password'}
+                  {savingKey === 'password' ? t('settings.saving') : t('settings.updatePassword')}
                 </button>
               </div>
             </form>
@@ -404,11 +404,11 @@ export default function Settings() {
             <div className="settings-modal" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
               <div className="settings-modal-icon danger"><UserX size={20} /></div>
               <h2>{t('settings.deactivate')}</h2>
-              <p>Your account will be marked inactive and you will be signed out.</p>
+              <p>{t('settings.deactivateNote')}</p>
               <div className="settings-modal-actions">
-                <button type="button" className="btn-deactivate" onClick={resetModalState}>Cancel</button>
+                <button type="button" className="btn-deactivate" onClick={resetModalState}>{t('settings.cancel')}</button>
                 <button type="button" className="btn-delete" onClick={submitDeactivate} disabled={savingKey === 'deactivate'}>
-                  {savingKey === 'deactivate' ? 'Working...' : 'Deactivate'}
+                  {savingKey === 'deactivate' ? t('settings.working') : t('settings.deactivateBtn')}
                 </button>
               </div>
             </div>
@@ -420,8 +420,8 @@ export default function Settings() {
             <form className="settings-modal" onSubmit={submitDelete} onClick={(e) => e.stopPropagation()}>
               <div className="settings-modal-icon danger"><Trash2 size={20} /></div>
               <h2>{t('settings.delete')}</h2>
-              <p>This permanently removes your account. Enter your password to continue.</p>
-              <label className="form-label" htmlFor="delete-password">Password</label>
+              <p>{t('settings.deleteNote')}</p>
+              <label className="form-label" htmlFor="delete-password">{t('settings.password')}</label>
               <input
                 id="delete-password"
                 className="form-input"
@@ -431,9 +431,9 @@ export default function Settings() {
                 autoFocus
               />
               <div className="settings-modal-actions">
-                <button type="button" className="btn-deactivate" onClick={resetModalState}>Cancel</button>
+                <button type="button" className="btn-deactivate" onClick={resetModalState}>{t('settings.cancel')}</button>
                 <button type="submit" className="btn-delete" disabled={savingKey === 'delete'}>
-                  {savingKey === 'delete' ? 'Deleting...' : 'Delete account'}
+                  {savingKey === 'delete' ? t('settings.deleting') : t('settings.deleteAccount')}
                 </button>
               </div>
             </form>

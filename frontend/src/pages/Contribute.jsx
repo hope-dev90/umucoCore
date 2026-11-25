@@ -44,14 +44,14 @@ const actions = [
 
 const pipelineItems = [
   {
-    title: { en: 'The Song of Nyiranseti (Audio)', rw: 'Indirimbo ya Nyiranseti (Umva)' },
-    sub: { en: 'Currently under Peer Review by Elder Sibani.', rw: 'Icyo kijya kugenzura na Nyakuru Sibani.' },
+    title: { en: 'The Song of Nyiranseti (audio)', fr: 'Le chant de Nyiranseti (audio)', rw: 'Indirimbo ya Nyiranseti (amajwi)' },
+    sub: { en: 'Being reviewed by an elder.', fr: 'En cours de relecture par un aîné.', rw: 'Irimo gusuzumwa n’umusaza.' },
     pct: 85,
     cls: 'fill-primary',
   },
   {
-    title: { en: 'Nyanza Palace Digital Restoration (Photos)', rw: 'Ubwiyunge wa Ingoro y\'Nyanza (Ishusho)' },
-    sub: { en: 'Waiting for metadata tagging on 12 items.', rw: 'Kugena ibintu byo kumenya ibintu 12.' },
+    title: { en: 'Nyanza Palace digital restoration (photos)', fr: 'Restauration numérique du palais de Nyanza (photos)', rw: 'Gusana amafoto y’Ingoro ya Nyanza' },
+    sub: { en: 'Waiting for descriptions on 12 items.', fr: 'En attente de descriptions pour 12 éléments.', rw: 'Ibintu 12 bitegereje ibisobanuro.' },
     pct: 42,
     cls: 'fill-warn',
   },
@@ -60,13 +60,13 @@ const pipelineItems = [
 const insights = [
   {
     img: IMG.insight1,
-    title: { en: 'The Logic of Zig-Zag', rw: 'Ubwenge bw\'Umwuga' },
-    desc: { en: 'Special seminar on the research behind the geometric motif in...', rw: 'Ishusho y\'imyaka ya research nyuma y\'ubushobozi bw\'...' },
+    title: { en: 'The logic of the zigzag', fr: 'La logique du zigzag', rw: 'Ubwenge buri mu migongo' },
+    desc: { en: 'A seminar on the research behind the geometric patterns of imigongo.', fr: 'Un séminaire sur la recherche autour des motifs géométriques de l’imigongo.', rw: 'Inama ku bushakashatsi ku mashusho y’imigongo.' },
   },
   {
     img: IMG.insight2,
-    title: { en: 'Preserving Inanga Melodies', rw: 'Kubika Indirimbo z\'Inanga' },
-    desc: { en: 'A guide on recording the delicate strings of...', rw: 'Urufunguzo rwo kumenya amajwi angana y\'...' },
+    title: { en: 'Preserving inanga melodies', fr: 'Préserver les mélodies de l’inanga', rw: 'Kubika injyana z’inanga' },
+    desc: { en: 'A guide to recording the fine strings of the inanga.', fr: 'Un guide pour enregistrer les cordes délicates de l’inanga.', rw: 'Inyobora yo gufata amajwi y’imirya y’inanga.' },
   },
 ];
 
@@ -124,7 +124,7 @@ export default function Contribute() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if ((formData.type === 'audio' || formData.type === 'photo' || formData.type === 'video') && !selectedFile) {
-      setMessage(language === 'rw' ? 'Hitamo ubwihererane bwawe' : 'Please select a file to upload');
+      setMessage(t('contribute.form.chooseFile'));
       setTimeout(() => setMessage(""), 3000);
       return;
     }
@@ -162,7 +162,7 @@ export default function Contribute() {
       setTimeout(() => setSubmitted(false), 5000);
     } catch (err) {
       console.error("Contribution submit failed:", err);
-      setMessage(err.message || (language === 'rw' ? 'Byanze' : 'Submission failed'));
+      setMessage(err.message || t('contribute.form.failed'));
       setTimeout(() => setMessage(""), 3000);
     }
   };
@@ -217,50 +217,50 @@ export default function Contribute() {
         {showForm && (
           <div className="form-backdrop" onClick={() => setShowForm(false)}>
             <div className="form-modal" onClick={(e) => e.stopPropagation()}>
-              <button type="button" className="form-close" onClick={() => setShowForm(false)} aria-label="Close">
+              <button type="button" className="form-close" onClick={() => setShowForm(false)} aria-label={t('contribute.form.close')}>
                 <X size={18} />
               </button>
-              <h2>{language === 'rw' ? 'Ohereza Umwanzuro' : 'Submit Your Contribution'}</h2>
+              <h2>{t('contribute.form.title')}</h2>
               <form onSubmit={handleSubmit}>
                 <div className="form-group">
-                  <label>{language === 'rw' ? 'Amazina' : 'Full Name'}</label>
+                  <label>{t('contribute.form.name')}</label>
                   <input
                     type="text"
                     required
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    placeholder={language === 'rw' ? 'Injiza amazina yawe' : 'Enter your full name'}
+                    placeholder={t('contribute.form.namePh')}
                   />
                 </div>
                 <div className="form-group">
-                  <label>{language === 'rw' ? 'Imeri' : 'Email'}</label>
+                  <label>{t('contribute.form.email')}</label>
                   <input
                     type="email"
                     required
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    placeholder={language === 'rw' ? 'Injiza imeri yawe' : 'Enter your email'}
+                    placeholder={t('contribute.form.emailPh')}
                   />
                 </div>
                 <div className="form-group">
-                  <label>{language === 'rw' ? 'Ubwoko bw\'Ibyo Ushaka Gutanga' : 'Type of Contribution'}</label>
+                  <label>{t('contribute.form.type')}</label>
                   <select
                     value={formData.type}
                     onChange={(e) => setFormData({ ...formData, type: e.target.value })}
                   >
-                    <option value="audio">{language === 'rw' ? 'Amajwi / Indirimbo' : 'Audio / Music'}</option>
-                    <option value="photo">{language === 'rw' ? 'Ishusho' : 'Photo'}</option>
-                    <option value="video">{language === 'rw' ? 'Videwo' : 'Video'}</option>
-                    <option value="oral_history">{language === 'rw' ? 'Amateka y\'Abarundi' : 'Oral History'}</option>
+                    <option value="audio">{t('contribute.form.audio')}</option>
+                    <option value="photo">{t('contribute.form.photo')}</option>
+                    <option value="video">{t('contribute.form.video')}</option>
+                    <option value="oral_history">{t('contribute.form.oral')}</option>
                   </select>
                 </div>
                 {(formData.type === 'audio' || formData.type === 'photo' || formData.type === 'video') && (
                   <div className="form-group">
                     <label>{formData.type === 'audio'
-                      ? (language === 'rw' ? 'Amajwi / Indirimbo' : 'Audio / Music File')
+                      ? t('contribute.form.audioFile')
                       : formData.type === 'video'
-                        ? (language === 'rw' ? 'Videwo' : 'Video File')
-                        : (language === 'rw' ? 'Ishusho' : 'Photo')
+                        ? t('contribute.form.videoFile')
+                        : t('contribute.form.photoFile')
                     }</label>
                     <input
                       type="file"
@@ -270,23 +270,23 @@ export default function Contribute() {
                     />
                     {fileName && (
                       <div className="file-name-display">
-                        {formData.type === 'audio' ? '\u266B' : formData.type === 'video' ? '\uD83C\uDFAC' : '\uD83D\uDDBC'} {fileName}
+                        {fileName}
                       </div>
                     )}
                   </div>
                 )}
                 <div className="form-group">
-                  <label>{language === 'rw' ? 'Ibisobanuro' : 'Description'}</label>
+                  <label>{t('contribute.form.description')}</label>
                   <textarea
                     required
                     rows="4"
                     value={formData.description}
                     onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                    placeholder={language === 'rw' ? 'Sobanura icyo ushaka gutanga...' : 'Describe what you are contributing...'}
+                    placeholder={t('contribute.form.descriptionPh')}
                   />
                 </div>
                 <button type="submit" className="form-submit">
-                  {language === 'rw' ? 'Ohereza' : 'Submit Contribution'}
+                  {t('contribute.form.submit')}
                 </button>
               </form>
             </div>
@@ -299,13 +299,10 @@ export default function Contribute() {
             <div className="thankyou-icon-badge">
               <HeartHandshake size={30} strokeWidth={2} />
             </div>
-            <h3>{language === 'rw' ? 'Murakoze cyane!' : 'Thank You!'}</h3>
-            <p>{language === 'rw'
-              ? 'Twishimiye ko watanze ku bw\'umuco w\'u Rwanda. Ibyo wasanze bizagenzurwa mu buryo buhoraho.'
-              : 'We appreciate your contribution to Rwandan culture. Your submission will be reviewed by our team shortly.'}
-            </p>
+            <h3>{t('contribute.thanks.title')}</h3>
+            <p>{t('contribute.thanks.text')}</p>
             <button onClick={() => setSubmitted(false)} className="thankyou-btn">
-              {language === 'rw' ? 'Nibyiza' : 'Close'}
+              {t('contribute.thanks.close')}
             </button>
           </div>
         )}

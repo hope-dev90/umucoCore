@@ -46,7 +46,7 @@ export default function Saved() {
       setItems(prev => prev.filter(i => String(i.item_id) !== String(itemId)));
     } catch (err) {
       console.error("Remove failed:", err);
-      alert("Failed to remove item.");
+      alert(t('saved.removeFailed'));
     }
   };
 
@@ -67,7 +67,7 @@ export default function Saved() {
   const getTypeLabel = (type) => {
     const t_type = (type || '').toLowerCase();
     if (t_type === 'audio') return language === 'rw' ? 'Umva' : language === 'fr' ? 'Audio' : 'Audio';
-    if (t_type === 'video') return language === 'rw' ? 'Video' : 'Video';
+    if (t_type === 'video') return t('saved.typeVideo');
     if (t_type === 'collection') return language === 'rw' ? 'Amakusanyirizo' : language === 'fr' ? 'Collection' : 'Collection';
     return language === 'rw' ? 'Inkuru' : language === 'fr' ? 'Récit' : 'Story';
   };

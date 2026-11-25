@@ -27,8 +27,8 @@ export function StoryQuiz({ quizData, onComplete }) {
     return (
       <div className="w-full flex flex-col items-center justify-center gap-4 py-10 px-6 text-center">
         <Award className="w-8 h-8 text-[#8D493A]" />
-        <h3 className="text-xl font-bold text-[#2C1A14]">Knowledge Check</h3>
-        <p className="text-sm text-[#6F5B55]">This story has no quiz yet, but the reading quest is complete.</p>
+        <h3 className="text-xl font-bold text-[#2C1A14]">{t('quiz.title')}</h3>
+        <p className="text-sm text-[#6F5B55]">{t('quiz.none')}</p>
         <button
           type="button"
           onClick={() => onComplete(0)}
@@ -69,7 +69,7 @@ export function StoryQuiz({ quizData, onComplete }) {
     <div className="w-full flex flex-col pt-6 pb-2 px-6">
       <div className="flex items-center gap-2 mb-6">
         <Award className="w-5 h-5 text-[#8D493A]" />
-        <h3 className="text-xl font-bold text-[#2C1A14]">Knowledge Check</h3>
+        <h3 className="text-xl font-bold text-[#2C1A14]">{t('quiz.title')}</h3>
         <span className="ml-auto text-xs font-semibold text-[#6F5B55]">
           Question {currentQuestion + 1} of {questions.length}
         </span>
@@ -167,7 +167,7 @@ export function StoryQuiz({ quizData, onComplete }) {
             >
               <p className="text-sm text-[#2C1A14] leading-relaxed">
                 <span className="font-bold mr-2 text-[#8D493A]">
-                  {isCorrect ? 'Awesome!' : 'Not quite.'}
+                  {isCorrect ? t('quiz.correct') : t('quiz.notQuite')}
                 </span>
                 {question.explanation}
               </p>
@@ -191,7 +191,7 @@ export function StoryQuiz({ quizData, onComplete }) {
               : 'bg-[#EADBC8]/40 text-[#6F5B55] cursor-not-allowed'
           }`}
         >
-          {isLastQuestion ? 'Finish Quiz' : 'Next Question'}
+          {isLastQuestion ? t('quiz.finish') : t('quiz.next')}
           <ChevronRight className="w-4 h-4" />
         </button>
       </div>

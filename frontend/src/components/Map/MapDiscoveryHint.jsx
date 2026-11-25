@@ -1,10 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import './MapDiscoveryHint.css';
 
+import { useLanguage } from '../../contexts/LanguageContext';
 const INITIAL_DELAY_MS = 0;
 const AUTO_DISMISS_AFTER_MS = 20000;
 
 export default function MapDiscoveryHint(props) {
+  const { t } = useLanguage();
   const mapVisible = props.mapVisible;
   const onOpenMap = props.onOpenMap;
 
@@ -54,13 +56,13 @@ export default function MapDiscoveryHint(props) {
   return (
     <div className="mdh-wrap">
       <div className="mdh-bubble" onClick={handleClick} role="button" tabIndex={0}>
-        <button className="mdh-close" onClick={handleDismiss} aria-label="Dismiss">
+        <button className="mdh-close" onClick={handleDismiss} aria-label={t('map.hintDismiss')}>
           ×
         </button>
         <span className="mdh-icon">🗺️</span>
         <div className="mdh-text">
-          <p className="mdh-title">Explore the map!</p>
-          <p className="mdh-subtitle">Tap here to see every heritage site in Rwanda</p>
+          <p className="mdh-title">{t('map.hintTitle')}</p>
+          <p className="mdh-subtitle">{t('map.hintText')}</p>
         </div>
       </div>
       <div className="mdh-arrow" />

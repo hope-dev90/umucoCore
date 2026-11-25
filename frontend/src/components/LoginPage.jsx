@@ -8,6 +8,7 @@ import UmucoLogo from './UmucoLogo';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useAuth } from '../contexts/AuthContext';
 import { apiUrl } from '../config/api';
+import { serverMessage } from '../utils/serverMessages';
 
 
 const getSlides = (t) => [
@@ -173,6 +174,7 @@ function LoginPage({ onNavigate, onLoginSuccess, isGovLogin = false }) {
   const [formData, setFormData] = useState({ email: linkedEmail, password: '', rememberMe: false });
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
+  const [noAccount, setNoAccount] = useState(false);
   const [notice, setNotice] = useState('');
   const [resendIn, setResendIn] = useState(0);
   const resendTimer = useRef(null);
@@ -197,7 +199,7 @@ function LoginPage({ onNavigate, onLoginSuccess, isGovLogin = false }) {
       body: JSON.stringify(body),
     });
     const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.message || 'Something went wrong. Please try again.');
+    if (!response.ok) throw new Error(serverMessage(data.message, t) || tx('auth.somethingWrong', 'Something went wrong'));
     return data;
   };
 
@@ -283,7 +285,8 @@ function LoginPage({ onNavigate, onLoginSuccess, isGovLogin = false }) {
         startResendCooldown();
         return;
       }
-      setError(err?.message || 'Unable to sign in. Please try again.');
+      setNoAccount(err?.status === 404);
+      setError(serverMessage(err?.message, t) || tx('auth.couldNotSignIn', 'Couldn’t sign you in'));
     } finally {
       setIsLoading(false);
     }
@@ -335,7 +338,7 @@ function LoginPage({ onNavigate, onLoginSuccess, isGovLogin = false }) {
         onNavigate('dashboard');
       }
     } catch (err) {
-      setError(err?.message || 'Google sign-in failed. Please try again.');
+      setError(serverMessage(err?.message, t) || tx('server.googleFailed', 'Google sign-in failed. Please try again.'));
     } finally {
       setIsLoading(false);
     }
@@ -358,7 +361,7 @@ function LoginPage({ onNavigate, onLoginSuccess, isGovLogin = false }) {
       setVerificationStep('code');
       startResendCooldown();
     } catch (err) {
-      setError(err?.message || 'Failed to send reset code. Please try again.');
+      setError(err?.message || tx('auth.somethingWrong', 'Something went wrong'));
     } finally {
       setIsLoading(false);
     }
@@ -510,32 +513,32 @@ function LoginPage({ onNavigate, onLoginSuccess, isGovLogin = false }) {
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="text-xs font-bold mb-0.5" style={{ color: '#4b2e1e' }}>
-                        {error.toLowerCase().includes('no account') ? "Account not found" : "Couldn't sign you in"}
+                        {noAccount ? tx('auth.accountNotFound', 'Account not found') : tx('auth.couldNotSignIn', 'Couldn’t sign you in')}
                       </p>
                       <p className="text-xs leading-relaxed" style={{ color: '#6b4c3b' }}>{error}</p>
                       <p className="text-[11px] mt-1" style={{ color: '#8a6a58' }}>
-                        {error.toLowerCase().includes('no account') ? (
+                        {noAccount ? (
                           <>
-                            Want to join?{' '}
+                            {tx('auth.wantToJoin', 'Want to join?')}{' '}
                             <button
                               type="button"
                               onClick={() => onNavigate('signup')}
                               className="font-bold bg-transparent border-none p-0 cursor-pointer hover:underline"
                               style={{ color: '#6b3e26' }}
                             >
-                              Create an account
+                              {tx('auth.createAccount', 'Create an account')}
                             </button>
                           </>
                         ) : (
                           <>
-                            Need help?{' '}
+                            {tx('auth.needHelp', 'Need help?')}{' '}
                             <button
                               type="button"
                               onClick={openForgotPassword}
                               className="font-bold bg-transparent border-none p-0 cursor-pointer hover:underline"
                               style={{ color: '#6b3e26' }}
                             >
-                              Reset your password
+                              {tx('auth.resetYourPassword', 'Reset your password')}
                             </button>
                           </>
                         )}
@@ -656,7 +659,7 @@ function LoginPage({ onNavigate, onLoginSuccess, isGovLogin = false }) {
                       <path fill="#FBBC05" d="M5.28 14.76c-.24-.72-.36-1.48-.36-2.28s.12-1.56.36-2.28L1.48 7.24C.52 9.16 0 11.28 0 13.5s.52 4.34 1.48 6.26l3.8-3z"/>
                       <path fill="#34A853" d="M12 23c3.24 0 5.96-1.08 7.96-2.92l-3.68-2.84c-1.04.7-2.36 1.12-4.28 1.12-3.12 0-5.76-2.36-6.72-5.52l-3.8 2.96C3.4 20.32 7.36 23 12 23z"/>
                     </svg>
-                    <span>Sign in with Google</span>
+                    <span>{tx('auth.signInGoogle', 'Sign in with Google')}</span>
                   </button>
                 )}
               </div>

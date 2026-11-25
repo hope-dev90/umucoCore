@@ -20,21 +20,21 @@ const TYPE_ICONS = {
   Article: { d: "M4 19.5A2.5 2.5 0 016.5 17H20 M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z M8 7h8 M8 11h8 M8 15h5", color: '#B86A00', bg: '#FFF3E0' },
 };
 
-function formatRelativeTime(dateStr) {
+function formatRelativeTime(dateStr, t = (k) => k, language = 'en') {
   const now = new Date();
   const date = new Date(dateStr);
   const diff = Math.floor((now - date) / 1000);
-  if (diff < 60) return 'Just now';
-  if (diff < 3600) return `${Math.floor(diff / 60)} min ago`;
-  if (diff < 86400) return `${Math.floor(diff / 3600)} hr ago`;
-  if (diff < 172800) return 'Yesterday';
-  if (diff < 604800) return `${Math.floor(diff / 86400)} days ago`;
-  return date.toLocaleDateString();
+  if (diff < 60) return t('history.justNow');
+  if (diff < 3600) return t('history.minAgo', { n: Math.floor(diff / 60) });
+  if (diff < 86400) return t('history.hrAgo', { n: Math.floor(diff / 3600) });
+  if (diff < 172800) return t('history.yesterday');
+  if (diff < 604800) return t('history.daysAgo', { n: Math.floor(diff / 86400) });
+  return date.toLocaleDateString(language === 'fr' ? 'fr-FR' : language === 'rw' ? 'rw-RW' : 'en-GB');
 }
 
 
 export default function History() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { user, getToken } = useAuth();
   const [topbarSearch, setTopbarSearch] = useState('');
   const [items, setItems] = useState([]);
@@ -59,7 +59,7 @@ export default function History() {
       })
       .catch(err => {
         console.error('Failed to load history:', err);
-        setError('Failed to load history');
+        setError(t('history.loadFailed'));
         setLoading(false);
       });
   }, [user]);
@@ -141,7 +141,7 @@ export default function History() {
                     {item.type}
                   </span>
                 </div>
-                <span className="history-date">{formatRelativeTime(item.viewedAt)}</span>
+                <span className="history-date">{formatRelativeTime(item.viewedAt, t, language)}</span>
               </div>
             );
           })}

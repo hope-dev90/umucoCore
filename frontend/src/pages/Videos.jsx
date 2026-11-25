@@ -68,7 +68,7 @@ export default function Videos() {
 
   const playVideo = useCallback((video) => {
     if (!video.videoUrl) {
-      alert("No video file available for this item yet.");
+      alert(t('videos.noFile'));
       return;
     }
     setCurrentVideo(video);
@@ -117,17 +117,17 @@ export default function Videos() {
 
   const handleAddToLibrary = useCallback(async (video) => {
     if (!user) {
-      alert("Please sign in to save to your library.");
+      alert(t('videos.signInToSave'));
       return;
     }
     if (!video.videoUrl) {
-      alert("No video file available for this item yet.");
+      alert(t('videos.noFile'));
       return;
     }
     try {
       const token = localStorage.getItem("token");
       if (!token) {
-        alert("Please sign in to save to your library.");
+        alert(t('videos.signInToSave'));
         return;
       }
       const res = await apiFetch('/api/saved', {
@@ -149,7 +149,7 @@ export default function Videos() {
       setTimeout(() => setSavingVideoId(null), 1500);
     } catch (err) {
       console.error("Save to library failed:", err);
-      alert(err.message || "Failed to add to library.");
+      alert(err.message || t('videos.saveFailed'));
     }
   }, [user]);
 
@@ -189,8 +189,8 @@ export default function Videos() {
                 {currentVideo ? formatTime(duration) : '0:00'}
               </span>
             </div>
-            <h1>{currentVideo ? currentVideo.title : 'No video selected'}</h1>
-            <p>{currentVideo ? currentVideo.narrator : 'Add videos in the admin dashboard to publish them here.'}</p>
+            <h1>{currentVideo ? currentVideo.title : t('videos.noneSelected')}</h1>
+            <p>{currentVideo ? currentVideo.narrator : t('videos.emptyHint')}</p>
             <div className="featured-actions">
               <button className="play-btn" onClick={togglePlayPause}>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
@@ -230,9 +230,9 @@ export default function Videos() {
             </div>
             <div className="video-cards">
               {loading ? (
-                <p>Loading videos...</p>
+                <p>{t('videos.loading')}</p>
               ) : videos.length === 0 ? (
-                <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>No videos available yet.</p>
+                <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>{t('videos.none')}</p>
               ) : (
                 videos.map((video, i) => (
                   <div key={i} className="video-card" onClick={() => handleVideoClick(video)} style={{ cursor: 'pointer' }}>
@@ -276,12 +276,12 @@ export default function Videos() {
                 preload="metadata"
               />
             ) : (
-              <div className="video-empty-player">No video selected</div>
+              <div className="video-empty-player">{t('videos.noneSelected')}</div>
             )}
           </div>
           <div className="player-info">
-            <div className="player-title">{currentVideo ? currentVideo.title : 'No video selected'}</div>
-            <div className="player-narrator">{currentVideo ? (currentVideo.narrator || currentVideo.genre) : 'Use the admin dashboard to add videos.'}</div>
+            <div className="player-title">{currentVideo ? currentVideo.title : t('videos.noneSelected')}</div>
+            <div className="player-narrator">{currentVideo ? (currentVideo.narrator || currentVideo.genre) : t('videos.emptyHint')}</div>
           </div>
           <div className="player-controls">
             <div className="player-progress">

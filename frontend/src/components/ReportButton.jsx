@@ -4,7 +4,7 @@ import { useLanguage } from '../contexts/LanguageContext';
 import { apiUrl } from '../config/api';
 
 export default function ReportButton({ itemType, itemId, itemTitle }) {
-  const { language } = useLanguage();
+  const { t, language } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
   const [reason, setReason] = useState('');
   const [submitted, setSubmitted] = useState(false);
@@ -45,7 +45,7 @@ export default function ReportButton({ itemType, itemId, itemTitle }) {
   if (submitted) {
     return (
       <div className="report-success">
-        {language === 'rw' ? 'Wagize' : language === 'fr' ? 'Merci' : 'Thank you'}!
+        {t('report.thanks')}
       </div>
     );
   }
