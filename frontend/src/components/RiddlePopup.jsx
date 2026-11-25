@@ -56,6 +56,12 @@ export default function RiddlePopup() {
   const scheduleNextRef = useRef(null); // filled after scheduleNext is defined
   const [paused, setPaused] = useState(false);
 
+  // Opening exchange: the asker calls "Sakwe sakwe!", the listener answers "Soma!".
+  const cubeRef  = useRef(null);
+  const teaserRef = useRef(null);
+  const [teaser, setTeaser] = useState(null);
+  const [bubbleKey, setBubbleKey] = useState(0);
+
   const stopTimer = useCallback(() => {
     clearTimeout(timerRef.current);
     clearInterval(timerRef.current);
@@ -87,7 +93,9 @@ export default function RiddlePopup() {
   }, []);
 
   const showNext = useCallback(() => {
-    const next = pickNext(shownRef.current, riddles);
+    // The riddle teased in the opening exchange is played first.
+    const next = teaserRef.current || pickNext(shownRef.current, riddles);
+    teaserRef.current = null;
     shownRef.current = new Set([...shownRef.current, next.id]);
     setCurrent(next);
     setUserAnswer('');
@@ -115,6 +123,14 @@ export default function RiddlePopup() {
     timerRef.current = setTimeout(() => open('ask'), 4000);
     return () => { clearTimeout(timerRef.current); clearInterval(timerRef.current); };
   }, [open, paused]);
+
+  const answerSoma = () => {
+    cubeRef.current?.spin();
+    const next = pickNext(new Set([...shownRef.current, ...(teaser ? [teaser.id] : [])]), riddles);
+    teaserRef.current = next;
+    setTeaser(next);
+    setBubbleKey((k) => k + 1);
+  };
 
   const handlePrefYes = () => {
     setPref('yes');
@@ -199,6 +215,9 @@ export default function RiddlePopup() {
     pause:       i18n(language, 'Pause riddles', 'Mettre les devinettes en pause', 'Hagarika ibisakuzo'),
     resume:      i18n(language, 'Resume riddles', 'Reprendre les devinettes', 'Subukura ibisakuzo'),
     next:        i18n(language, 'Next riddle', 'Devinette suivante', 'Igisakuzo gikurikira'),
+    somaHint:    i18n(language, 'Answer the call the traditional way', 'Répondez à l’appel comme le veut la tradition', 'Subiza nk’uko bisanzwe'),
+    another:     i18n(language, 'Another one', 'Une autre', 'Ikindi'),
+    askTitleAfter: i18n(language, 'Can you solve it?', 'Saurez-vous la résoudre ?', 'Wakimenya?'),
     spin:        i18n(language, 'Spin the imigongo cube', 'Faire tourner le cube imigongo', 'Zunguruka agasanduku k’imigongo'),
     source:      `#${current?.source_no}`,
   };
@@ -232,8 +251,24 @@ export default function RiddlePopup() {
               </button>
             </div>
             <div className="riddle-popup__ask">
-              <ImigongoCube label={L.spin} />
-              <p className="riddle-popup__ask-title">{L.askTitle}</p>
+              <div className="sakwe">
+                <p key={bubbleKey} className={`sakwe__bubble${teaser ? ' sakwe__bubble--riddle' : ''}`} aria-live="polite">
+                  {teaser ? (
+                    <>
+                      <span className="sakwe__riddle">{teaser.rw}</span>
+                      {language !== 'rw' && <span className="sakwe__gloss">{i18n(language, teaser.en, teaser.fr, teaser.rw)}</span>}
+                    </>
+                  ) : (
+                    <span className="sakwe__call">Sakwe sakwe!</span>
+                  )}
+                </p>
+                <ImigongoCube ref={cubeRef} label={L.spin} onSpin={answerSoma} />
+                <button type="button" className={`sakwe__soma${teaser ? ' sakwe__soma--again' : ''}`} onClick={answerSoma}>
+                  {teaser ? L.another : 'Soma!'}
+                </button>
+                {!teaser && <p className="sakwe__hint">{L.somaHint}</p>}
+              </div>
+              <p className="riddle-popup__ask-title">{teaser ? L.askTitleAfter : L.askTitle}</p>
               <p className="riddle-popup__ask-sub">{L.askSub}</p>
               <div className="riddle-popup__ask-btns">
                 <button className="riddle-popup__btn riddle-popup__btn--yes" onClick={handlePrefYes}>{L.yes}</button>

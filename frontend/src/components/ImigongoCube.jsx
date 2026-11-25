@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 
 // Six imigongo-style patterns (zigzags, diamonds, chevrons, spirals of squares)
 // in the site's browns and cream, drawn as tiny SVG tiles.
@@ -29,8 +29,11 @@ const reducedMotion = () =>
  * own, leans toward the pointer, and a tap (or Enter/Space) flings it into a
  * spin that settles with a soft bounce.
  */
-export default function ImigongoCube({ size = 76, label = 'Spin the imigongo cube' }) {
+const BURST_COLORS = ['#8D493A', '#C88542', '#5B2A1E', '#EADBC8', '#2F6B3D'];
+
+const ImigongoCube = forwardRef(function ImigongoCube({ size = 76, label = 'Spin the imigongo cube', onSpin }, ref) {
   const cubeRef = useRef(null);
+  const [burst, setBurst] = useState(0); // bump to replay the burst of pieces
   const shadowRef = useRef(null);
   const state = useRef({ rx: -22, ry: 35, vx: 0, vy: 0.35, tiltX: 0, tiltY: 0, squash: 0 });
 
@@ -80,13 +83,15 @@ export default function ImigongoCube({ size = 76, label = 'Spin the imigongo cub
     s.vx += (Math.random() - 0.5) * 14;
     s.squash = 1;
     if (reducedMotion()) { s.ry += 90; s.squash = 0; }
+    else setBurst((n) => n + 1);
   };
+  useImperativeHandle(ref, () => ({ spin }), []);
 
   const half = size / 2;
   return (
     <button
       type="button"
-      onClick={spin}
+      onClick={() => { spin(); onSpin?.(); }}
       aria-label={label}
       title={label}
       style={{
@@ -95,6 +100,24 @@ export default function ImigongoCube({ size = 76, label = 'Spin the imigongo cub
       }}
     >
       <div style={{ position: 'relative', width: size, height: size, margin: `${size * 0.12}px auto 0`, transformStyle: 'preserve-3d' }}>
+        {burst > 0 && (
+          <span key={burst} aria-hidden="true" style={{ position: 'absolute', left: '50%', top: '50%', width: 0, height: 0 }}>
+            {Array.from({ length: 14 }, (_, i) => {
+              const angle = (i / 14) * Math.PI * 2;
+              const dist = size * (0.85 + (i % 3) * 0.18);
+              return (
+                <i
+                  key={i}
+                  className="imigongo-burst"
+                  style={{
+                    '--bx': `${Math.cos(angle) * dist}px`, '--by': `${Math.sin(angle) * dist}px`, '--br': `${i * 47}deg`,
+                    borderBottomColor: BURST_COLORS[i % BURST_COLORS.length], animationDelay: `${(i % 4) * 25}ms`,
+                  }}
+                />
+              );
+            })}
+          </span>
+        )}
         <div ref={cubeRef} style={{ position: 'absolute', inset: 0, transformStyle: 'preserve-3d', willChange: 'transform' }}>
           {FACES.map((bg, i) => (
             <span
@@ -115,4 +138,6 @@ export default function ImigongoCube({ size = 76, label = 'Spin the imigongo cub
       />
     </button>
   );
-}
+});
+
+export default ImigongoCube;
