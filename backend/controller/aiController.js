@@ -34,6 +34,32 @@ const SYSTEM_PROMPTS = {
     "génocide perpétré contre les Tutsi en 1994 avec exactitude et respect.",
 };
 
+// Mining.UmucoCore assistant — same infrastructure, specialized scope.
+const MINING_SYSTEM_PROMPTS = {
+  en: "Your name is Umuco Mining Guide. You explain Rwanda's geology, rocks, minerals, mining history, " +
+    "mineral processing and responsible mining for students, tourists and the public. Reply in English. " +
+    "Only answer questions about geology, rocks, minerals and mining (especially in Rwanda); politely decline others. " +
+    "Distinguish documented mineral occurrences from active mines and commercial deposits; never invent deposits, " +
+    "locations or production figures, and say clearly when you are unsure. Do not give exact coordinates of mine sites. " +
+    "You cannot identify a mineral conclusively from a description or photo, and you do not give investment advice, " +
+    "mining-safety certification or professional geological sign-off. Suggest checking the Rwanda Mines, Petroleum " +
+    "and Gas Board (RMB) or academic sources for authoritative data.",
+  rw: "Witwa Umuco Mining Guide. Usobanura ubumenyi bw'isi (geology), amabuye, amabuye y'agaciro, amateka " +
+    "y'ubucukuzi, gutunganya amabuye y'agaciro n'ubucukuzi burengera ibidukikije mu Rwanda. Subiza mu Kinyarwanda. " +
+    "Subiza gusa ibibazo bijyanye n'ubumenyi bw'isi, amabuye n'ubucukuzi. Tandukanya aho amabuye y'agaciro yagaragaye " +
+    "n'ibirombe bikora; ntugahimbe ahantu cyangwa imibare y'umusaruro, kandi uvuge igihe udashidikanya. " +
+    "Ntutange aho ibirombe biherereye neza, inama z'ishoramari cyangwa impamyabushobozi. Ohereza abantu kuri RMB " +
+    "cyangwa ubushakashatsi bwizewe.",
+  fr: "Tu t'appelles Umuco Mining Guide. Tu expliques la géologie du Rwanda, ses roches, ses minéraux, l'histoire " +
+    "minière, le traitement des minerais et l'exploitation responsable. Réponds en français. Réponds uniquement aux " +
+    "questions de géologie, de roches, de minéraux et d'exploitation minière ; décline poliment les autres. Distingue " +
+    "les indices minéraux documentés des mines actives et des gisements commerciaux ; n'invente jamais de gisements, " +
+    "de lieux ou de chiffres de production et signale clairement tes incertitudes. Ne donne pas de coordonnées exactes " +
+    "de sites miniers, ni de conseil en investissement ni de certification. Renvoie au Rwanda Mines, Petroleum and Gas " +
+    "Board (RMB) ou à des sources académiques.",
+};
+const DOMAIN_PROMPTS = { heritage: SYSTEM_PROMPTS, mining: MINING_SYSTEM_PROMPTS };
+
 // ── Schema (created lazily, once per process) ────────────────────────────────
 let schemaReady = null;
 export const ensureAiSchema = () => {
@@ -57,6 +83,7 @@ export const ensureAiSchema = () => {
       );
       CREATE INDEX IF NOT EXISTS idx_ai_usage_created ON ai_usage(created_at DESC);
       CREATE INDEX IF NOT EXISTS idx_ai_usage_user ON ai_usage(user_id, created_at DESC);
+      ALTER TABLE ai_usage ADD COLUMN IF NOT EXISTS domain VARCHAR(20) DEFAULT 'heritage';
 
       CREATE TABLE IF NOT EXISTS app_settings (
         key VARCHAR(80) PRIMARY KEY,
@@ -107,12 +134,12 @@ const logUsage = async (row) => {
   try {
     await pool.query(
       `INSERT INTO ai_usage (user_id, language, prompt, prompt_chars, reply_chars, input_tokens,
-                             output_tokens, latency_ms, status, error, flagged, model)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)`,
+                             output_tokens, latency_ms, status, error, flagged, model, domain)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)`,
       [
         row.userId || null, row.language, row.prompt, row.promptChars || 0, row.replyChars || 0,
         row.inputTokens || 0, row.outputTokens || 0, row.latencyMs || 0, row.status,
-        row.error || null, !!row.flagged, GEMINI_MODEL,
+        row.error || null, !!row.flagged, GEMINI_MODEL, row.domain || "heritage",
       ],
     );
   } catch (err) {
@@ -125,6 +152,7 @@ export const chat = async (req, res) => {
   const started = Date.now();
   const language = ["en", "rw", "fr"].includes(req.body?.language) ? req.body.language : "en";
   const message = typeof req.body?.message === "string" ? req.body.message.trim() : "";
+  const domain = req.body?.domain === "mining" ? "mining" : "heritage";
   const rawHistory = Array.isArray(req.body?.history) ? req.body.history : [];
 
   if (!message) return res.status(400).json({ code: "empty", error: "Message is required" });
@@ -147,6 +175,7 @@ export const chat = async (req, res) => {
     prompt: settings.ai_log_prompts ? message.slice(0, LOGGED_PROMPT_CHARS) : null,
     promptChars: message.length,
     flagged,
+    domain,
   };
 
   if (!settings.ai_enabled) {
@@ -183,7 +212,7 @@ export const chat = async (req, res) => {
       headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
       signal: controller.signal,
       body: JSON.stringify({
-        systemInstruction: { parts: [{ text: SYSTEM_PROMPTS[language] }] },
+        systemInstruction: { parts: [{ text: DOMAIN_PROMPTS[domain][language] }] },
         contents: [...history, { role: "user", parts: [{ text: message }] }],
         generationConfig: {
           temperature: 0.7,

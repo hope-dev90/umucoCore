@@ -22,6 +22,7 @@ import locationsRouter from "./routes/locationsRoutes.js";
 import adminRouter from "./routes/adminRoutes.js";
 import newsRouter from "./routes/newsRoutes.js";
 import aiRouter from "./routes/aiRoutes.js";
+import miningRouter from "./routes/miningRoutes.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -37,7 +38,9 @@ const ALLOWED_ORIGINS = [
   'https://umucocore.rw',
   'https://umucocore.vercel.app',
   'https://umuco-core.vercel.app',
+  'https://mining.umucocore.rw',
   'http://localhost:5173',
+  'http://localhost:5174',
   'http://localhost:3000',
 ];
 
@@ -58,7 +61,7 @@ app.use(
       if (
         ALLOWED_ORIGINS.includes(origin) ||
         /^https:\/\/umuco-core.*\.vercel\.app$/.test(origin) ||
-        /^https:\/\/(www\.)?umucocore\.rw$/.test(origin)
+        /^https:\/\/(www\.|mining\.)?umucocore\.rw$/.test(origin)
       ) {
         return callback(null, true);
       }
@@ -98,6 +101,7 @@ app.use("/api/gamification", gamificationRouter);
 app.use("/api/search", searchRouter);
 app.use("/api/admin", adminRouter);
 app.use("/api/ai", aiRouter);
+app.use("/api/mining", miningRouter); // Mining.UmucoCore platform
 app.use("/api", searchRouter); // For /api/dashboard
 
 // Health check

@@ -1,5 +1,6 @@
 import pg from "pg";
 import config from "./env.js";
+import { ensureMiningSchema } from "./miningSchema.js";
 
 const { Pool } = pg;
 
@@ -645,6 +646,7 @@ export const connectDB = async () => {
       await ensureAuthSchema(client);
       await ensureHeritageSchema(client);
       await ensureGamificationSchema(client);
+      await ensureMiningSchema(client);
       client.release();
       return; // Success, exit the function
     } catch (error) {

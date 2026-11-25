@@ -1,21 +1,12 @@
-import React, { useCallback, useMemo, useRef, useState } from 'react';
-import L from 'leaflet';
-import 'leaflet/dist/leaflet.css';
-import { MapContainer, TileLayer, Marker, Tooltip, useMap } from 'react-leaflet';
+import React, { useCallback, useMemo, useState } from 'react';
+import { Flame, MapPin, Navigation, X } from 'lucide-react';
+import RwandaMap from './Map/RwandaMap';
 import memorialData from '../data/genocideMemorialSites.json';
 import siteImages from '../data/memorialSiteImages.json';
 import { useLanguage } from '../contexts/LanguageContext';
 import './KwibukaMemorialMap.css';
 
 // ── constants ─────────────────────────────────────────────────────────────────
-
-const RWANDA_BOUNDS = [
-  [-2.95, 28.75],
-  [-1.0, 30.95],
-];
-
-const MIN_ZOOM = 7;
-const MAX_ZOOM = 16;
 
 const TYPE_COLORS = {
   national: '#8D493A',
@@ -37,6 +28,7 @@ const KMM_STRINGS = {
       other: 'Memorial Site',
     },
     established: 'Est.',
+    close: 'Close',
   },
   fr: {
     placeholder_title: 'Sites mémoriaux',
@@ -49,6 +41,7 @@ const KMM_STRINGS = {
       other: 'Site mémoriel',
     },
     established: 'Fondé en',
+    close: 'Fermer',
   },
   rw: {
     placeholder_title: "Inzu z'Urwibutso",
@@ -61,6 +54,7 @@ const KMM_STRINGS = {
       other: "Ahantu h'Urwibutso",
     },
     established: 'Hashyizweho',
+    close: 'Funga',
   },
 };
 
@@ -83,58 +77,13 @@ function getMarkerColor(type) {
   return TYPE_COLORS[type] || TYPE_COLORS.other;
 }
 
-// ── map sub-components ────────────────────────────────────────────────────────
-
-function FitSites(props) {
-  const sites = props.sites;
-  const map = useMap();
-  React.useEffect(function () {
-    if (!sites.length) return;
-    const bounds = L.latLngBounds(sites.map(function (s) { return [s.lat, s.lng]; }));
-    map.fitBounds(bounds.pad(0.18), { animate: false });
-  }, [map, sites]);
-  return null;
-}
-
-function FlyToSite(props) {
-  const site = props.site;
-  const map = useMap();
-  const prevIdRef = useRef(null);
-
-  React.useEffect(function () {
-    if (!site) return;
-    if (site.id === prevIdRef.current) return;
-    prevIdRef.current = site.id;
-    map.flyTo([site.lat, site.lng], Math.max(map.getZoom(), 12), { duration: 0.9 });
-  }, [map, site]);
-
-  return null;
-}
-
-function createSiteIcon(site, isSelected) {
-  const color = getMarkerColor(site.type);
-  const imageSrc = getSiteImage(site.id);
-  const pulseClass = isSelected ? ' kmm-marker-pulse' : '';
-  const html =
-    '<div class="kmm-marker' + pulseClass + '" style="--kmm-marker-color:' + color +
-    '; background-color:' + color + '; background-image:url(\'' + imageSrc + '\')"></div>';
-
-  return L.divIcon({
-    html: html,
-    className: 'kmm-marker-wrap',
-    iconSize: [40, 40],
-    iconAnchor: [20, 40],
-    tooltipAnchor: [0, -36],
-  });
-}
-
 // ── panel components (mirror HeritageMap PanelPlaceholder / PanelItemCard) ───
 
 function PanelPlaceholder(props) {
   const strings = props.strings;
   return (
     <div className="kmm-panel-placeholder">
-      <div className="kmm-panel-placeholder-icon">🕯️</div>
+      <Flame size={22} className="kmm-panel-placeholder-icon" aria-hidden="true" />
       <p className="kmm-panel-placeholder-title">{strings.placeholder_title}</p>
       <p className="kmm-panel-placeholder-text">{strings.placeholder_text}</p>
     </div>
@@ -158,7 +107,7 @@ function SiteCard(props) {
 
   return (
     <div className="kmm-panel-card">
-      <button className="kmm-panel-close" onClick={onClose} aria-label="Close">{'\u2715'}</button>
+      <button className="kmm-panel-close" onClick={onClose} aria-label={strings.close}><X size={16} aria-hidden="true" /></button>
 
       {imageUrl ? (
         <img src={imageUrl} alt={altText} className="kmm-panel-card-image" />
@@ -172,30 +121,16 @@ function SiteCard(props) {
         <h3 className="kmm-panel-card-title">{name}</h3>
 
         <p className="kmm-panel-card-location">
-          {'\ud83d\udccd '}{district}
+          <MapPin size={12} aria-hidden="true" /> {district}
           {site.established ? ' \u00b7 ' + strings.established + ' ' + site.established : ''}
         </p>
 
         {desc ? <p className="kmm-panel-card-desc">{desc}</p> : null}
 
         <a href={directionsUrl} target="_blank" rel="noopener noreferrer" className="kmm-panel-directions-btn">
-          {strings.get_directions}
+          <Navigation size={14} aria-hidden="true" /> {strings.get_directions}
         </a>
       </div>
-    </div>
-  );
-}
-
-function CustomZoomControl() {
-  const map = useMap();
-  const zoomIn = useCallback(function () { map.zoomIn(); }, [map]);
-  const zoomOut = useCallback(function () { map.zoomOut(); }, [map]);
-
-  return (
-    <div className="kmm-zoom-control">
-      <button type="button" className="kmm-zoom-btn" onClick={zoomIn} aria-label="Zoom in">+</button>
-      <div className="kmm-zoom-divider" />
-      <button type="button" className="kmm-zoom-btn" onClick={zoomOut} aria-label="Zoom out">{'\u2212'}</button>
     </div>
   );
 }
@@ -215,6 +150,14 @@ export default function KwibukaMemorialMap() {
   );
 
   const handleSelect = useCallback(function (id) { setSelectedId(id); }, []);
+  const markers = useMemo(
+    function () {
+      return sites.map(function (site) {
+        return { id: site.id, lat: site.lat, lng: site.lng, label: localized(site.name, language), tone: 'ash', description: localized(site.district, language) };
+      });
+    },
+    [sites, language]
+  );
   const handleClose = useCallback(function () { setSelectedId(null); }, []);
 
   return (
@@ -229,44 +172,12 @@ export default function KwibukaMemorialMap() {
 
       <div className="kmm-layout">
         <div className="kmm-map-box">
-          <MapContainer
-            center={[memorialData.center.lat, memorialData.center.lng]}
-            style={{ height: '100%', width: '100%' }}
-            zoom={8}
-            minZoom={MIN_ZOOM}
-            maxZoom={MAX_ZOOM}
-            maxBounds={RWANDA_BOUNDS}
-            maxBoundsViscosity={0.85}
-            zoomSnap={0.5}
-            zoomDelta={0.5}
-            doubleClickZoom={false}
-            zoomControl={false}
-            scrollWheelZoom
-          >
-            <TileLayer
-              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-            />
-            <FitSites sites={sites} />
-            {selected ? <FlyToSite site={selected} /> : null}
-
-            {sites.map(function (site) {
-              return (
-                <Marker
-                  key={site.id}
-                  position={[site.lat, site.lng]}
-                  icon={createSiteIcon(site, site.id === selectedId)}
-                  eventHandlers={{ click: function () { handleSelect(site.id); } }}
-                >
-                  <Tooltip direction="top" offset={[0, -6]} opacity={0.95} className="kmm-marker-tooltip">
-                    <span>{localized(site.name, language)}</span>
-                  </Tooltip>
-                </Marker>
-              );
-            })}
-
-            <CustomZoomControl />
-          </MapContainer>
+          <RwandaMap
+            markers={markers}
+            selectedId={selectedId}
+            onSelect={function (m) { handleSelect(m.id); }}
+            label={t('map.memorialLabel')}
+          />
         </div>
 
         <aside className="kmm-side-panel">

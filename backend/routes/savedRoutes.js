@@ -54,7 +54,8 @@ router.delete('/:itemId', authMiddleware, async (req, res) => {
     if (!Number.isFinite(itemId)) {
       return res.status(400).json({ error: 'Invalid item id' });
     }
-    const deleted = await SavedModel.delete(req.user.id, itemId);
+    const itemType = typeof req.query.type === 'string' && req.query.type ? req.query.type : null;
+    const deleted = await SavedModel.delete(req.user.id, itemId, itemType);
     if (!deleted) {
       return res.status(404).json({ error: 'Saved item not found' });
     }
@@ -93,7 +94,8 @@ router.get('/check/:itemId', authMiddleware, async (req, res) => {
     if (!Number.isFinite(itemId)) {
       return res.json({ isSaved: false, savedItem: null });
     }
-    const saved = await SavedModel.checkSaved(req.user.id, itemId);
+    const itemType = typeof req.query.type === 'string' && req.query.type ? req.query.type : null;
+    const saved = await SavedModel.checkSaved(req.user.id, itemId, itemType);
     res.json({ isSaved: !!saved, savedItem: saved });
   } catch (err) {
     console.error(err);

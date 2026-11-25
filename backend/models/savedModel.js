@@ -30,18 +30,22 @@ const SavedModel = {
     return result.rows[0];
   },
 
-  async delete(userId, itemId) {
+  // itemType is optional for backwards compatibility. Mining items (mineral, rock, ...)
+  // share numeric ids with heritage items, so mining clients always pass it.
+  async delete(userId, itemId, itemType = null) {
     const result = await pool.query(
-      `DELETE FROM saved_items WHERE user_id = $1 AND item_id = $2 RETURNING *`,
-      [userId, itemId]
+      `DELETE FROM saved_items WHERE user_id = $1 AND item_id = $2
+         AND ($3::text IS NULL OR item_type = $3) RETURNING *`,
+      [userId, itemId, itemType]
     );
     return result.rows[0];
   },
 
-  async checkSaved(userId, itemId) {
+  async checkSaved(userId, itemId, itemType = null) {
     const result = await pool.query(
-      `SELECT * FROM saved_items WHERE user_id = $1 AND item_id = $2`,
-      [userId, itemId]
+      `SELECT * FROM saved_items WHERE user_id = $1 AND item_id = $2
+         AND ($3::text IS NULL OR item_type = $3) LIMIT 1`,
+      [userId, itemId, itemType]
     );
     return result.rows[0] || null;
   }

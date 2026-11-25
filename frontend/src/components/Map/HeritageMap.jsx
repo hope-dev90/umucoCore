@@ -1,40 +1,25 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import L from 'leaflet';
-import 'leaflet/dist/leaflet.css';
-import { MapContainer, TileLayer, Marker, Tooltip, useMapEvents, useMap } from 'react-leaflet';
+import React, { useMemo } from 'react';
+import { AlertCircle, Box, Compass, MapPin, Navigation, SearchX, X } from 'lucide-react';
+import RwandaMap from './RwandaMap';
 import './HeritageMap.css';
 import commonsImageCache from '../../data/commonsImageCache.json';
 import { useLanguage } from '../../contexts/LanguageContext';
 
-// Resolve the best available image for a heritage item
+// Explore → Archive map: heritage items on the Rwanda map, with a details
+// panel. Clicking the map away from a marker asks the backend for the nearest
+// recorded site (onMapPick); the parent stores the result in clickPopup.
+
 function resolveImage(item) {
   if (!item) return '';
   return commonsImageCache[item.title] || (typeof item.image === 'string' ? item.image : '') || '';
 }
 
-const RWANDA_CENTER = [-1.940, 30.062];
-const RWANDA_BOUNDS = [
-  [-2.95, 28.75],
-  [-1.00, 30.95],
-];
-const MIN_ZOOM = 8;
-const MAX_ZOOM = 17;
-
-const MARKER_COLORS = {
-  architecture: '#8D493A',
-  history: '#D09A33',
-  performance: '#2F6B3D',
-  crafts: '#8D493A',
-  art: '#6F4E37',
-  artifacts: '#6F42C1',
-  wildlife: '#2F6B3D',
-  lakes: '#2B6CB0',
-  culture: '#6F42C1',
+// Calm marker colours from the palette, by category.
+const TONE = {
+  architecture: 'earth', history: 'earth', crafts: 'earth', art: 'earth', artifacts: 'earth', culture: 'earth',
+  performance: 'ochre',
+  wildlife: 'green', lakes: 'green',
 };
-
-function getMarkerBorderColor(catKey) {
-  return MARKER_COLORS[catKey] || '#8D493A';
-}
 
 function getStoryId(item) {
   return String((item && item.id) || (item && item.title) || (item && item.location) || '');
@@ -50,290 +35,143 @@ export function hasValidCoordinates(item) {
   return toCoordinate(item && item.lat) !== null && toCoordinate(item && item.lng) !== null;
 }
 
-function createMarkerIcon(item, isSelected) {
-  const color = getMarkerBorderColor(item && item.catKey ? item.catKey : '');
-  const pulseClass = isSelected ? ' hm-marker-pulse' : '';
-  const imageSrc = resolveImage(item);
-  const html = '<div class="hm-marker' + pulseClass + '" style="--hm-marker-color:' + color + '; background-color:' + color + '; background-image:url(\'' + imageSrc + '\')"></div>';
-
-  return L.divIcon({
-    html: html,
-    className: 'hm-marker-wrapper',
-    iconSize: [42, 42],
-    iconAnchor: [21, 42],
-    tooltipAnchor: [0, -38],
-  });
+function directionsUrl(lat, lng) {
+  return `https://www.openstreetmap.org/directions?to=${lat},${lng}`;
 }
 
-function FlyToSelected(props) {
-  const map = useMap();
-  const prevIdRef = useRef(null);
-
-  useEffect(function () {
-    const item = props.selectedMarker;
-    if (item && hasValidCoordinates(item)) {
-      const id = getStoryId(item);
-      if (id !== prevIdRef.current) {
-        prevIdRef.current = id;
-        map.flyTo([item.lat, item.lng], Math.max(map.getZoom(), 12), { duration: 0.9 });
-      }
-    }
-  }, [props.selectedMarker, map]);
-
-  return null;
-}
-
-function MapClickHandler(props) {
-  const onPick = props.onPick;
-  useMapEvents({
-    click: function (e) {
-      onPick(e.latlng.lat, e.latlng.lng);
-    },
-  });
-  return null;
-}
-
-const MAP_STRINGS = {
-  en: {
-    placeholder_title: 'Explore Rwanda',
-    placeholder_text: "Tap a photo marker to see details, or click anywhere on the map to discover what's nearby.",
-    get_directions: 'Get Directions',
-    loading: 'Looking around this spot...',
-    notfound_title: 'Nothing here yet',
-    notfound_text: 'No heritage site is registered at this exact spot. Try tapping one of the photo markers instead.',
-    error_title: 'Something went wrong',
-    error_text: 'Please try clicking that spot again.',
-  },
-  fr: {
-    placeholder_title: 'Explorer le Rwanda',
-    placeholder_text: "Touchez un marqueur photo pour voir les détails, ou cliquez n'importe où sur la carte pour découvrir ce qui se trouve à proximité.",
-    get_directions: 'Itinéraire',
-    loading: 'Exploration du secteur...',
-    notfound_title: 'Rien ici pour l\'instant',
-    notfound_text: 'Aucun site patrimonial n\'est enregistré à cet endroit précis. Essayez de toucher l\'un des marqueurs photo.',
-    error_title: 'Une erreur est survenue',
-    error_text: 'Veuillez réessayer en cliquant sur cet endroit.',
-  },
-  rw: {
-    placeholder_title: 'Reba u Rwanda',
-    placeholder_text: 'Kanda ku kibondo cy\'ifoto kugirango ubone amakuru, cyangwa kanda ahantu hose ku ikarita kugirango usange ibiri hafi.',
-    get_directions: 'Inzira',
-    loading: 'Gushakisha hafi...',
-    notfound_title: 'Nta kintu kihari ubu',
-    notfound_text: 'Nta nzu y\'umurage yanditswe muri aho hantu. Gerageza kanda ku mwe mu mibendo y\'amafoto.',
-    error_title: 'Habaye ikosa',
-    error_text: 'Nyamuneka gerageza gusubiramo.',
-  },
-};
-
-function useMapStrings() {
-  const { language } = useLanguage();
-  return MAP_STRINGS[language] || MAP_STRINGS.en;
+function CloseButton({ onClose }) {
+  const { t } = useLanguage();
+  return (
+    <button type="button" className="hm-panel-close" onClick={onClose} aria-label={t('map.close')}>
+      <X size={16} aria-hidden="true" />
+    </button>
+  );
 }
 
 function PanelPlaceholder() {
-  const s = useMapStrings();
+  const { t } = useLanguage();
   return (
     <div className="hm-panel-placeholder">
-      <div className="hm-panel-placeholder-icon">🗺️</div>
-      <p className="hm-panel-placeholder-title">{s.placeholder_title}</p>
-      <p className="hm-panel-placeholder-text">{s.placeholder_text}</p>
+      <Compass size={22} className="hm-panel-placeholder-icon" aria-hidden="true" />
+      <p className="hm-panel-placeholder-title">{t('map.placeholderTitle')}</p>
+      <p className="hm-panel-placeholder-text">{t('map.placeholderText')}</p>
     </div>
   );
 }
 
-function PanelItemCard(props) {
-  const item = props.item;
-  const onClose = props.onClose;
-  const s = useMapStrings();
-  const directionsUrl = 'https://www.openstreetmap.org/directions?to=' + item.lat + ',' + item.lng;
-  const imageUrl = resolveImage(item);
+// Heritage items that have a 3D tour (components/tour). Matched by title so it
+// works for API items, which carry no tour field.
+export function tourFor(item) {
+  const title = `${item?.originalTitle || ''} ${item?.title || ''}`;
+  return /kandt/i.test(title) ? 'kandt-house' : null;
+}
 
+function PanelItemCard({ item, onClose, onViewVirtually }) {
+  const { t } = useLanguage();
+  const imageUrl = resolveImage(item);
   return (
     <div className="hm-panel-card">
-      <button className="hm-panel-close" onClick={onClose} aria-label="Close">{'\u2715'}</button>
-      {imageUrl ? (
-        <img src={imageUrl} alt={item.title} className="hm-panel-card-image" />
-      ) : (
-        <div className="hm-panel-card-image hm-panel-card-image--placeholder" />
-      )}
+      <CloseButton onClose={onClose} />
+      {imageUrl
+        ? <img src={imageUrl} alt={item.title} className="hm-panel-card-image" loading="lazy" />
+        : <div className="hm-panel-card-image hm-panel-card-image--placeholder" />}
       <div className="hm-panel-card-body">
-        {item.category ? (
-          <span className={'hm-panel-card-category cat-' + (item.catKey || '')}>{item.category}</span>
-        ) : null}
+        {item.category ? <span className="hm-panel-card-category">{item.category}</span> : null}
         <h3 className="hm-panel-card-title">{item.title}</h3>
-        {item.location ? <p className="hm-panel-card-location">{'\ud83d\udccd '}{item.location}</p> : null}
+        {item.location ? <p className="hm-panel-card-location"><MapPin size={12} aria-hidden="true" />{item.location}</p> : null}
         {item.desc ? <p className="hm-panel-card-desc">{item.desc}</p> : null}
-        <a href={directionsUrl} target="_blank" rel="noopener noreferrer" className="hm-panel-directions-btn">
-          {s.get_directions}
+        {onViewVirtually && tourFor(item) ? (
+          <button type="button" className="hm-panel-directions-btn" onClick={() => onViewVirtually(item)}>
+            <Box size={14} aria-hidden="true" /> {t('tour.viewVirtually')}
+          </button>
+        ) : null}
+        <a href={directionsUrl(item.lat, item.lng)} target="_blank" rel="noopener noreferrer" className="hm-panel-directions-btn">
+          <Navigation size={14} aria-hidden="true" /> {t('map.directions')}
         </a>
       </div>
     </div>
   );
 }
 
-function PanelClickResult(props) {
-  const popup = props.popup;
-  const onClose = props.onClose;
-  const s = useMapStrings();
-
+function PanelClickResult({ popup, onClose }) {
+  const { t } = useLanguage();
   if (popup.status === 'loading') {
     return (
-      <div className="hm-panel-card hm-panel-card--status">
-        <button className="hm-panel-close" onClick={onClose} aria-label="Close">{'\u2715'}</button>
-        <div className="hm-panel-spinner" />
-        <p className="hm-panel-status-text">{s.loading}</p>
+      <div className="hm-panel-card hm-panel-card--status" role="status">
+        <CloseButton onClose={onClose} />
+        <div className="hm-panel-spinner" aria-hidden="true" />
+        <p className="hm-panel-status-text">{t('map.looking')}</p>
       </div>
     );
   }
-
-  if (popup.status === 'notfound') {
+  if (popup.status === 'notfound' || popup.status === 'error') {
+    const nf = popup.status === 'notfound';
+    const Icon = nf ? SearchX : AlertCircle;
     return (
-      <div className="hm-panel-card hm-panel-card--status">
-        <button className="hm-panel-close" onClick={onClose} aria-label="Close">{'\u2715'}</button>
-        <div className="hm-panel-status-icon">🤔</div>
-        <p className="hm-panel-status-title">{s.notfound_title}</p>
-        <p className="hm-panel-status-text">{s.notfound_text}</p>
+      <div className="hm-panel-card hm-panel-card--status" role="status">
+        <CloseButton onClose={onClose} />
+        <Icon size={22} className="hm-panel-status-icon" aria-hidden="true" />
+        <p className="hm-panel-status-title">{t(nf ? 'map.notFoundTitle' : 'map.errorTitle')}</p>
+        <p className="hm-panel-status-text">{t(nf ? 'map.notFoundText' : 'map.errorText')}</p>
       </div>
     );
   }
-
-  if (popup.status === 'error') {
-    return (
-      <div className="hm-panel-card hm-panel-card--status">
-        <button className="hm-panel-close" onClick={onClose} aria-label="Close">{'\u2715'}</button>
-        <div className="hm-panel-status-icon">⚠️</div>
-        <p className="hm-panel-status-title">{s.error_title}</p>
-        <p className="hm-panel-status-text">{s.error_text}</p>
-      </div>
-    );
-  }
-
   const loc = popup.location;
-  const destLat = parseFloat(loc.lat);
-  const destLng = parseFloat(loc.lng);
-  const directionsUrl = 'https://www.openstreetmap.org/directions?to=' + destLat + ',' + destLng;
-
   return (
-    <div className="hm-panel-card">
-      <button className="hm-panel-close" onClick={onClose} aria-label="Close">{'\u2715'}</button>
+    <div className="hm-panel-card" role="status">
+      <CloseButton onClose={onClose} />
       <div className="hm-panel-card-body hm-panel-card-body--no-image">
         <h3 className="hm-panel-card-title">{loc.title}</h3>
-        {loc.location ? <p className="hm-panel-card-location">{'\ud83d\udccd '}{loc.location}</p> : null}
+        {loc.location ? <p className="hm-panel-card-location"><MapPin size={12} aria-hidden="true" />{loc.location}</p> : null}
         {loc.description ? <p className="hm-panel-card-desc">{loc.description}</p> : null}
-        <a href={directionsUrl} target="_blank" rel="noopener noreferrer" className="hm-panel-directions-btn">
-          {s.get_directions}
+        <a href={directionsUrl(parseFloat(loc.lat), parseFloat(loc.lng))} target="_blank" rel="noopener noreferrer" className="hm-panel-directions-btn">
+          <Navigation size={14} aria-hidden="true" /> {t('map.directions')}
         </a>
       </div>
     </div>
   );
 }
 
-function CustomZoomControl() {
-  const map = useMap();
-  const zoomIn = useCallback(function () { map.zoomIn(); }, [map]);
-  const zoomOut = useCallback(function () { map.zoomOut(); }, [map]);
-
-  return (
-    <div className="hm-zoom-control">
-      <button type="button" className="hm-zoom-btn" onClick={zoomIn} aria-label="Zoom in">+</button>
-      <div className="hm-zoom-divider" />
-      <button type="button" className="hm-zoom-btn" onClick={zoomOut} aria-label="Zoom out">{'\u2212'}</button>
-    </div>
+export default function HeritageMap({
+  items = [],
+  selectedMarker = null,
+  onMarkerClick,
+  clickPopup = null,
+  onMapPick,
+  onClosePanel,
+  onViewVirtually,
+  showPanel = true,
+}) {
+  const { t } = useLanguage();
+  const byId = useMemo(() => new Map(items.filter(hasValidCoordinates).map((it, i) => [getStoryId(it) || String(i), it])), [items]);
+  const markers = useMemo(
+    () => [...byId].map(([id, it]) => ({
+      id,
+      lat: Number(it.lat),
+      lng: Number(it.lng),
+      label: it.title,
+      tone: TONE[it.catKey] || 'earth',
+      description: it.location || '',
+    })),
+    [byId],
   );
-}
-
-export default function HeritageMap(props) {
-  const items = props.items || [];
-  const selectedMarker = props.selectedMarker || null;
-  const onMarkerClick = props.onMarkerClick;
-  const clickPopup = props.clickPopup || null;
-  const onMapPick = props.onMapPick;
-  const onClosePanel = props.onClosePanel;
-  const mapRef = props.mapRef;
-  const showPanel = props.showPanel !== false;
-
-  const [hoveredId, setHoveredId] = useState(null);
-  const mappableItems = items.filter(hasValidCoordinates);
-
-  const handlePick = useCallback(function (lat, lng) {
-    if (onMapPick) onMapPick(lat, lng);
-  }, [onMapPick]);
-
-  const handleClosePanel = useCallback(function () {
-    if (onClosePanel) onClosePanel();
-  }, [onClosePanel]);
-
-  const markerEls = mappableItems.map(function (item, i) {
-    const isSelected = Boolean(selectedMarker && getStoryId(item) === getStoryId(selectedMarker));
-    const key = getStoryId(item) || String(i);
-    const icon = createMarkerIcon(item, isSelected);
-
-    return (
-      <Marker
-        key={key}
-        position={[item.lat, item.lng]}
-        icon={icon}
-        eventHandlers={{
-          click: function () { if (onMarkerClick) onMarkerClick(item); },
-          mouseover: function () { setHoveredId(key); },
-          mouseout: function () { setHoveredId(null); },
-        }}
-      >
-        <Tooltip direction="top" offset={[0, -6]} opacity={hoveredId === key ? 1 : 0.95} className="hm-marker-tooltip">
-          <span>{item.title}</span>
-        </Tooltip>
-      </Marker>
-    );
-  });
 
   let panelContent = <PanelPlaceholder />;
-  if (selectedMarker) {
-    panelContent = <PanelItemCard item={selectedMarker} onClose={handleClosePanel} />;
-  } else if (clickPopup) {
-    panelContent = <PanelClickResult popup={clickPopup} onClose={handleClosePanel} />;
-  }
+  if (selectedMarker) panelContent = <PanelItemCard item={selectedMarker} onClose={onClosePanel} onViewVirtually={onViewVirtually} />;
+  else if (clickPopup) panelContent = <PanelClickResult popup={clickPopup} onClose={onClosePanel} />;
 
   return (
     <div className={`hm-layout ${showPanel ? '' : 'hm-layout--map-only'}`}>
       <div className="hm-map-box">
-        <MapContainer
-          center={RWANDA_CENTER}
-          zoom={8}
-          style={{ height: '100%', width: '100%' }}
-          maxBounds={RWANDA_BOUNDS}
-          maxBoundsViscosity={1.0}
-          minZoom={MIN_ZOOM}
-          maxZoom={MAX_ZOOM}
-          zoomSnap={0.5}
-          zoomDelta={0.5}
-          wheelPxPerZoomLevel={90}
-          doubleClickZoom={false}
-          zoomControl={false}
-          ref={function (map) {
-            if (map) {
-              window.leafletMap = map;
-              if (mapRef) mapRef(map);
-            }
-          }}
-        >
-          <TileLayer
-            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-            bounds={RWANDA_BOUNDS}
-          />
-          {markerEls}
-          <MapClickHandler onPick={handlePick} />
-          <FlyToSelected selectedMarker={selectedMarker} />
-          <CustomZoomControl />
-        </MapContainer>
+        <RwandaMap
+          markers={markers}
+          selectedId={selectedMarker ? getStoryId(selectedMarker) : null}
+          onSelect={(m) => onMarkerClick?.(byId.get(m.id))}
+          onPick={onMapPick}
+          label={t('map.heritageLabel')}
+        />
       </div>
-
-      {showPanel ? (
-        <aside className="hm-side-panel">
-          {panelContent}
-        </aside>
-      ) : null}
+      {showPanel ? <aside className="hm-side-panel" aria-live="polite">{panelContent}</aside> : null}
     </div>
   );
 }

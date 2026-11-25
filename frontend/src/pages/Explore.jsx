@@ -7,11 +7,12 @@ import { StoryReadModal } from '../components/Gamification/StoryReadModal';
 import './Explore.css';
 import './ExploreDs.css';
 import HeritageMap, { hasValidCoordinates } from '../components/Map/HeritageMap';
+import KandtTourLauncher from '../components/tour/KandtTourLauncher';
 import { mapHeritageApiItem } from '../utils/heritageMapping';
 import { localizeItem } from '../utils/contentLocale';
 import { getLocalizedText } from '../utils/i18n';
 import commonsImagesCached from '../data/commonsImageCache.json';
-import { ArrowRight, CheckCircle2, Headphones, History, Landmark, MapPin, MapPinned, Play, RefreshCw } from 'lucide-react';
+import { ArrowRight, Box, CheckCircle2, Headphones, History, Landmark, MapPin, MapPinned, Play, RefreshCw } from 'lucide-react';
 import { apiUrl } from '../config/api';
 import nyanzaImg from '../assets/explore/nyanza.jpg';
 import buhangaImg from '../assets/explore/buhanga.jpg';
@@ -107,6 +108,8 @@ export default function Explore() {
   const [mapVisible, setMapVisible] = useState(false);
   const [selectedMarker, setSelectedMarker] = useState(null);
   const [clickPopup, setClickPopup] = useState(null); // { lat, lng, status, location }
+  // Kandt House Museum 3D tour (components/tour), opened over the page.
+  const [tourOpen, setTourOpen] = useState(false);
   const [heritageItems, setHeritageItems] = useState(FALLBACK_ITEMS);
   const [audioItems, setAudioItems] = useState([]);
   const [selectedAudio, setSelectedAudio] = useState(null);
@@ -429,12 +432,7 @@ export default function Explore() {
   const handleCardClick = useCallback((item) => {
     setMapVisible(true);
     if (hasValidCoordinates(item)) {
-      setSelectedMarker(item);
-      setTimeout(() => {
-        if (window.leafletMap) {
-          window.leafletMap.setView([item.lat, item.lng], 10);
-        }
-      }, 100);
+      setSelectedMarker(item); // the map flies to the selected marker itself
     } else {
       setSelectedMarker(null);
     }
@@ -642,13 +640,23 @@ export default function Explore() {
         )}
 
         <div id="explore-map-section" className="ds-card explore-map">
+          <div className="explore-tour-entry">
+            <span className="explore-place-3d" aria-hidden="true">3D</span>
+            <span className="explore-tour-entry-text">
+              <strong>{t('tour.title')}</strong>
+              <small>{t('tour.badge')}</small>
+            </span>
+            <button type="button" className="ds-btn" onClick={() => setTourOpen(true)}>
+              <Box size={14} aria-hidden="true" /> {t('tour.viewVirtually')}
+            </button>
+          </div>
           <HeritageMap
+            onViewVirtually={() => setTourOpen(true)}
             items={localizedHeritageItems}
             selectedMarker={localizedSelectedMarker}
             onMarkerClick={(item) => setSelectedMarker(item)}
             clickPopup={clickPopup}
             onMapPick={handleMapPick}
-            language={language}
             onClosePanel={() => {
               setSelectedMarker(null);
               setClickPopup(null);
@@ -657,6 +665,18 @@ export default function Explore() {
           />
         </div>
       </div>
+      {tourOpen && (
+        <KandtTourLauncher
+          place={{
+            name: 'Kandt House Museum',
+            province: 'Kigali',
+            description: "Kigali's oldest building, once home to Richard Kandt, now a natural history museum.",
+            image: artifactImg,
+            tour: 'kandt-house',
+          }}
+          onClose={() => setTourOpen(false)}
+        />
+      )}
       {/* Story read modal */}
       {selectedStory && (
         <StoryReadModal

@@ -29,6 +29,22 @@
   --shadow-lg: 0 16px 40px rgba(44,26,20,0.14);
   --font-display: 'Outfit', 'Poppins', sans-serif;
   --font-body: 'Outfit', 'Poppins', sans-serif;
+
+  /* Names used by the SVG Rwanda map (Map/RwandaMap.css, HeritageMap.css,
+     KwibukaMemorialMap.css). They point at the palette above, so the map
+     follows the site's colours instead of introducing new ones. */
+  --igikoma: var(--primary);
+  --igikoma-dark: var(--primary-dark);
+  --igikoma-tint: var(--primary-soft);
+  --ikawa: var(--text-primary);
+  --ivu: var(--text-secondary);
+  --icyayi: #2F6B3D;          /* same green as the existing map category colours */
+  --ochre-text: #8A5A17;      /* readable gold for small text */
+  --urwuri-deep: var(--bg-main);
+  --radius: var(--radius-md);
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
 }
 
 * {
