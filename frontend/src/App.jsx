@@ -33,6 +33,7 @@ import History     from './pages/History';
 import Library     from './pages/Library';
 import Admin       from './pages/admin/Admin';
 
+import CopyCode    from './pages/CopyCode';
 // Redirect logged-in users away from public-only routes - NO LOADING SCREEN
 function PublicRoute({ children }) {
   const { user, loading } = useAuth();
@@ -109,6 +110,8 @@ export default function App() {
                 <Route path="/" element={<PublicRoute><Landing /></PublicRoute>} />
                 <Route path="/login" element={<PublicRoute><Login /></PublicRoute>} />
                 <Route path="/signup" element={<PublicRoute><Signup /></PublicRoute>} />
+                {/* Opened from the "Copy code" button in emails; works signed in or out */}
+                <Route path="/copy-code" element={<CopyCode />} />
                 
                 {/* Gov login - handles its own auth redirects */}
                 <Route path="/gov" element={<GovLogin />} />
