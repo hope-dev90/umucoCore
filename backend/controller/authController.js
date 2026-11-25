@@ -541,7 +541,7 @@ export const googleLogin = async (req, res) => {
     try {
       const ticket = await Promise.race([
         googleClient.verifyIdToken({ idToken, audience: config.google.clientId }),
-        new Promise((_, reject) => setTimeout(() => reject(new Error("verifyIdToken timeout")), 10000)),
+        new Promise((_, reject) => setTimeout(() => reject(new Error("verifyIdToken timeout")), 20000)),
       ]);
       payload = ticket.getPayload();
     } catch (err) {
