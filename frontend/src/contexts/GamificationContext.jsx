@@ -79,7 +79,8 @@ export function GamificationProvider({ children }) {
 
   const fetchLevels = async () => {
     const r = await fetch(`${API}/levels`, { headers: getHeaders() });
-    if (r.ok) setLevels((await r.json()).data || []);
+    // The API sends required_xp; components read requiredXP. Provide both.
+    if (r.ok) setLevels(((await r.json()).data || []).map((l) => ({ ...l, requiredXP: Number(l.requiredXP ?? l.required_xp ?? 0) })));
   };
 
   const fetchLeaderboard = async () => {

@@ -4,6 +4,7 @@ import { useLanguage } from '../contexts/LanguageContext';
 import { useGamificationContext } from '../contexts/GamificationContext';
 import { useAuth } from '../contexts/AuthContext';
 import './RiddlePopup.css';
+import ImigongoCube from './ImigongoCube';
 
 const INTERVAL_MS = 30000;
 
@@ -198,6 +199,7 @@ export default function RiddlePopup() {
     pause:       i18n(language, 'Pause riddles', 'Mettre les devinettes en pause', 'Hagarika ibisakuzo'),
     resume:      i18n(language, 'Resume riddles', 'Reprendre les devinettes', 'Subukura ibisakuzo'),
     next:        i18n(language, 'Next riddle', 'Devinette suivante', 'Igisakuzo gikurikira'),
+    spin:        i18n(language, 'Spin the imigongo cube', 'Faire tourner le cube imigongo', 'Zunguruka agasanduku k’imigongo'),
     source:      `#${current?.source_no}`,
   };
 
@@ -230,6 +232,7 @@ export default function RiddlePopup() {
               </button>
             </div>
             <div className="riddle-popup__ask">
+              <ImigongoCube label={L.spin} />
               <p className="riddle-popup__ask-title">{L.askTitle}</p>
               <p className="riddle-popup__ask-sub">{L.askSub}</p>
               <div className="riddle-popup__ask-btns">
