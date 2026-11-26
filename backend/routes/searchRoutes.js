@@ -1,21 +1,7 @@
 import { Router } from 'express';
-import jwt from 'jsonwebtoken';
-import config from '../config/env.js';
 import { authMiddleware } from '../middleware/authMiddleWare.js';
 
 const router = Router();
-
-// Helper to extract user from optional auth
-function getOptionalUserId(req) {
-  const authHeader = req.headers.authorization;
-  if (!authHeader || !authHeader.startsWith('Bearer ')) return null;
-  try {
-    const decoded = jwt.verify(authHeader.slice(7), config.jwt.secret);
-    return decoded.id;
-  } catch (_) {
-    return null;
-  }
-}
 
 // ─── GET /api/search ─────────────────────────────────────────────────────────
 router.get('/', async (req, res) => {

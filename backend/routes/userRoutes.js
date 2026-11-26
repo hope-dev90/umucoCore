@@ -12,7 +12,16 @@ import {
   updatePassword,
   deleteUserById,
   findUserById,
+  revokeUserTokens,
 } from "../models/userModels.js";
+import { accountActionLimiter } from "../middleware/rateLimiter.js";
+import { IMAGE_TYPES, mimeFilter, safeFilename, verifyUploadedFile } from "../utils/uploads.js";
+
+// Fields that never leave the server in profile responses.
+const toSafeUser = (user) => {
+  const { password, otp, otp_expires, otp_attempts, otp_purpose, token_version, google_id, ...safe } = user || {};
+  return safe;
+};
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -26,19 +35,14 @@ const avatarStorage = multer.diskStorage({
     if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
     cb(null, dir);
   },
-  filename: (req, file, cb) => {
-    const ext = path.extname(file.originalname);
-    cb(null, `avatar-${req.user.id}-${Date.now()}${ext}`);
-  },
+  // Random name with an allow-listed extension (never the browser's file name).
+  filename: (req, file, cb) => safeFilename(`avatar-${req.user.id}`)(req, file, cb),
 });
 const uploadAvatar = multer({
   storage: avatarStorage,
-  limits: { fileSize: 5 * 1024 * 1024 },
-  fileFilter: (req, file, cb) => {
-    if (!file.mimetype.startsWith("image/"))
-      return cb(new Error("Only images allowed"));
-    cb(null, true);
-  },
+  limits: { fileSize: 5 * 1024 * 1024, files: 1 },
+  // JPEG, PNG, WebP and GIF only; SVG is refused because it can carry scripts.
+  fileFilter: mimeFilter(IMAGE_TYPES),
 });
 
 // ─── PUT /api/users/explorer-type ────────────────────────────────────────────
@@ -58,8 +62,7 @@ router.put("/explorer-type", authMiddleware, async (req, res) => {
 
 // ─── GET /api/users/profile ──────────────────────────────────────────────────
 router.get("/profile", authMiddleware, async (req, res) => {
-  const { password, otp, otp_expires, ...safeUser } = req.user;
-  res.json({ user: safeUser });
+  res.json({ user: toSafeUser(req.user) });
 });
 
 // ─── PUT /api/users/profile ──────────────────────────────────────────────────
@@ -68,16 +71,26 @@ router.put("/profile", authMiddleware, async (req, res) => {
     const { fullName, bio, interests, language } = req.body;
     const updates = {};
 
-    if (fullName !== undefined) updates.name = fullName.trim();
-    if (bio !== undefined) updates.bio = bio.trim();
-    if (interests !== undefined) updates.interests = interests;
-    if (language !== undefined) updates.language = language;
+    if (fullName !== undefined) {
+      const name = String(fullName).trim();
+      if (name.length < 2 || name.length > 120) return res.status(400).json({ error: "Name must be 2 to 120 characters" });
+      updates.name = name;
+    }
+    if (bio !== undefined) updates.bio = String(bio).trim().slice(0, 1000);
+    if (interests !== undefined) {
+      if (!Array.isArray(interests)) return res.status(400).json({ error: "Interests must be a list" });
+      updates.interests = interests.slice(0, 30).map((i) => String(i).slice(0, 60));
+    }
+    if (language !== undefined) {
+      const supported = ["English (UK)", "Kinyarwanda", "French"];
+      if (!supported.includes(language)) return res.status(400).json({ error: "Unsupported language" });
+      updates.language = language;
+    }
 
     const updated = await updateUserProfile(req.user.id, updates);
     if (!updated) return res.status(400).json({ error: "No fields to update" });
 
-    const { password, otp, otp_expires, ...safeUser } = updated;
-    res.json({ user: safeUser, message: "Profile updated successfully" });
+    res.json({ user: toSafeUser(updated), message: "Profile updated successfully" });
   } catch (err) {
     console.error("Profile update error:", err);
     res.status(500).json({ error: "Profile update failed" });
@@ -88,7 +101,9 @@ router.put("/profile", authMiddleware, async (req, res) => {
 router.post(
   "/avatar",
   authMiddleware,
+  accountActionLimiter,
   uploadAvatar.single("avatar"),
+  verifyUploadedFile,
   async (req, res) => {
     try {
       if (!req.file)
@@ -106,7 +121,11 @@ router.post(
 router.put("/notifications", authMiddleware, async (req, res) => {
   try {
     const { archiveUpdates, newsletter, eventReminders } = req.body;
-    const notifications = { archiveUpdates, newsletter, eventReminders };
+    const notifications = {
+      archiveUpdates: Boolean(archiveUpdates),
+      newsletter: Boolean(newsletter),
+      eventReminders: Boolean(eventReminders),
+    };
     await updateUserNotifications(req.user.id, notifications);
     res.json({ message: "Notification preferences saved" });
   } catch (err) {
@@ -125,13 +144,14 @@ router.put("/accessibility", authMiddleware, async (req, res) => {
       dateFormat,
       timezone,
     } = req.body;
+    const short = (v) => (v === undefined || v === null ? v : String(v).slice(0, 60));
     const accessibility = {
-      fontSize,
-      highContrast,
-      reduceMotion,
-      voice,
-      dateFormat,
-      timezone,
+      fontSize: short(fontSize),
+      highContrast: Boolean(highContrast),
+      reduceMotion: Boolean(reduceMotion),
+      voice: short(voice),
+      dateFormat: short(dateFormat),
+      timezone: short(timezone),
     };
     await updateUserAccessibility(req.user.id, accessibility);
     res.json({ message: "Accessibility profile saved" });
@@ -140,22 +160,29 @@ router.put("/accessibility", authMiddleware, async (req, res) => {
   }
 });
 
-router.put("/password", authMiddleware, async (req, res) => {
+router.put("/password", authMiddleware, accountActionLimiter, async (req, res) => {
   try {
     const { currentPassword, newPassword } = req.body;
     if (!currentPassword || !newPassword) {
       return res.status(400).json({ error: "Current and new password are required" });
     }
-    if (newPassword.length < 6) {
-      return res.status(400).json({ error: "Password must be at least 6 characters" });
+    if (typeof newPassword !== "string" || newPassword.length < 8 || newPassword.length > 128) {
+      return res.status(400).json({ error: "Password must be 8 to 128 characters" });
+    }
+    if (!req.user.password) {
+      return res.status(400).json({ error: "This account signs in with Google. Use \"Forgot password\" to add a password." });
     }
 
-    const isValid = await bcrypt.compare(currentPassword, req.user.password);
+    const isValid = await bcrypt.compare(String(currentPassword), req.user.password);
     if (!isValid) return res.status(401).json({ error: "Current password is incorrect" });
 
-    const hashedPassword = await bcrypt.hash(newPassword, 10);
+    // updatePassword also raises token_version: every other session is signed out.
+    const hashedPassword = await bcrypt.hash(newPassword, 12);
     await updatePassword(req.user.email, hashedPassword);
-    res.json({ message: "Password updated successfully" });
+    const { signToken } = await import("../utils/authTokens.js");
+    const refreshed = await findUserById(req.user.id);
+    // A fresh token keeps this device signed in.
+    res.json({ message: "Password updated successfully", token: signToken(refreshed) });
   } catch (err) {
     res.status(500).json({ error: "Password update failed" });
   }
@@ -177,15 +204,18 @@ router.put("/language", authMiddleware, async (req, res) => {
 });
 
 // ─── DELETE /api/users/account ───────────────────────────────────────────────
-router.delete("/account", authMiddleware, async (req, res) => {
+router.delete("/account", authMiddleware, accountActionLimiter, async (req, res) => {
   try {
     const { password } = req.body;
     if (!password)
       return res
         .status(400)
         .json({ error: "Password is required to delete account" });
+    if (!req.user.password) {
+      return res.status(400).json({ error: "This account signs in with Google. Use \"Forgot password\" to add a password first." });
+    }
 
-    const isValid = await bcrypt.compare(password, req.user.password);
+    const isValid = await bcrypt.compare(String(password), req.user.password);
     if (!isValid) return res.status(401).json({ error: "Incorrect password" });
 
     // Remove user from PostgreSQL
@@ -202,6 +232,7 @@ router.delete("/account", authMiddleware, async (req, res) => {
 router.post("/deactivate", authMiddleware, async (req, res) => {
   try {
     await updateUserProfile(req.user.id, { status: "deactivated" });
+    await revokeUserTokens(req.user.id);
     res.json({
       message: "Account deactivated. You can reactivate by contacting support.",
     });
@@ -223,8 +254,9 @@ router.get("/sessions", authMiddleware, async (req, res) => {
 // ─── DELETE /api/users/sessions/:id ──────────────────────────────────────────
 router.delete("/sessions/:id", authMiddleware, async (req, res) => {
   try {
-    // Sessions are currently handled via JWT tokens only
-    res.json({ message: "Session terminated" });
+    // Tokens are not tracked one by one, so ending a session signs out every device.
+    await revokeUserTokens(req.user.id);
+    res.json({ message: "Signed out on all devices" });
   } catch (err) {
     res.status(500).json({ error: "Failed to terminate session" });
   }
@@ -233,11 +265,9 @@ router.delete("/sessions/:id", authMiddleware, async (req, res) => {
 // ─── GET /api/users/export-data ──────────────────────────────────────────────
 router.get("/export-data", authMiddleware, async (req, res) => {
   try {
-    const { password, otp, otp_expires, ...safeUser } = req.user;
-
     res.json({
       exportedAt: new Date().toISOString(),
-      user: safeUser,
+      user: toSafeUser(req.user),
       saved: [],
       history: [],
       contributions: [],

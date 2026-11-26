@@ -244,6 +244,7 @@ const en = {
   'login.signupOnUmuco': 'Create one on UmucoCore.rw',
   'login.or': 'or',
   'login.forgot': 'Forgot password?',
+  'login.code': '6-digit code from your email',
   'login.confirmOnUmuco': 'Enter the code on UmucoCore.rw',
 
   'chat.title': 'Mining Guide',
@@ -616,6 +617,7 @@ const fr = {
   'login.signupOnUmuco': 'Créez-en un sur UmucoCore.rw',
   'login.or': 'ou',
   'login.forgot': 'Mot de passe oublié ?',
+  'login.code': 'Code à 6 chiffres reçu par e-mail',
   'login.confirmOnUmuco': 'Saisir le code sur UmucoCore.rw',
 
   'chat.title': 'Guide minier',
@@ -991,6 +993,7 @@ const rw = {
   'login.signupOnUmuco': 'Yifungure kuri UmucoCore.rw',
   'login.or': 'cyangwa',
   'login.forgot': 'Wibagiwe ijambo ry’ibanga?',
+  'login.code': 'Kode y’imibare 6 yoherejwe kuri imeyili yawe',
   'login.confirmOnUmuco': 'Andika kode kuri UmucoCore.rw',
 
   'chat.title': "Umuyobozi w'ubucukuzi",

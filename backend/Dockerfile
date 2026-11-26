@@ -1,20 +1,23 @@
-# Step 1: Use the official lightweight Node environment
+# Production image for the Umuco Core API
 FROM node:20-alpine
 
-# Step 2: Create the app directory inside the container
+ENV NODE_ENV=production
 WORKDIR /usr/src/app
 
-# Step 3: Copy package files first for fast caching
+# Install only production dependencies from the lockfile
 COPY package*.json ./
+RUN npm ci --omit=dev && npm cache clean --force
 
-# Step 4: Install clean production dependencies
-RUN npm ci --only=production
+# Copy the source. Secrets are never baked in: .env is excluded by .dockerignore and
+# all configuration comes from environment variables at run time.
+COPY --chown=node:node . .
 
-# Step 5: Copy the backend source files
-COPY . .
+# Uploaded files need a writable folder
+RUN mkdir -p uploads/avatars uploads/contributions && chown -R node:node uploads
 
-# Step 6: Expose the API port (usually 3000 or 5000—change to match your app)
+# Run as the unprivileged "node" user, not root
+USER node
+
 EXPOSE 5000
 
-# Step 7: Boot up your backend API server
 CMD ["npm", "start"]

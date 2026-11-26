@@ -1,4 +1,5 @@
 import pool from "../config/db.js";
+import { hashOtp, safeEqual } from "../utils/authTokens.js";
 
 export const createUser = async ({ name, email, password, role, explorerType }) => {
   const result = await pool.query(
@@ -50,12 +51,14 @@ export const getAllUsers = async () => {
   return result.rows;
 };
 
-export const saveOtp = async (email, otp) => {
+// purpose: "verify" (confirm email / sign in), "reset" (password reset),
+// or "admin_mfa" (second step of an administrator sign-in).
+export const saveOtp = async (email, otp, purpose = "verify") => {
   await pool.query(
-    `UPDATE users 
-     SET otp = $1, otp_expires = NOW() + interval '10 minutes', otp_attempts = 0, updated_at = NOW() 
+    `UPDATE users
+     SET otp = $1, otp_purpose = $3, otp_expires = NOW() + interval '10 minutes', otp_attempts = 0, updated_at = NOW()
      WHERE LOWER(email) = LOWER($2)`,
-    [otp, email],
+    [hashOtp(email, otp), email, purpose],
   );
 };
 
@@ -70,7 +73,7 @@ export const verifyOtp = async (email, otp) => {
   const user = rows[0];
   if (!user || !user.otp) return { error: "invalid" };
   if (!user.is_valid) return { error: "expired" };
-  if (String(otp || "").trim() !== user.otp) {
+  if (!safeEqual(hashOtp(user.email, otp), user.otp)) {
     const { rows: upd } = await pool.query(
       `UPDATE users SET otp_attempts = COALESCE(otp_attempts, 0) + 1,
               otp = CASE WHEN COALESCE(otp_attempts, 0) + 1 >= $2 THEN NULL ELSE otp END
@@ -85,7 +88,7 @@ export const verifyOtp = async (email, otp) => {
 export const clearOtp = async (email) => {
   await pool.query(
     `UPDATE users 
-     SET otp = NULL, otp_expires = NULL, otp_attempts = 0, updated_at = NOW() 
+     SET otp = NULL, otp_purpose = NULL, otp_expires = NULL, otp_attempts = 0, updated_at = NOW() 
      WHERE LOWER(email) = LOWER($1)`,
     [email],
   );
@@ -103,7 +106,7 @@ export const markEmailVerified = async (email) => {
 export const updatePassword = async (email, hashedPassword) => {
   await pool.query(
     `UPDATE users 
-     SET password = $1, updated_at = NOW() 
+     SET password = $1, token_version = COALESCE(token_version, 0) + 1, updated_at = NOW()
      WHERE LOWER(email) = LOWER($2)`,
     [hashedPassword, email],
   );
@@ -116,6 +119,10 @@ export const updatePassword = async (email, hashedPassword) => {
 export const updateUserProfile = async (id, updates) => {
   const entries = Object.entries(updates);
   if (entries.length === 0) return null;
+  // Column names come from server code, never from request bodies; refuse anything odd.
+  for (const [key] of entries) {
+    if (!/^[a-z_][a-z0-9_]*$/.test(key)) throw new Error(`Invalid column name: ${key}`);
+  }
 
   const setClauses = entries.map(([key], i) => key + " = $" + (i + 1));
   const values = entries.map(([, v]) => v);
@@ -154,4 +161,12 @@ export const updateUserAccessibility = async (id, accessibility) => {
 export const deleteUserById = async (id) => {
   await pool.query("DELETE FROM users WHERE id = $1", [id]);
   return true;
+};
+
+/** Invalidates every session token issued so far for this user. */
+export const revokeUserTokens = async (id) => {
+  await pool.query(
+    `UPDATE users SET token_version = COALESCE(token_version, 0) + 1, updated_at = NOW() WHERE id = $1`,
+    [id],
+  );
 };

@@ -17,11 +17,16 @@ const LOGO_PATH = path.join(__dirname, '..', 'assets', 'umuco-logo-email.png');
 // Where the "Copy code" button sends people (the site's /copy-code page).
 const SITE_URL = (process.env.FRONTEND_URL || 'https://umucocore.rw').replace(/\/$/, '');
 
-const escapeHtml = (value = '') => String(value)
+export const escapeHtml = (value = '') => String(value)
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
   .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
-const OWNER_EMAIL = "mutimutujehope90@gmail.com";
+// Recipient of admin alerts (new contributions, reports, admin sign-ins). Set ADMIN_ALERT_EMAIL.
+export const ADMIN_ALERT_EMAIL = (process.env.ADMIN_ALERT_EMAIL || process.env.EMAIL_USER || '').trim();
+const OWNER_EMAIL = ADMIN_ALERT_EMAIL;
+
+// Logs show "j***@example.com" instead of full addresses.
+const maskEmail = (value = '') => String(value).replace(/^(.)[^@]*(@.*)$/, '$1***$2');
 
 let transporter = null;
 
@@ -48,7 +53,7 @@ const getTransporter = () => {
 };
 
 export const sendEmail = async ({ to, subject, text, html, attachments }) => {
-  console.log(`[EMAIL] Sending to: ${to} | Subject: ${subject}`);
+  console.log(`[EMAIL] Sending to: ${maskEmail(to)}`);
 
   const from = process.env.EMAIL_FROM || process.env.EMAIL_USER || 'Umuco Core <noreply@umucocore.com>';
   const transport = getTransporter();
@@ -193,10 +198,10 @@ export const sendAdminAlertEmail = async ({ type, meta = {} }) => {
     <h2 style="font-size:17px;color:#111;margin:0 0 14px;">⚠️ ${title}</h2>
     <table style="width:100%;font-size:13px;color:#444;border-collapse:collapse;">
       <tr><td style="padding:6px 0;width:110px;color:#888;font-weight:600;">Time</td><td>${now}</td></tr>
-      <tr><td style="padding:6px 0;color:#888;font-weight:600;">Event</td><td>${type}</td></tr>
-      ${meta.userId    ? `<tr><td style="padding:6px 0;color:#888;font-weight:600;">User ID</td><td>${meta.userId}</td></tr>` : ''}
-      ${meta.ip        ? `<tr><td style="padding:6px 0;color:#888;font-weight:600;">IP</td><td>${meta.ip}</td></tr>` : ''}
-      ${meta.userAgent ? `<tr><td style="padding:6px 0;color:#888;font-weight:600;">User-Agent</td><td style="word-break:break-all;">${meta.userAgent.slice(0, 120)}</td></tr>` : ''}
+      <tr><td style="padding:6px 0;color:#888;font-weight:600;">Event</td><td>${escapeHtml(type)}</td></tr>
+      ${meta.userId    ? `<tr><td style="padding:6px 0;color:#888;font-weight:600;">User ID</td><td>${escapeHtml(meta.userId)}</td></tr>` : ''}
+      ${meta.ip        ? `<tr><td style="padding:6px 0;color:#888;font-weight:600;">IP</td><td>${escapeHtml(meta.ip)}</td></tr>` : ''}
+      ${meta.userAgent ? `<tr><td style="padding:6px 0;color:#888;font-weight:600;">User-Agent</td><td style="word-break:break-all;">${escapeHtml(String(meta.userAgent).slice(0, 120))}</td></tr>` : ''}
     </table>
     <p style="font-size:12px;color:#aaa;margin-top:20px;border-top:1px solid #eee;padding-top:10px;">
       Umuco Core · Security Notification

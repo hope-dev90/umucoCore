@@ -10,7 +10,7 @@ import { UMUCO_URL } from '../lib/localize';
 // Registration stays on UmucoCore.rw so there is one sign-up flow for the ecosystem.
 export default function Login() {
   const { t } = useLanguage();
-  const { user, login, googleLogin } = useAuth();
+  const { user, login, googleLogin, verifyCode } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const from = location.state?.from || '/dashboard';
@@ -19,6 +19,9 @@ export default function Login() {
   const [error, setError] = useState('');
   const [needsConfirm, setNeedsConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
+  // Administrators confirm a one-time code after their password.
+  const [needsCode, setNeedsCode] = useState(false);
+  const [code, setCode] = useState('');
 
   if (user) return <Navigate to={from} replace />;
 
@@ -28,9 +31,17 @@ export default function Login() {
     setNeedsConfirm(false);
     setBusy(true);
     try {
-      await login(email, password);
+      if (needsCode) {
+        await verifyCode(email, code);
+      } else {
+        await login(email, password);
+      }
       navigate(from, { replace: true });
     } catch (err) {
+      if (err.code === 'MFA_REQUIRED') {
+        setNeedsCode(true);
+        setCode('');
+      }
       setError(err.message);
       setNeedsConfirm(err.code === 'EMAIL_NOT_VERIFIED');
     } finally {
@@ -57,6 +68,22 @@ export default function Login() {
             {t('login.password')}
             <input type="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} className={`${input} mt-1.5`} />
           </label>
+          {needsCode && (
+            <label className="text-sm font-medium text-[#2A211D]">
+              {t('login.code')}
+              <input
+                type="text"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                pattern="[0-9]{6}"
+                maxLength={6}
+                required
+                value={code}
+                onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
+                className={`${input} mt-1.5 tracking-[0.4em] text-center`}
+              />
+            </label>
+          )}
           {error && (
             <p className="text-sm text-[#8D493A] bg-[#FCDFD3]/50 rounded-lg px-3 py-2" role="alert">
               {error}

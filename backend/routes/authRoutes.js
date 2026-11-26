@@ -8,6 +8,7 @@ import {
   verifyEmail,
   resendOtp,
   googleLogin,
+  logoutAll,
 } from "../controller/authController.js";
 import { authMiddleware, adminOnly } from "../middleware/authMiddleWare.js";
 import { loginLimiter, registerLimiter, otpLimiter, apiLimiter } from "../middleware/rateLimiter.js";
@@ -23,6 +24,7 @@ authRouter.post("/resend-otp", otpLimiter, resendOtp);
 authRouter.post("/forgot-password", otpLimiter, forgotPassword);
 authRouter.post("/reset-password", otpLimiter, resetPassword);
 authRouter.get("/profile", authMiddleware, apiLimiter, getProfile);
+authRouter.post("/logout-all", authMiddleware, apiLimiter, logoutAll);
 authRouter.get("/users", authMiddleware, adminOnly, apiLimiter, getAllUsersController);
 
 export default authRouter;

@@ -135,8 +135,8 @@ export default function Settings() {
 
   const submitPasswordChange = async (e) => {
     e.preventDefault();
-    if (!passwordForm.currentPassword || !passwordForm.newPassword || passwordForm.newPassword.length < 6) {
-      showMessage('Password must be at least 6 characters', 'error');
+    if (!passwordForm.currentPassword || !passwordForm.newPassword || passwordForm.newPassword.length < 8) {
+      showMessage('Password must be at least 8 characters', 'error');
       return;
     }
     setSavingKey('password');
@@ -147,6 +147,8 @@ export default function Settings() {
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || t('settings.msg.passwordFailed'));
+      // Changing the password signs out other devices; keep this one signed in.
+      if (data.token) localStorage.setItem('token', data.token);
       resetModalState();
       showMessage(t('settings.msg.passwordUpdated'));
     } catch (err) {

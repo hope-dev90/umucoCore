@@ -166,6 +166,7 @@ function LoginPage({ onNavigate, onLoginSuccess, isGovLogin = false }) {
   const [showPassword, setShowPassword] = useState(false);
   const [isForgotPassword, setIsForgotPassword] = useState(params?.get('reset') === '1');
   const [isVerifyingEmail, setIsVerifyingEmail] = useState(false); // signed in with an unconfirmed email
+  const [isAdminCode, setIsAdminCode] = useState(false); // administrator second step (code sent after password)
   const [verificationStep, setVerificationStep] = useState('email');
   const [resetEmail, setResetEmail] = useState(linkedEmail);
   const [verificationCode, setVerificationCode] = useState(['', '', '', '', '', '']);
@@ -278,8 +279,9 @@ function LoginPage({ onNavigate, onLoginSuccess, isGovLogin = false }) {
         onNavigate('dashboard');
       }
     } catch (err) {
-      if (err?.code === 'EMAIL_NOT_VERIFIED') {
+      if (err?.code === 'EMAIL_NOT_VERIFIED' || err?.code === 'MFA_REQUIRED') {
         setIsVerifyingEmail(true);
+        setIsAdminCode(err.code === 'MFA_REQUIRED');
         resetCodeInputs();
         setNotice(tx('auth.verifyNotice', `We sent a 6-digit code to ${err.email || formData.email}. Enter it to finish signing in.`));
         startResendCooldown();
@@ -314,7 +316,16 @@ function LoginPage({ onNavigate, onLoginSuccess, isGovLogin = false }) {
     if (resendIn > 0) return;
     setError('');
     try {
-      await postJson('/auth/resend-otp', { email: formData.email.trim() });
+      if (isAdminCode) {
+        // Administrators get a fresh code by repeating the password step.
+        try {
+          await login(formData.email, formData.password);
+        } catch (e) {
+          if (e?.code !== 'MFA_REQUIRED') throw e;
+        }
+      } else {
+        await postJson('/auth/resend-otp', { email: formData.email.trim() });
+      }
       setNotice(tx('auth.codeResent', 'A new code is on its way. Check your inbox and spam folder.'));
       resetCodeInputs();
       startResendCooldown();

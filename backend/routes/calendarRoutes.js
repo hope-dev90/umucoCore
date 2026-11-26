@@ -8,6 +8,7 @@ import {
   updateEvent,
   deleteEvent
 } from '../controller/calendarController.js';
+import { adminOnly, authMiddleware } from '../middleware/authMiddleWare.js';
 
 const router = Router();
 
@@ -24,12 +25,12 @@ router.get('/today', getTodayEvents);
 router.get('/:id', getEventById);
 
 // POST /api/calendar
-router.post('/', createEvent);
+router.post('/', authMiddleware, adminOnly, createEvent);
 
 // PUT /api/calendar/:id
-router.put('/:id', updateEvent);
+router.put('/:id', authMiddleware, adminOnly, updateEvent);
 
 // DELETE /api/calendar/:id
-router.delete('/:id', deleteEvent);
+router.delete('/:id', authMiddleware, adminOnly, deleteEvent);
 
 export default router;

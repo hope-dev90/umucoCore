@@ -1,5 +1,4 @@
 import crypto from "crypto";
-import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
 import { OAuth2Client } from "google-auth-library";
 import config from "../config/env.js";
@@ -20,18 +19,17 @@ import {
   markEmailVerified,
   updatePassword,
   updateUserProfile,
+  revokeUserTokens,
 } from "../models/userModels.js";
+import { signToken } from "../utils/authTokens.js";
 import { recordDailyLogin } from "../models/gamificationModel.js";
 
+// Five minutes of clock skew is plenty; a larger window lets old Google tokens be replayed.
 const googleClient = new OAuth2Client(config.google.clientId, null, {
-  clock_tolerance: 7200,
+  clock_tolerance: 300,
 });
 
-const generateToken = (id) => {
-  return jwt.sign({ id }, config.jwt.secret, {
-    expiresIn: config.jwt.expiresIn,
-  });
-};
+const generateToken = (user) => signToken(user);
 
 // 6-digit code from a cryptographically secure source.
 const generateOtp = () => crypto.randomInt(100000, 1000000).toString();
@@ -231,21 +229,40 @@ export const verifyEmail = async (req, res) => {
       });
     }
 
+    // Administrators can only finish signing in with the code sent after a correct
+    // password (second factor). Codes from "forgot password" do not sign them in.
+    if (user.role === "admin" && user.otp_purpose !== "admin_mfa") {
+      return res.status(400).json({ success: false, message: otpErrorMessage({ error: "invalid" }) });
+    }
+    if ((user.status || "active") !== "active") {
+      await clearOtp(email);
+      return res.status(403).json({ success: false, message: "This account is deactivated. Contact support to reactivate it." });
+    }
+
     await markEmailVerified(email);
     await clearOtp(email);
 
     const verifiedUser = await findUserByEmail(email);
-    const token = generateToken(verifiedUser.id);
+    const token = generateToken(verifiedUser);
+
+    const isAdmin = verifiedUser.role === "admin";
+    if (isAdmin) {
+      // Security: notify the owner whenever an admin account finishes signing in.
+      sendAdminAlertEmail({
+        type: "admin_login",
+        meta: { userId: verifiedUser.id, ip: req.ip, userAgent: req.headers["user-agent"] },
+      }).catch((e) => console.error("Admin login alert email failed:", e.message));
+    }
 
     // Respond immediately, then record daily login in background
     res.status(200).json({
       success: true,
-      message: "Email verified",
+      message: isAdmin ? "Signed in" : "Email verified",
       token,
       user: {
         id: verifiedUser.id,
-        name: verifiedUser.name,
-        email: verifiedUser.email,
+        // Admin accounts never expose name or email in responses.
+        ...(isAdmin ? {} : { name: verifiedUser.name, email: verifiedUser.email }),
         role: verifiedUser.role,
         explorerType: verifiedUser.explorer_type,
         xp: verifiedUser.xp,
@@ -304,6 +321,32 @@ export const login = async (req, res) => {
       });
     }
 
+    if ((user.status || "active") !== "active") {
+      return res.status(403).json({
+        success: false,
+        code: "ACCOUNT_DEACTIVATED",
+        message: "This account is deactivated. Contact support to reactivate it.",
+      });
+    }
+
+    // Administrators always confirm a one-time code sent to their email (second factor).
+    if (user.role === "admin") {
+      const otp = generateOtp();
+      await saveOtp(user.email, otp, "admin_mfa");
+      try {
+        await sendOtpEmail({ to: user.email, otp, name: "Administrator", purpose: "confirm it is you signing in" });
+      } catch (e) {
+        console.error("Admin sign-in code email failed:", e.message);
+        return res.status(502).json({ success: false, message: "We could not send your sign-in code. Please try again." });
+      }
+      return res.status(403).json({
+        success: false,
+        code: "MFA_REQUIRED",
+        email: user.email,
+        message: "Enter the 6-digit code we sent to your email to finish signing in.",
+      });
+    }
+
     // Right password but the email was never confirmed: send a fresh code so the
     // person can finish signing in instead of hitting a dead end.
     if (!user.is_verified) {
@@ -319,7 +362,7 @@ export const login = async (req, res) => {
       });
     }
 
-    const token = generateToken(user.id);
+    const token = generateToken(user);
 
     // Record daily login for gamification
     let dailyLoginResult;
@@ -330,17 +373,8 @@ export const login = async (req, res) => {
       dailyLoginResult = null;
     }
 
-    // Security: notify owner whenever an admin account logs in (fire-and-forget)
-    if (user.role === 'admin') {
-      sendAdminAlertEmail({
-        type: 'admin_login',
-        meta: {
-          userId:    user.id,
-          ip:        req.headers['x-forwarded-for']?.split(',')[0]?.trim() || req.socket?.remoteAddress,
-          userAgent: req.headers['user-agent'],
-        },
-      }).catch((e) => console.error('Admin login alert email failed:', e.message));
-    }
+    // (Admins never reach this point: they finish signing in through verifyEmail with
+    // their one-time code, which is also where the admin sign-in alert is sent.)
 
     const refreshedUser = await findUserById(user.id);
 
@@ -433,7 +467,7 @@ export const forgotPassword = async (req, res) => {
 
     const otp = generateOtp();
 
-    await saveOtp(email, otp);
+    await saveOtp(email, otp, "reset");
 
     try {
       await sendOtpEmail({ to: user.email, otp, name: user.name, purpose: "reset your password" });
@@ -475,13 +509,14 @@ export const resetPassword = async (req, res) => {
     }
 
     const user = await verifyOtp(email, otp);
-    if (!user || user.error) {
+    if (!user || user.error || user.otp_purpose === "admin_mfa") {
       return res.status(400).json({
         success: false,
-        message: otpErrorMessage(user),
+        message: otpErrorMessage(user?.error ? user : { error: "invalid" }),
       });
     }
 
+    // updatePassword also raises token_version, so every existing session is signed out.
     const hashedPassword = await bcrypt.hash(newPassword, 12);
     await updatePassword(email, hashedPassword);
     await clearOtp(email);
@@ -522,7 +557,7 @@ export const getAllUsersController = async (req, res) => {
  * and log the user in or create a new account.
  */
 export const googleLogin = async (req, res) => {
-  const { idToken, role } = req.body;
+  const { idToken } = req.body;
 
   try {
     if (!config.google.clientId || !config.google.clientSecret) {
@@ -530,9 +565,6 @@ export const googleLogin = async (req, res) => {
     }
     if (!idToken) {
       return res.status(400).json({ success: false, message: "Google ID token is required" });
-    }
-    if (role && !["user", "government"].includes(role)) {
-      return res.status(400).json({ success: false, message: "Invalid role" });
     }
 
     // Always verify the signature, audience and expiry with Google's public keys.
@@ -566,24 +598,42 @@ export const googleLogin = async (req, res) => {
     if (!user) {
       user = await findUserByEmail(payload.email);
       if (user) {
-        // Same email already registered with a password: link the Google account to it.
-        await updateUserProfile(user.id, { google_id: googleId, is_verified: true });
+        // Same email already registered: link the Google account to it. If that account
+        // was never verified, its password was set by someone who never proved they own
+        // the inbox (possible pre-registration attack), so it is removed and any sessions
+        // are revoked. The owner can add a password later with "forgot password".
+        const linkUpdates = { google_id: googleId, is_verified: true };
+        if (!user.is_verified) linkUpdates.password = null;
+        await updateUserProfile(user.id, linkUpdates);
+        if (!user.is_verified) await revokeUserTokens(user.id);
         user = await findUserByEmail(payload.email);
       } else {
         user = await createGoogleUser({
           googleId,
           name: payload.name || "User",
           email: normalizeEmail(payload.email),
-          role: role || "user",
+          // Self sign-up never grants elevated roles; admins assign them.
+          role: "user",
         });
       }
+    }
+
+    if ((user.status || "active") !== "active") {
+      return res.status(403).json({ success: false, message: "This account is deactivated. Contact support to reactivate it." });
+    }
+    // Google sign-in would skip the administrator second factor, so it is not allowed for admins.
+    if (user.role === "admin") {
+      return res.status(403).json({
+        success: false,
+        message: "Administrator accounts sign in with email, password and a one-time code.",
+      });
     }
 
     if (!user.is_verified) {
       await markEmailVerified(user.email);
     }
 
-    const token = generateToken(user.id);
+    const token = generateToken(user);
 
     return res.status(200).json({
       success: true,
@@ -630,5 +680,16 @@ export const googleLogin = async (req, res) => {
       success: false,
       message: "Google login failed",
     });
+  }
+};
+
+/** Signs the current user out on every device by revoking all issued tokens. */
+export const logoutAll = async (req, res) => {
+  try {
+    await revokeUserTokens(req.user.id);
+    return res.status(200).json({ success: true, message: "Signed out on all devices" });
+  } catch (error) {
+    console.error("Logout all error:", error.message);
+    return res.status(500).json({ success: false, message: "Internal server error" });
   }
 };

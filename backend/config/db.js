@@ -67,6 +67,11 @@ const ensureAuthSchema = async (client) => {
     ALTER TABLE users ADD COLUMN IF NOT EXISTS last_login_date DATE;
     -- Used by getAllUsers(); previously only added by config/migration.sql
     ALTER TABLE users ADD COLUMN IF NOT EXISTS is_anonymous BOOLEAN DEFAULT false;
+    -- Security: codes are stored hashed, tokens can be revoked, accounts can be deactivated
+    ALTER TABLE users ALTER COLUMN otp TYPE VARCHAR(64);
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS otp_purpose VARCHAR(20);
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS token_version INTEGER NOT NULL DEFAULT 0;
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS status VARCHAR(20) NOT NULL DEFAULT 'active';
 
     CREATE INDEX IF NOT EXISTS idx_users_email ON users(email);
     CREATE INDEX IF NOT EXISTS idx_users_google_id ON users(google_id);

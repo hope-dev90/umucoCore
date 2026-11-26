@@ -144,6 +144,21 @@ export function AuthProvider({ children }) {
     return { success: true, user: mergedUser };
   }, []);
 
+  // Second step for administrators: confirm the one-time code sent after the password.
+  const verifyCode = useCallback(async (email, otp) => {
+    const response = await fetch(apiUrl('/auth/verify-email'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: String(email || '').trim(), otp: String(otp || '').trim() }),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.token) throw new Error(data.message || 'That code is not right.');
+    const mergedUser = { ...data.user, profileImage: assetUrl(data.user?.avatar) || null };
+    localStorage.setItem('token', data.token);
+    setUser(mergedUser);
+    return { success: true, user: mergedUser };
+  }, []);
+
   const logout = useCallback(() => {
     localStorage.clear();
     setUser(null);
@@ -155,10 +170,11 @@ export function AuthProvider({ children }) {
     login,
     register,
     googleLogin,
+    verifyCode,
     logout,
     updateUser,
     getToken,
-  }), [user, loading, login, register, googleLogin, logout, updateUser, getToken]);
+  }), [user, loading, login, register, googleLogin, verifyCode, logout, updateUser, getToken]);
 
   return (
     <AuthContext.Provider value={value}>

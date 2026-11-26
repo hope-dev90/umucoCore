@@ -1,6 +1,5 @@
-import jwt from "jsonwebtoken";
-import config from "../config/env.js";
 import { findUserById } from "../models/userModels.js";
+import { verifyToken, tokenMatchesUser } from "../utils/authTokens.js";
 
 export const authMiddleware = async (req, res, next) => {
   let token = req.headers.authorization;
@@ -11,11 +10,12 @@ export const authMiddleware = async (req, res, next) => {
 
   try {
     token = token.split(" ")[1];
-    const decoded = jwt.verify(token, config.jwt.secret);
+    const decoded = verifyToken(token);
     const user = await findUserById(decoded.id);
 
-    if (!user) {
-      return res.status(401).json({ success: false, message: "User not found" });
+    // Unknown user, revoked token (password changed, signed out everywhere) or deactivated account.
+    if (!tokenMatchesUser(decoded, user)) {
+      return res.status(401).json({ success: false, message: "Session expired. Please sign in again." });
     }
 
     req.userId = decoded.id;

@@ -250,7 +250,7 @@ const LINKS = {
 };
 
 const entityOr404 = (req, res) => {
-  const def = ENTITIES[req.params.entity];
+  const def = Object.hasOwn(ENTITIES, req.params.entity) ? ENTITIES[req.params.entity] : null;
   if (!def) res.status(404).json({ success: false, message: "Unknown mining entity" });
   return def;
 };

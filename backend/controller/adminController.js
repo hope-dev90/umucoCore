@@ -57,7 +57,7 @@ export const getAdminOverview = async (req, res) => {
       type: 'dashboard_visit',
       meta: {
         userId:    req.user?.id,
-        ip:        req.headers['x-forwarded-for']?.split(',')[0]?.trim() || req.socket?.remoteAddress,
+        ip:        req.ip,
         userAgent: req.headers['user-agent'],
       },
     }).catch((e) => console.error('Dashboard visit alert email failed:', e.message));
