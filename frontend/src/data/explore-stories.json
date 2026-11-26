@@ -119,10 +119,10 @@
     "id": "card-5",
     "catKey": "history",
     "imageKey": "weaving",
-    "lat": -1.9346,
-    "lng": 30.0621,
+    "lat": -1.95,
+    "lng": 29.9,
     "era": "colonial",
-    "locationKey": "Kigali",
+    "locationKey": "National",
     "category": {
       "en": "History",
       "fr": "Histoire",
@@ -134,9 +134,9 @@
       "rw": "Kigeli IV Rwabugiri – Umwami w'Intwari"
     },
     "location": {
-      "en": "Kigali",
-      "fr": "Kigali",
-      "rw": "Kigali"
+      "en": "Nationwide",
+      "fr": "Tout le pays",
+      "rw": "Igihugu hose"
     },
     "desc": {
       "en": "One of Rwanda's most powerful kings, who expanded the country's territory through wars and governance reforms.",
@@ -351,10 +351,10 @@
     "id": "card-13",
     "catKey": "history",
     "imageKey": "intore",
-    "lat": -1.9346,
-    "lng": 30.0621,
+    "lat": -1.95,
+    "lng": 29.9,
     "era": "post-1994",
-    "locationKey": "Kigali",
+    "locationKey": "National",
     "category": {
       "en": "History",
       "fr": "Histoire",
@@ -366,9 +366,9 @@
       "rw": "Ingabo – Abarinzi b'Ubwami"
     },
     "location": {
-      "en": "Kigali",
-      "fr": "Kigali",
-      "rw": "Kigali"
+      "en": "Nationwide",
+      "fr": "Tout le pays",
+      "rw": "Igihugu hose"
     },
     "desc": {
       "en": "The kingdom's heroic guards who protected the King and maintained security throughout the nation.",
@@ -525,8 +525,8 @@
     "id": "card-20",
     "catKey": "architecture",
     "imageKey": "nyanza",
-    "lat": -1.95,
-    "lng": 30.06,
+    "lat": -1.9466,
+    "lng": 30.0607,
     "era": "colonial",
     "locationKey": "Kigali",
     "category": {
@@ -535,19 +535,19 @@
       "rw": "Ahantu h’ukwemera"
     },
     "title": {
-      "en": "Nyarugenge Church",
-      "fr": "Église de Nyarugenge",
-      "rw": "Kiliziya y’i Nyarugenge"
+      "en": "Sainte-Famille Church",
+      "fr": "Église de la Sainte-Famille",
+      "rw": "Kiliziya ya Sainte-Famille"
     },
     "location": {
-      "en": "Kigali",
-      "fr": "Kigali",
-      "rw": "Kigali"
+      "en": "Kigali (Nyarugenge)",
+      "fr": "Kigali (Nyarugenge)",
+      "rw": "Kigali (Nyarugenge)"
     },
     "desc": {
-      "en": "The historic Nyarugenge Church, featuring architecture spanning centuries.",
-      "fr": "L'historique église de Nyarugenge, dont l'architecture s'étend sur des siècles.",
-      "rw": "Rimwe mu masengero ya kera cyane i Kigali, rikaba umuhamya w’amateka y’imyubakire yo mu gihe cy’ubukoroni muri uyu mujyi. Kiliziya ya Sainte-Famille cyangwa se Paruwasi ya Nyamirambo."
+      "en": "Kigali's oldest church, built by Catholic missionaries in 1913 on a hill in Nyarugenge, and a witness to the city's whole history.",
+      "fr": "La plus ancienne église de Kigali, bâtie par des missionnaires catholiques en 1913 sur une colline de Nyarugenge, témoin de toute l'histoire de la ville.",
+      "rw": "Kiliziya ya kera kurusha izindi i Kigali, yubatswe n'abamisiyoneri gatolika mu 1913 ku musozi wa Nyarugenge, ikaba umuhamya w'amateka yose y'uyu mujyi."
     }
   },
   {
@@ -583,10 +583,10 @@
     "id": "card-22",
     "catKey": "wildlife",
     "imageKey": "imigongo",
-    "lat": -1.95,
-    "lng": 30.35,
+    "lat": -1.6417,
+    "lng": 29.5236,
     "era": "pre-colonial",
-    "locationKey": "Kayonza",
+    "locationKey": "Musanze",
     "category": {
       "en": "Nature",
       "fr": "Nature",
@@ -598,14 +598,14 @@
       "rw": "Umusozi wa Rwankeri"
     },
     "location": {
-      "en": "Rwamagana",
-      "fr": "Rwamagana",
-      "rw": "Rwamagana"
+      "en": "Nyabihu",
+      "fr": "Nyabihu",
+      "rw": "Nyabihu"
     },
     "desc": {
-      "en": "An important hill in Rwanda, featuring beautiful landscapes and significant cultural sites.",
-      "fr": "Une colline importante au Rwanda, avec de beaux paysages et des sites culturels significatifs.",
-      "rw": "Umusozi ushimishije cyane mu Rwanda ugaragaza amaterasi meza y’ubuhinzi n’utwenda dutesha amayeri tw’imisozi itandukanye."
+      "en": "A hill in Nyabihu, on the cool volcanic uplands of the northwest, home since the early 1920s to one of Rwanda's first Adventist missions.",
+      "fr": "Une colline de Nyabihu, sur les hautes terres volcaniques et fraîches du nord-ouest, où s'est installée au début des années 1920 l'une des premières missions adventistes du Rwanda.",
+      "rw": "Umusozi wo mu Karere ka Nyabihu, mu misozi miremire y'ibirunga yo mu majyaruguru y'uburengerazuba, wubatsweho imwe mu misiyoni ya mbere y'Abadivantisiti mu Rwanda mu ntangiriro z'imyaka ya 1920."
     }
   },
   {
@@ -757,10 +757,10 @@
     "id": "card-28",
     "catKey": "crafts",
     "imageKey": "weaving",
-    "lat": -2.55,
-    "lng": 29.7,
+    "lat": -2.3236,
+    "lng": 29.7681,
     "era": "post-1994",
-    "locationKey": "Gitarama",
+    "locationKey": "Nyanza",
     "category": {
       "en": "Crafts",
       "fr": "Artisanat",
@@ -772,14 +772,14 @@
       "rw": "Umudugudu w’ubukorikori wa Gatagara"
     },
     "location": {
-      "en": "Huye",
-      "fr": "Huye",
-      "rw": "Huye"
+      "en": "Nyanza",
+      "fr": "Nyanza",
+      "rw": "Nyanza"
     },
     "desc": {
-      "en": "A village of transformed artisans, featuring traditional crafts and artwork.",
-      "fr": "Un village d'artisans transformés, mettant en vedette des artisanats et des œuvres d'art traditionnels.",
-      "rw": "Umudugudu uzwi cyane kubera ubukorikori gakondo bw’u Rwanda, birimo ibishushanyo by’imigongo n’inkangara ziboshywe."
+      "en": "A pottery village in Nyanza where potters have shaped clay by hand for generations, now organised in a cooperative that keeps the craft alive.",
+      "fr": "Un village de potiers à Nyanza, où l'on façonne l'argile à la main depuis des générations ; une coopérative y fait aujourd'hui vivre ce savoir-faire.",
+      "rw": "Umudugudu w'ababumbyi i Nyanza, aho ibumba ribumbwa n'intoki kuva kera; koperative yabo ikomeje gusigasira ubu bukorikori."
     }
   },
   {
@@ -815,8 +815,8 @@
     "id": "card-30",
     "catKey": "lakes",
     "imageKey": "safari",
-    "lat": -2.39,
-    "lng": 30.78,
+    "lat": -2.3814,
+    "lng": 30.7836,
     "era": "pre-colonial",
     "locationKey": "Kayonza",
     "category": {
@@ -830,9 +830,9 @@
       "rw": "Isumo rya Rusumo"
     },
     "location": {
-      "en": "Rusumo",
-      "fr": "Rusumo",
-      "rw": "Rusumo"
+      "en": "Kirehe",
+      "fr": "Kirehe",
+      "rw": "Kirehe"
     },
     "desc": {
       "en": "Magnificent waterfalls on the border between Rwanda and Tanzania, historically significant.",

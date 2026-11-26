@@ -4488,3 +4488,8 @@ Object.assign(translations.rw, {
   "welcome.signupHeading": "Murakaza neza kuri Umuco Core",
   "welcome.signupText": "Usigaje intambwe imwe ngo ugere ku nkuru, imigenzo n’umurage w’u Rwanda.",
 });
+
+// ── Long-form articles ──
+Object.assign(translations.en, { 'reader.minRead': '{n} min read' });
+Object.assign(translations.fr, { 'reader.minRead': '{n} min de lecture' });
+Object.assign(translations.rw, { 'reader.minRead': 'Iminota {n} yo gusoma' });

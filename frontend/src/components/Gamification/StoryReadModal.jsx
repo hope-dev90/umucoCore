@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { MapPin } from 'lucide-react';
+import { MapPin, Clock } from 'lucide-react';
 import { ReadingProgress } from './ReadingProgress';
 import { useGamificationContext } from '../../contexts/GamificationContext';
 import { ReadingCompletePopup } from './ReadingCompletePopup';
@@ -9,6 +9,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { localizeStory } from '../../utils/storyLocalization';
 import commonsImageCache from '../../data/commonsImageCache.json';
+import { hasArticle, loadArticle, readingMinutes } from '../../utils/articleLoader';
 
 /**
  * StoryReadModal
@@ -25,7 +26,16 @@ export function StoryReadModal({ story, onClose, onComplete }) {
   const { awardXP, refresh, xp, level, leaderboard, getCurrentLevelData, getNextLevelData } = useGamificationContext();
   const { user } = useAuth();
   const { t, language } = useLanguage();
-  const localizedStory = localizeStory(story, language);
+  // Long article (data/articles/<id>.js), fetched only when this story opens.
+  const [article, setArticle] = useState(null);
+  const articleExpected = hasArticle(story?.id);
+  useEffect(() => {
+    let alive = true;
+    setArticle(null);
+    if (articleExpected) loadArticle(story.id).then((a) => { if (alive) setArticle(a); }).catch(() => {});
+    return () => { alive = false; };
+  }, [story?.id, articleExpected]);
+  const localizedStory = localizeStory(article ? { ...story, content: article } : story, language);
   const [showCompletion, setShowCompletion] = useState(false);
   const [showQuiz, setShowQuiz] = useState(false);
   const [sessionXP, setSessionXP] = useState(0);
@@ -110,7 +120,10 @@ export function StoryReadModal({ story, onClose, onComplete }) {
   // The story's own article text, or its description when no article exists yet.
   // (A generic filler used to be generated here; it read the same for every place.)
   const readableContent = localizedStory?.content || desc;
-  const paragraphs = String(readableContent || '').split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+  // Blocks are separated by a blank line; a block starting with "## " is a section heading.
+  const blocks = String(readableContent || '').split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+  const articleLoading = articleExpected && !article;
+  const minutes = readingMinutes(readableContent);
 
   return (
     <>
@@ -134,11 +147,11 @@ export function StoryReadModal({ story, onClose, onComplete }) {
           exit={{    opacity: 0, x: '-50%', y: 60, scale: 0.97, transition: { duration: 0.2 } }}
           style={{
             position: 'fixed',
-            top: compactReader ? '3vh' : '8vh',
+            top: compactReader ? '3vh' : '6vh',
             left: '50%',
-            width: compactReader ? 'calc(100vw - 28px)' : 'min(600px, 52vw)',
-            maxWidth: compactReader ? 720 : 600,
-            maxHeight: compactReader ? '94vh' : '82vh',
+            width: compactReader ? 'calc(100vw - 28px)' : 'min(760px, 72vw)',
+            maxWidth: compactReader ? 720 : 760,
+            maxHeight: compactReader ? '94vh' : '88vh',
             zIndex: 501, display: 'flex', flexDirection: 'column',
             background: '#FDFBF7', borderRadius: compactReader ? 18 : 16,
             boxShadow: '0 32px 80px rgba(44,26,20,0.35)',
@@ -182,6 +195,11 @@ export function StoryReadModal({ story, onClose, onComplete }) {
                         <MapPin size={13} aria-hidden="true" /> {location}
                       </span>
                     )}
+                    {!articleLoading && minutes > 1 && (
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                        <Clock size={13} aria-hidden="true" /> {t('reader.minRead', { n: minutes })}
+                      </span>
+                    )}
                   </div>
 
                   <h2 style={{ margin: 0, fontSize: '1.4rem', fontWeight: 800, color: '#2C1A14', lineHeight: 1.3 }}>
@@ -190,15 +208,24 @@ export function StoryReadModal({ story, onClose, onComplete }) {
                 </div>
 
                 {/* Body text */}
-                <div style={{ padding: '0.9rem 1.5rem 2rem', maxWidth: '62ch' }}>
-                  {paragraphs.map((paragraph, i) => (
-                    <p key={i} style={i === 0 ? {
-                      margin: '0 0 1.1rem', fontSize: '1.05rem', lineHeight: 1.7, color: '#2C1A14', fontWeight: 500,
-                    } : {
-                      margin: '0 0 1rem', fontSize: '0.95rem', lineHeight: 1.75, color: '#3B2A24',
-                    }}>
-                      {paragraph}
-                    </p>
+                <div style={{ padding: '0.9rem 1.5rem 2.5rem', maxWidth: '68ch' }}>
+                  {articleLoading && (
+                    <p style={{ margin: 0, fontSize: '0.95rem', color: '#8C847E' }} role="status">{desc}</p>
+                  )}
+                  {!articleLoading && blocks.map((block, i) => (
+                    block.startsWith('## ') ? (
+                      <h3 key={i} style={{ margin: '1.9rem 0 0.7rem', fontSize: '1.12rem', fontWeight: 800, color: '#8D493A', lineHeight: 1.35 }}>
+                        {block.slice(3)}
+                      </h3>
+                    ) : (
+                      <p key={i} style={i === 0 ? {
+                        margin: '0 0 1.2rem', fontSize: '1.08rem', lineHeight: 1.75, color: '#2C1A14', fontWeight: 500,
+                      } : {
+                        margin: '0 0 1.05rem', fontSize: '1rem', lineHeight: 1.8, color: '#3B2A24',
+                      }}>
+                        {block}
+                      </p>
+                    )
                   ))}
                 </div>
               </div>
