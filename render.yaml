@@ -34,3 +34,10 @@ services:
         sync: false
       - key: FRONTEND_URL
         value: https://umucocore.rw
+      # Optional: private bucket for premium 3D assets (see ECOSYSTEM_RELEASE_REPORT.md)
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: SUPABASE_ASSETS_BUCKET
+        sync: false
