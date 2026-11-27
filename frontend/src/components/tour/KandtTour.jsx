@@ -2,8 +2,12 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Building2, Footprints, Map as MapIcon, RotateCcw, Rotate3d, X } from 'lucide-react';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { MuseumViewer, VIEWS, webglAvailable } from './museumViewer';
-import modelUrl from '../../assets/models/kandt-house/museum.glb';
-import skyUrl from '../../assets/models/kandt-house/sky.hdr';
+// Compressed web versions shared with the Tourism experience (public/models/kandt-house).
+// Phones get the lighter model.
+const modelUrl = typeof window !== 'undefined' && (window.matchMedia?.('(pointer: coarse)').matches || (navigator.deviceMemory || 8) <= 4)
+  ? '/models/kandt-house/kandt-house-low.glb'
+  : '/models/kandt-house/kandt-house-high.glb';
+const skyUrl = '/models/kandt-house/sky.hdr';
 import './KandtTour.css';
 
 const MODEL_MB = 12;

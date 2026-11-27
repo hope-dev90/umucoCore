@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
 import { planRoute, roomAt } from './tourNavigation';
 
@@ -116,7 +117,8 @@ export class MuseumViewer {
       pmrem.dispose();
     }, undefined, () => { /* sky is optional: keep the flat background */ });
 
-    new GLTFLoader().load(this.o.modelUrl, (gltf) => {
+    // The model is meshopt-compressed (see 3d-models/kandt-house/scripts/web-export.js).
+    new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(this.o.modelUrl, (gltf) => {
       if (this.disposed) return;
       try { this._onModel(gltf); } catch (err) { this.o.onError?.(err); }
     }, (e) => {
