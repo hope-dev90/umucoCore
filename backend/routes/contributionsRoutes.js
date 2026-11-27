@@ -131,7 +131,7 @@ router.get('/', authMiddleware, adminOnly, async (req, res) => {
 
 // ─── GET /api/contributions/my-stats ─────────────────────────────────────────
 // Aggregate numbers only, no personal data.
-router.get('/my-stats', async (req, res) => {
+router.get('/my-stats', authMiddleware, async (req, res) => {
   try {
     const stats = await ContributionsModel.getStats();
     res.json({
@@ -147,6 +147,7 @@ router.get('/my-stats', async (req, res) => {
 });
 
 const uploadRoute = (type) => [
+  authMiddleware,
   publicFormLimiter,
   upload.single('file'),
   verifyUploadedFile,

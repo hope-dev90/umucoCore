@@ -364,8 +364,17 @@ describe("file uploads", () => {
     form.append("contributor_email", `c@${TEST_DOMAIN}`);
     form.append("description", "test");
     form.append("file", new Blob(["<html><script>alert(1)</script></html>"], { type: "text/html" }), "x.html");
-    const r = await api("POST", "/api/contributions/oral-history", { form });
+    const token = signToken(await makeUser());
+    const r = await api("POST", "/api/contributions/oral-history", { form, token });
     assert.equal(r.status, 400, r.text);
+  });
+
+  it("refuses contribution uploads without sign-in", async () => {
+    const form = new FormData();
+    form.append("contributor_name", "Tester");
+    form.append("description", "test");
+    const r = await api("POST", "/api/contributions/oral-history", { form });
+    assert.equal(r.status, 401, r.text);
   });
 });
 
