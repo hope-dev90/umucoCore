@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import LoginPage from '../components/LoginPage';
 
 export default function Login() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const from = location.state?.from;
   const [leaving, setLeaving] = useState(false);
 
   useEffect(() => {
@@ -15,7 +17,7 @@ export default function Login() {
     setTimeout(() => {
       if (view === 'signup') navigate('/signup');
       else if (view === 'home') navigate('/');
-      else if (view === 'dashboard') navigate('/dashboard');
+      else if (view === 'dashboard') navigate(from ? `${from.pathname}${from.search || ''}` : '/explore');
     }, 250);
   };
 

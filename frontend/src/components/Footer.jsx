@@ -80,10 +80,10 @@ function Footer() {
               {t('footer.explore')}
             </h4>
             <ul className="space-y-3 text-sm text-[var(--text-muted)]">
-              <li><a href="/explore" className="hover:text-white transition-colors duration-200">{t('footer.exploreCulture')}</a></li>
-              <li><a href="/collections" className="hover:text-white transition-colors duration-200">{t('footer.kinyarwandaBasics')}</a></li>
-              <li><a href="/listen" className="hover:text-white transition-colors duration-200">{t('footer.oralTraditions')}</a></li>
-              <li><a href="/explore" className="hover:text-white transition-colors duration-200">{t('footer.virtualMuseum')}</a></li>
+              <li><a href="/education/explore" className="hover:text-white transition-colors duration-200">{t('footer.exploreCulture')}</a></li>
+              <li><a href="/education/collections" className="hover:text-white transition-colors duration-200">{t('footer.kinyarwandaBasics')}</a></li>
+              <li><a href="/education/listen" className="hover:text-white transition-colors duration-200">{t('footer.oralTraditions')}</a></li>
+              <li><a href="/education/explore" className="hover:text-white transition-colors duration-200">{t('footer.virtualMuseum')}</a></li>
             </ul>
           </div>
 
@@ -92,10 +92,10 @@ function Footer() {
               {t('footer.community')}
             </h4>
             <ul className="space-y-3 text-sm text-[var(--text-muted)]">
-              <li><a href="/contribute" className="hover:text-white transition-colors duration-200">{t('footer.joinDiscussions')}</a></li>
-              <li><a href="/intl-days" className="hover:text-white transition-colors duration-200">{t('footer.upcomingEvents')}</a></li>
-              <li><a href="/contribute" className="hover:text-white transition-colors duration-200">{t('footer.contributorProgram')}</a></li>
-              <li><a href="/contribute" className="hover:text-white transition-colors duration-200">{t('footer.partnerships')}</a></li>
+              <li><a href="/education/contribute" className="hover:text-white transition-colors duration-200">{t('footer.joinDiscussions')}</a></li>
+              <li><a href="/education/intl-days" className="hover:text-white transition-colors duration-200">{t('footer.upcomingEvents')}</a></li>
+              <li><a href="/education/contribute" className="hover:text-white transition-colors duration-200">{t('footer.contributorProgram')}</a></li>
+              <li><a href="/education/contribute" className="hover:text-white transition-colors duration-200">{t('footer.partnerships')}</a></li>
             </ul>
           </div>
 

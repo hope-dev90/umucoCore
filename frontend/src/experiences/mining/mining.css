@@ -1,0 +1,9 @@
+/* Mining-only additions that used to live in the standalone app's index.css. */
+@keyframes miningFadeSlideIn {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.page-enter { animation: miningFadeSlideIn 0.35s ease forwards; }
+@media (prefers-reduced-motion: reduce) {
+  .page-enter { animation: none; }
+}

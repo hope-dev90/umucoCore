@@ -16,7 +16,7 @@ export default function Signup() {
     setTimeout(() => {
       if (view === 'login') navigate('/login');
       else if (view === 'home') navigate('/');
-      else if (view === 'dashboard') navigate('/dashboard', { state: location.state });
+      else if (view === 'dashboard') navigate('/explore', { state: location.state });
     }, 250);
   };
 

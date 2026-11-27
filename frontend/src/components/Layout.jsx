@@ -5,6 +5,7 @@ import { useLanguage } from '../contexts/LanguageContext';
 import './Layout.css';
 import '../styles/doomshield.css';
 import UmucoLogo from './UmucoLogo';
+import ExperienceSwitcher from './ecosystem/ExperienceSwitcher';
 
 const Icon = ({ d, size = 16, strokeWidth = 1.7 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none"
@@ -49,6 +50,8 @@ const Icons = {
   menu:        "M3 12h18 M3 6h18 M3 18h18",
   panel:       "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z M9 3v18 M15 9l-3 3 3 3",
   chevron:     "M6 9l6 6 6-6",
+  overview:    "M3 3h7v7H3z M14 3h7v7h-7z M14 14h7v7h-7z M3 14h7v7H3z",
+  pricing:     "M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z M7.5 7.5h.01",
 };
 
 // Decorative QR-style mark for the "download our mobile app" card.
@@ -93,7 +96,7 @@ export default function Layout({
   const langRef = useRef(null);
   const accountRef = useRef(null);
   const isAdmin = user?.role === 'admin';
-  const isKwibuka = location.pathname.startsWith('/kwibuka') || location.pathname.startsWith('/testimon');
+  const isKwibuka = location.pathname.startsWith('/education/kwibuka') || location.pathname.startsWith('/education/testimon');
 
   useEffect(() => {
     try { localStorage.setItem('umuco.sidebarCollapsed', collapsed ? '1' : '0'); } catch { /* ignore */ }
@@ -109,19 +112,19 @@ export default function Layout({
   }, []);
 
   const exploreNav = [
-    { label: t('sidebar.home'),        path: '/dashboard',   icon: 'home' },
-    { label: t('sidebar.explore'),     path: '/explore',     icon: 'explore' },
-    { label: t('sidebar.listen'),      path: '/listen',      icon: 'listen' },
-    { label: t('sidebar.collections'), path: '/collections', icon: 'collections' },
-    { label: t('sidebar.kwibuka'),     path: '/kwibuka',     icon: 'kwibuka' },
-    { label: t('sidebar.intldays'),    path: '/intl-days',   icon: 'intldays' },
-    { label: t('ui.library'),          path: '/library',     icon: 'library' },
+    { label: t('sidebar.home'),        path: '/education',   icon: 'home' },
+    { label: t('sidebar.explore'),     path: '/education/explore',     icon: 'explore' },
+    { label: t('sidebar.listen'),      path: '/education/listen',      icon: 'listen' },
+    { label: t('sidebar.collections'), path: '/education/collections', icon: 'collections' },
+    { label: t('sidebar.kwibuka'),     path: '/education/kwibuka',     icon: 'kwibuka' },
+    { label: t('sidebar.intldays'),    path: '/education/intl-days',   icon: 'intldays' },
+    { label: t('ui.library'),          path: '/education/library',     icon: 'library' },
   ];
   const contributeNav = [
-    { label: t('sidebar.contribute'), path: '/contribute', icon: 'contribute' },
+    { label: t('sidebar.contribute'), path: '/education/contribute', icon: 'contribute' },
   ];
   const personalNav = [
-    { label: t('ui.recents'),     path: '/history', icon: 'recents' },
+    { label: t('ui.recents'),     path: '/education/history', icon: 'recents' },
     { label: t('sidebar.saved'),  path: '/saved',   icon: 'saved' },
   ];
 
@@ -134,6 +137,7 @@ export default function Layout({
       if (hash === 'metrics' && location.pathname === basePath && !location.hash) return true;
       return location.pathname === basePath && location.hash === `#${hash}`;
     }
+    if (path === '/education') return location.pathname === path;
     return location.pathname === path || location.pathname.startsWith(path + '/');
   };
 
@@ -192,6 +196,7 @@ export default function Layout({
         <nav className="sidebar-nav">
           {!isAdmin && (
             <>
+              <NavLink item={{ label: t('eco.backToOverview'), path: '/explore', icon: 'overview' }} />
               <div className="sidebar-section-label">{t('ui.navExplore')}</div>
               {exploreNav.map((item) => <NavLink key={item.path} item={item} />)}
 
@@ -224,7 +229,7 @@ export default function Layout({
         )}
       </aside>
 
-      <div className="layout-main">
+      <div className={`layout-main ${isAdmin ? '' : 'has-xp-tabbar'}`}>
         <header className="topbar">
           <button
             type="button"
@@ -245,6 +250,7 @@ export default function Layout({
               onChange={(e) => onSearchChange && onSearchChange(e.target.value)}
             />
           </label>
+          {!isAdmin && <ExperienceSwitcher />}
 
           <div className="topbar-right">
             <div className="topbar-lang" ref={langRef}>
@@ -300,6 +306,9 @@ export default function Layout({
                   <button type="button" onClick={() => goTo('/profile')}>
                     <Icon d={Icons.profile} size={14} /> {t('sidebar.profile')}
                   </button>
+                  <button type="button" onClick={() => goTo('/pricing')}>
+                    <Icon d={Icons.pricing} size={14} /> {t('eco.pricing')}
+                  </button>
                   <button type="button" onClick={() => goTo('/settings')}>
                     <Icon d={Icons.settings} size={14} /> {t('sidebar.settings')}
                   </button>
@@ -319,6 +328,7 @@ export default function Layout({
 
         <main className="main-content">{children}</main>
       </div>
+      {!isAdmin && <ExperienceSwitcher variant="tabbar" />}
     </div>
   );
 }

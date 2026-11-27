@@ -233,7 +233,7 @@ export default function Home() {
       metaKey: 'home.explore.intoreMeta',
       metaFallback: 'History • 12 mins left',
       image: commonsImagesCached['Intore – Umubyino w\'Ubutwari'] || commonsImagesCached['Intore Warriors – The Dance of Courage'],
-      route: '/explore',
+      route: '/education/explore',
       explorerTypes: ['warrior', 'royal-historian'],
     },
     {
@@ -245,7 +245,7 @@ export default function Home() {
       metaKey: 'home.explore.kigeliMeta',
       metaFallback: 'Linkage • New Activity',
       image: commonsImagesCached['Kigeli IV Rwabugiri – Umwami w\'Intwari'] || commonsImagesCached['Kigeli IV Rwabugiri – The Warrior King'],
-      route: '/collections',
+      route: '/education/collections',
       explorerTypes: ['warrior', 'royal-historian'],
     },
     {
@@ -257,7 +257,7 @@ export default function Home() {
       metaKey: 'home.explore.musicMeta',
       metaFallback: 'Audio • 4 Stories',
       image: commonsImagesCached['Inanga – Umutima w\'Umuziki Nyarwanda'] || commonsImagesCached['Inanga – The Soul of Rwandan Music'] || commonsImagesCached['Inanga – The Rwandan Trough Zither'],
-      route: '/listen',
+      route: '/education/listen',
       explorerTypes: ['music-explorer'],
     },
     {
@@ -269,7 +269,7 @@ export default function Home() {
       metaKey: 'home.explore.ubudeheMeta',
       metaFallback: 'Values • Updated',
       image: commonsImagesCached['Ubudehe – Ubufatanye bw\'Abaturage'] || commonsImagesCached['Ubudehe – Community Solidarity'],
-      route: '/collections',
+      route: '/education/collections',
       explorerTypes: ['nature-lover', 'folktale-hunter'],
     },
   ];
@@ -383,12 +383,12 @@ export default function Home() {
         return;
       }
     }
-    navigate('/explore');
+    navigate('/education/explore');
   };
-  const handleExploreKwibuka = () => navigate('/kwibuka');
-  const handleViewAllStories = () => navigate('/explore');
-  const handleViewAllRecent = () => navigate('/history');
-  const handleViewAllCalendar = () => navigate('/intl-days');
+  const handleExploreKwibuka = () => navigate('/education/kwibuka');
+  const handleViewAllStories = () => navigate('/education/explore');
+  const handleViewAllRecent = () => navigate('/education/history');
+  const handleViewAllCalendar = () => navigate('/education/intl-days');
 
   const storyBodies = {
     // Keyed by the English title; the text itself is translated.
@@ -401,8 +401,8 @@ export default function Home() {
     'Day of Indigenous Peoples': t('home.body.indigenous'),
   };
 
-  const routeForRecentItem = (type) => ({ audio: '/listen', video: '/videos', doc: '/history' }[type] || '/history');
-  const routeForQuickAction = (index) => ['/listen', '/contribute', '/explore'][index] || '/explore';
+  const routeForRecentItem = (type) => ({ audio: '/education/listen', video: '/education/videos', doc: '/education/history' }[type] || '/education/history');
+  const routeForQuickAction = (index) => ['/education/listen', '/education/contribute', '/education/explore'][index] || '/education/explore';
   const topicStoryForIndex = (index) => ALL_STORIES[index % ALL_STORIES.length];
 
   const openDashboardStory = async (item, reason = 'dashboard-story') => {
@@ -523,7 +523,7 @@ export default function Home() {
                   </span>
                 </button>
 
-                <button type="button" className="dash-stat" onClick={() => navigate('/history')}>
+                <button type="button" className="dash-stat" onClick={() => navigate('/education/history')}>
                   <span className="dash-stat-head">
                     <span>{t('dashboard.dailyStreak')}</span>
                     <span className="dash-stat-arrow"><ArrowUpRight size={14} /></span>
@@ -532,7 +532,7 @@ export default function Home() {
                   <span className="dash-stat-sub">{t('home.bestStreak', { days: bestStreak || 0 })}</span>
                 </button>
 
-                <button type="button" className="dash-stat" onClick={() => navigate('/explore')}>
+                <button type="button" className="dash-stat" onClick={() => navigate('/education/explore')}>
                   <span className="dash-stat-head">
                     <span>{t('home.activeQuests')}</span>
                     <span className="dash-stat-arrow"><ArrowUpRight size={14} /></span>
@@ -583,7 +583,7 @@ export default function Home() {
                   <p>{t('home.compassDesc')}</p>
                   <div className="dash-compass-foot">
                     <span>{t('home.curatedJourneys')}</span>
-                    <button type="button" className="dash-btn dash-btn--light" onClick={() => navigate('/explore')}>
+                    <button type="button" className="dash-btn dash-btn--light" onClick={() => navigate('/education/explore')}>
                       {t('sidebar.explore')} <ArrowRight size={12} />
                     </button>
                   </div>
@@ -610,14 +610,14 @@ export default function Home() {
               {/* Actions */}
               <div className="dash-section-head"><span>{t('home.actions')}</span></div>
               <div className="dash-actions">
-                <button type="button" className="dash-action" onClick={() => navigate('/contribute')}>
+                <button type="button" className="dash-action" onClick={() => navigate('/education/contribute')}>
                   <span className="dash-action-icon dash-action-icon--pink"><Plus size={16} /></span>
                   <span>
                     <strong>{t('sidebar.contribute')} <ArrowRight size={12} /></strong>
                     <small>{t('home.contributeDesc')}</small>
                   </span>
                 </button>
-                <button type="button" className="dash-action" onClick={() => navigate('/library')}>
+                <button type="button" className="dash-action" onClick={() => navigate('/education/library')}>
                   <span className="dash-action-icon dash-action-icon--green"><BookOpen size={16} /></span>
                   <span>
                     <strong>{t('ui.library')} <ArrowRight size={12} /></strong>

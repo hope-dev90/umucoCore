@@ -1,3 +1,6 @@
+import { ecosystemTranslations } from './ecosystemTranslations';
+import { tourismTranslations } from './experiences/tourism/i18n';
+
 export const translations = {
   en: {
     // Navbar
@@ -4493,3 +4496,8 @@ Object.assign(translations.rw, {
 Object.assign(translations.en, { 'reader.minRead': '{n} min read' });
 Object.assign(translations.fr, { 'reader.minRead': '{n} min de lecture' });
 Object.assign(translations.rw, { 'reader.minRead': 'Iminota {n} yo gusoma' });
+
+// Unified ecosystem and Tourism strings.
+for (const lang of ['en', 'rw', 'fr']) {
+  Object.assign(translations[lang], ecosystemTranslations[lang], tourismTranslations[lang]);
+}

@@ -1,11 +1,12 @@
-import React from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import React, { Suspense, lazy } from 'react';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation, useParams } from 'react-router-dom';
 import { GoogleOAuthProvider } from '@react-oauth/google';
 import './styles/global.css';
 import './styles/publicJourney.css';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { LanguageProvider } from './contexts/LanguageContext';
 import { GamificationProvider } from './contexts/GamificationContext';
+import { AccessProvider } from './contexts/AccessContext';
 import { RewardToastContainer } from './components/Gamification/RewardToastContainer';
 import BadgeUnlockToast from './components/Gamification/BadgeUnlockToast';
 import UmucoLogo from './components/UmucoLogo';
@@ -32,18 +33,31 @@ import Profile     from './pages/Profile';
 import History     from './pages/History';
 import Library     from './pages/Library';
 import Admin       from './pages/admin/Admin';
-
+import EcosystemOverview from './pages/EcosystemOverview';
+import Pricing     from './pages/Pricing';
+import PricingAccessAdmin from './pages/admin/PricingAccessAdmin';
 import CopyCode    from './pages/CopyCode';
+
+// Mining and Tourism are separate chunks: Education users never download them.
+const MiningApp  = lazy(() => import('./experiences/mining/MiningApp'));
+const TourismApp = lazy(() => import('./experiences/tourism/TourismApp'));
+
 // Redirect logged-in users away from public-only routes - NO LOADING SCREEN
 function PublicRoute({ children }) {
   const { user, loading } = useAuth();
+  const location = useLocation();
   if (loading) return children; // Show landing page immediately instead of loading
-  return user ? <Navigate to={user.role === 'admin' ? '/admin' : '/dashboard'} replace /> : children;
+  if (!user) return children;
+  // Send people back to the page they originally asked for (deep links).
+  const from = location.state?.from;
+  const fromPath = from ? `${from.pathname}${from.search || ''}${from.hash || ''}` : null;
+  return <Navigate to={user.role === 'admin' ? '/admin' : (fromPath || '/explore')} replace />;
 }
 
 // Redirect logged-out users away from protected routes
 function PrivateRoute({ children }) {
   const { user, loading } = useAuth();
+  const location = useLocation();
   if (loading) return (
     <div style={{ 
       display: 'flex', 
@@ -67,7 +81,7 @@ function PrivateRoute({ children }) {
       `}</style>
     </div>
   );
-  return user ? children : <Navigate to="/login" replace />;
+  return user ? children : <Navigate to="/login" replace state={{ from: location }} />;
 }
 
 function DashboardRoute() {
@@ -75,6 +89,18 @@ function DashboardRoute() {
   if (loading) return <PrivateRoute><Home /></PrivateRoute>;
   if (!user) return <Navigate to="/login" replace />;
   return user.role === 'admin' ? <Navigate to="/admin" replace /> : <Home />;
+}
+
+// Old Education URLs (before the unified ecosystem) keep working.
+function LegacyRedirect({ to }) {
+  const location = useLocation();
+  const params = useParams();
+  const target = to.replace(/:(\w+)/g, (_, k) => params[k] ?? '');
+  return <Navigate to={`${target}${location.search}${location.hash}`} replace />;
+}
+
+function ExperienceFallback() {
+  return <div style={{ minHeight: '60vh', display: 'grid', placeItems: 'center', color: '#8C847E' }} role="status">Loading…</div>;
 }
 
 function AdminRoute({ children }) {
@@ -87,12 +113,19 @@ function AdminRoute({ children }) {
 // Only render the chat widget when a user is logged in
 function ChatWidgetGate() {
   const { user } = useAuth();
+  const { pathname } = useLocation();
+  // Mining has its own Mining Guide chat; 3D scenes need the whole screen.
+  if (pathname.startsWith('/mining') || /^\/tourism\/./.test(pathname)) return null;
   return user && user.role !== 'admin' ? <ChatWidget /> : null;
 }
 
 // Only render the riddle popup when a user is logged in
 function RiddlePopupGate() {
   const { user } = useAuth();
+  const { pathname } = useLocation();
+  // Riddles (with the 3D imigongo cube) appear across the platform, except
+  // inside a full-screen 3D scene where they would cover the controls.
+  if (/^\/tourism\/./.test(pathname)) return null;
   return user && user.role !== 'admin' ? <RiddlePopup /> : null;
 }
 
@@ -102,6 +135,7 @@ export default function App() {
   return (
     <GoogleOAuthProvider clientId={googleClientId}>
       <AuthProvider>
+        <AccessProvider>
         <GamificationProvider>
           <LanguageProvider>
             <Router>
@@ -110,41 +144,60 @@ export default function App() {
                 <Route path="/" element={<PublicRoute><Landing /></PublicRoute>} />
                 <Route path="/login" element={<PublicRoute><Login /></PublicRoute>} />
                 <Route path="/signup" element={<PublicRoute><Signup /></PublicRoute>} />
-                {/* Opened from the "Copy code" button in emails; works signed in or out */}
+                {/* Opened from the sign-in email: shows the code with a Copy button */}
                 <Route path="/copy-code" element={<CopyCode />} />
                 
                 {/* Gov login - handles its own auth redirects */}
                 <Route path="/gov" element={<GovLogin />} />
 
-                {/* Protected */}
-                <Route path="/dashboard"   element={<DashboardRoute />} />
-                <Route path="/explore"     element={<PrivateRoute><Explore /></PrivateRoute>} />
-                <Route path="/listen"      element={<PrivateRoute><Listen /></PrivateRoute>} />
-                <Route path="/videos"      element={<PrivateRoute><Videos /></PrivateRoute>} />
-                <Route path="/collections" element={<PrivateRoute><Collections /></PrivateRoute>} />
-                <Route path="/kwibuka"     element={<PrivateRoute><Kwibuka /></PrivateRoute>} />
-                <Route path="/testimonies" element={<PrivateRoute><SurvivorTestimoniesPage /></PrivateRoute>} />
-                <Route path="/testimony/:id" element={<PrivateRoute><SurvivorTestimonyView /></PrivateRoute>} />
-                <Route path="/intl-days"   element={<PrivateRoute><IntlDays /></PrivateRoute>} />
-                <Route path="/contribute"  element={<PrivateRoute><Contribute /></PrivateRoute>} />
+                {/* Ecosystem */}
+                <Route path="/explore"     element={<PrivateRoute><EcosystemOverview /></PrivateRoute>} />
+                <Route path="/pricing"     element={<Pricing />} />
+
+                {/* Education (the original UmucoCore platform) */}
+                <Route path="/education"   element={<DashboardRoute />} />
+                <Route path="/education/explore"     element={<PrivateRoute><Explore /></PrivateRoute>} />
+                <Route path="/education/listen"      element={<PrivateRoute><Listen /></PrivateRoute>} />
+                <Route path="/education/videos"      element={<PrivateRoute><Videos /></PrivateRoute>} />
+                <Route path="/education/collections" element={<PrivateRoute><Collections /></PrivateRoute>} />
+                <Route path="/education/kwibuka"     element={<PrivateRoute><Kwibuka /></PrivateRoute>} />
+                <Route path="/education/testimonies" element={<PrivateRoute><SurvivorTestimoniesPage /></PrivateRoute>} />
+                <Route path="/education/testimony/:id" element={<PrivateRoute><SurvivorTestimonyView /></PrivateRoute>} />
+                <Route path="/education/intl-days"   element={<PrivateRoute><IntlDays /></PrivateRoute>} />
+                <Route path="/education/contribute"  element={<PrivateRoute><Contribute /></PrivateRoute>} />
+                <Route path="/education/history"     element={<PrivateRoute><History /></PrivateRoute>} />
+                <Route path="/education/library"     element={<PrivateRoute><Library /></PrivateRoute>} />
+
+                {/* Mining and Tourism */}
+                <Route path="/mining/*"  element={<PrivateRoute><Suspense fallback={<ExperienceFallback />}><MiningApp /></Suspense></PrivateRoute>} />
+                <Route path="/tourism/*" element={<PrivateRoute><Suspense fallback={<ExperienceFallback />}><TourismApp /></Suspense></PrivateRoute>} />
+
+                {/* Shared across experiences */}
                 <Route path="/saved"       element={<PrivateRoute><Saved /></PrivateRoute>} />
-                <Route path="/history"     element={<PrivateRoute><History /></PrivateRoute>} />
-                <Route path="/library"     element={<PrivateRoute><Library /></PrivateRoute>} />
                 <Route path="/settings"    element={<PrivateRoute><Settings /></PrivateRoute>} />
                 <Route path="/profile"     element={<PrivateRoute><Profile /></PrivateRoute>} />
                 <Route path="/admin"       element={<AdminRoute><Admin /></AdminRoute>} />
+                <Route path="/admin/pricing" element={<AdminRoute><PricingAccessAdmin /></AdminRoute>} />
+
+                {/* Legacy URLs */}
+                <Route path="/dashboard"   element={<LegacyRedirect to="/explore" />} />
+                {['listen', 'videos', 'collections', 'kwibuka', 'testimonies', 'intl-days', 'contribute', 'history', 'library'].map((p) => (
+                  <Route key={p} path={`/${p}`} element={<LegacyRedirect to={`/education/${p}`} />} />
+                ))}
+                <Route path="/testimony/:id" element={<LegacyRedirect to="/education/testimony/:id" />} />
 
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
               <RewardToastContainer />
               <BadgeUnlockToast />
+              {/* Global floating chat widget — only shown to authenticated users */}
+              <ChatWidgetGate />
+              {/* Riddle popup (Sakwe sakwe!) with the 3D imigongo cube */}
+              <RiddlePopupGate />
             </Router>
-            {/* Global floating chat widget — only shown to authenticated users */}
-            <ChatWidgetGate />
-            {/* Global riddle popup — cycles through ibisakuzo for logged-in users */}
-            <RiddlePopupGate />
           </LanguageProvider>
         </GamificationProvider>
+        </AccessProvider>
       </AuthProvider>
     </GoogleOAuthProvider>
   );

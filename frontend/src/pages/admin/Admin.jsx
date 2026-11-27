@@ -1062,6 +1062,7 @@ export default function Admin() {
         items: [
           { label: `${tr('Users')} (${formatNumber(userCount)})`, path: '/admin#users', icon: 'profile' },
           { label: `${tr('Contributors')} (${formatNumber(contributorCount)})`, path: '/admin#contributors', icon: 'admin' },
+          { label: tr('Pricing & access'), path: '/admin/pricing', icon: 'pricing' },
         ],
       },
       {

@@ -12,11 +12,11 @@ export default function GovLogin() {
     if (view === 'signup') navigate('/signup');
     else if (view === 'home') navigate('/');
     else if (view === 'login') navigate('/login');
-    else if (view === 'dashboard') navigate('/dashboard');
+    else if (view === 'dashboard') navigate('/explore');
   };
 
   const handleLoginSuccess = (userData) => {
-    const targetPath = userData.role === 'admin' ? '/admin' : '/dashboard';
+    const targetPath = userData.role === 'admin' ? '/admin' : '/explore';
     setTimeout(() => navigate(targetPath, { replace: true }), 50);
   };
 
@@ -32,7 +32,7 @@ export default function GovLogin() {
   }
 
   if (user) {
-    return <Navigate to={user.role === 'admin' ? '/admin' : '/dashboard'} replace />;
+    return <Navigate to={user.role === 'admin' ? '/admin' : '/explore'} replace />;
   }
 
   return (

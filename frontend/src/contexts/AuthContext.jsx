@@ -7,20 +7,25 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // Clear localStorage on initial load to remove all old data
+  // Clear stale data from older versions on load, but keep the session token
+  // and device preferences (keys prefixed "umuco." or "mining."), such as the
+  // collapsed sidebar, 3D quality and "intro already seen" flags.
   useEffect(() => {
-    // Keep the token if it exists, but clear everything else
-    const token = localStorage.getItem('token');
-    localStorage.clear();
-    if (token) {
-      localStorage.setItem('token', token);
-    }
+    try {
+      Object.keys(localStorage).forEach((key) => {
+        if (key === 'token' || key.startsWith('umuco.') || key.startsWith('mining.')) return;
+        localStorage.removeItem(key);
+      });
+    } catch { /* storage unavailable */ }
   }, []);
 
   useEffect(() => {
+    // Don't wait forever on a slow (cold-starting) API. If we give up, the
+    // user is sent to /login and brought back to their page once the
+    // profile arrives (see PublicRoute in App.jsx).
     const timeoutId = setTimeout(() => {
-      setLoading(false); // Ensure loading ends after 1 second max
-    }, 1000);
+      setLoading(false);
+    }, 6000);
 
     const token = localStorage.getItem('token');
     if (!token) {
@@ -154,7 +159,13 @@ export function AuthProvider({ children }) {
   }, []);
 
   const logout = useCallback(() => {
-    localStorage.clear();
+    try {
+      Object.keys(localStorage).forEach((key) => {
+        // Device preferences stay; anything tied to the account goes.
+        if (key.startsWith('umuco.pref.') || key === 'umuco.sidebarCollapsed' || key === 'mining.sidebarCollapsed') return;
+        localStorage.removeItem(key);
+      });
+    } catch { /* storage unavailable */ }
     setUser(null);
   }, []);
 

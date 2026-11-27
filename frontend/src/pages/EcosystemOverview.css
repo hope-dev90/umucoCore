@@ -1,0 +1,207 @@
+.eco-ov {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: clamp(28px, 5vw, 64px) clamp(16px, 3vw, 32px) 56px;
+}
+
+/* Hero */
+.eco-ov-hero { max-width: 760px; }
+.eco-ov-eyebrow {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--eco-brand);
+  margin-bottom: 14px;
+}
+.eco-ov-hero h1 {
+  font-size: clamp(34px, 5.4vw, 60px);
+  line-height: 1.02;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  margin-bottom: 18px;
+}
+.eco-ov-lede {
+  font-size: clamp(16px, 1.6vw, 19px);
+  line-height: 1.6;
+  color: var(--eco-ink-2);
+  max-width: 640px;
+}
+.eco-ov-continue {
+  margin-top: 24px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: transparent;
+  border: 1.5px solid var(--eco-ink);
+  color: var(--eco-ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+.eco-ov-continue:hover { background: var(--eco-ink); color: var(--eco-paper); }
+
+/* Onboarding */
+.eco-ov-onboard {
+  margin-top: 32px;
+  background: var(--eco-card);
+  border: 1px solid var(--eco-line);
+  border-radius: 18px;
+  padding: 22px 24px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 14px 24px;
+  align-items: start;
+}
+.eco-ov-onboard h2 { font-size: 16px; font-weight: 600; grid-column: 1 / -1; }
+.eco-ov-onboard ol { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.eco-ov-onboard li { display: flex; gap: 12px; font-size: 14px; line-height: 1.5; color: var(--eco-ink-2); }
+.eco-ov-onboard li span {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #F3E4DC;
+  color: var(--eco-brand);
+  font-weight: 700;
+  font-size: 13px;
+  display: grid;
+  place-items: center;
+}
+.eco-ov-onboard > button {
+  grid-row: 2;
+  grid-column: 2;
+  align-self: center;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 12px;
+  background: var(--eco-brand);
+  color: #fff;
+  font-weight: 600;
+}
+
+.eco-ov-band { display: block; width: 100%; height: 12px; margin: 44px 0 34px; border-radius: 2px; }
+
+.eco-ov-choose {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--eco-muted);
+  margin-bottom: 18px;
+}
+
+/* Experience cards */
+.eco-ov-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+
+.eco-ov-card {
+  background: var(--eco-card);
+  border: 1px solid var(--eco-line);
+  border-radius: 20px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.25s ease, opacity 0.25s ease, box-shadow 0.25s ease;
+}
+.eco-ov-card:hover { box-shadow: 0 18px 40px -24px rgba(44, 26, 20, 0.45); }
+.eco-ov-card.is-leaving { transform: scale(1.015); box-shadow: 0 24px 50px -24px rgba(44, 26, 20, 0.55); }
+.eco-ov-card.is-dimmed { opacity: 0.45; }
+
+.eco-ov-visual { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: #E9DCCB; }
+.eco-ov-visual img,
+.eco-ov-visual .eco-ov-art { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.6s ease; }
+.eco-ov-card:hover .eco-ov-visual img,
+.eco-ov-card:hover .eco-ov-visual .eco-ov-art { transform: scale(1.03); }
+.eco-ov-card--tourism .eco-ov-visual { background: #20303A; }
+
+.eco-ov-badge {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  background: rgba(20, 16, 14, 0.78);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 10px;
+  border-radius: 999px;
+}
+
+.eco-ov-body { padding: 22px 22px 24px; display: flex; flex-direction: column; flex: 1; }
+.eco-ov-tag {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--eco-brand);
+  margin-bottom: 10px;
+}
+.eco-ov-tag span { color: var(--eco-muted); font-variant-numeric: tabular-nums; }
+.eco-ov-body h3 { font-size: 22px; line-height: 1.2; font-weight: 600; letter-spacing: -0.015em; margin-bottom: 10px; }
+.eco-ov-desc { font-size: 14.5px; line-height: 1.6; color: var(--eco-ink-2); margin-bottom: 18px; }
+.eco-ov-list-label { font-size: 12px; font-weight: 600; color: var(--eco-muted); margin-bottom: 8px; }
+.eco-ov-body ul { list-style: none; display: grid; gap: 7px; margin-bottom: 22px; }
+.eco-ov-body li { position: relative; padding-left: 18px; font-size: 14px; color: var(--eco-ink); }
+.eco-ov-body li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 8px;
+  height: 8px;
+  background: var(--eco-brand);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.eco-ov-cta {
+  margin-top: auto;
+  min-height: 48px;
+  border-radius: 12px;
+  background: var(--eco-ink);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition: background-color 0.15s;
+}
+.eco-ov-cta:hover { background: var(--eco-brand); }
+.eco-ov-cta:focus-visible,
+.eco-ov-continue:focus-visible,
+.eco-ov-onboard > button:focus-visible { outline: 3px solid var(--eco-brand); outline-offset: 2px; }
+
+/* Journey */
+.eco-ov-journey { margin-top: 40px; border-top: 1px solid var(--eco-line); padding-top: 26px; }
+.eco-ov-journey h2 { font-size: 13px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--eco-muted); margin-bottom: 16px; }
+.eco-ov-journey dl { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.eco-ov-journey dl > div { background: var(--eco-card); border: 1px solid var(--eco-line); border-radius: 14px; padding: 16px 18px; }
+.eco-ov-journey dt { font-size: 12.5px; color: var(--eco-muted); margin-bottom: 6px; }
+.eco-ov-journey dd { font-size: 24px; font-weight: 600; letter-spacing: -0.02em; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.eco-ov-journey dd a { color: inherit; }
+.eco-ov-journey .eco-ov-plans { font-size: 13px; font-weight: 600; color: var(--eco-brand); }
+
+@media (max-width: 1024px) {
+  .eco-ov-grid { grid-template-columns: 1fr 1fr; }
+  .eco-ov-card--tourism { grid-column: 1 / -1; flex-direction: row; }
+  .eco-ov-card--tourism .eco-ov-visual { aspect-ratio: auto; flex: 1.1; min-height: 320px; }
+  .eco-ov-card--tourism .eco-ov-body { flex: 1; }
+}
+@media (max-width: 720px) {
+  .eco-ov-grid { grid-template-columns: 1fr; }
+  .eco-ov-card--tourism { flex-direction: column; }
+  .eco-ov-card--tourism .eco-ov-visual { aspect-ratio: 4 / 3; min-height: 0; }
+  .eco-ov-onboard { grid-template-columns: 1fr; }
+  .eco-ov-onboard ol { grid-template-columns: 1fr; }
+  .eco-ov-onboard > button { grid-column: 1; grid-row: auto; justify-self: start; }
+  .eco-ov-journey dl { grid-template-columns: 1fr 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .eco-ov-card,
+  .eco-ov-visual img,
+  .eco-ov-visual .eco-ov-art { transition: none; }
+}

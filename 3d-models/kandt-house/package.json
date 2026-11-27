@@ -10,13 +10,16 @@
     "validate": "node scripts/validate.js",
     "sky": "node scripts/make-sky.js",
     "vendor": "node scripts/vendor-viewer.js",
-    "serve": "node scripts/serve.js"
+    "serve": "node scripts/serve.js",
+    "web": "node scripts/web-export.js assets/museum.glb ../../frontend/public/models/kandt-house"
   },
   "devDependencies": {
     "@gltf-transform/core": "^4.1.1",
     "@gltf-transform/extensions": "^4.1.1",
     "@gltf-transform/functions": "^4.1.1",
     "gltf-validator": "2.0.0-dev.3.10",
-    "three": "0.170.0"
+    "three": "0.170.0",
+    "meshoptimizer": "0.22.0",
+    "sharp": "^0.33.5"
   }
 }

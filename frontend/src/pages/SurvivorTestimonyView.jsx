@@ -108,7 +108,7 @@ export default function SurvivorTestimonyView() {
           <div className="testimony-view-not-found">
             <h2>{t('testimonies.notFound')}</h2>
             <p>{t('testimonies.notFoundDesc')}</p>
-            <button type="button" onClick={() => navigate('/testimonies')} className="testimony-view-back-btn">
+            <button type="button" onClick={() => navigate('/education/testimonies')} className="testimony-view-back-btn">
               <ArrowLeftIcon />
               {t('testimonies.backToTestimonies')}
             </button>
@@ -133,7 +133,7 @@ export default function SurvivorTestimonyView() {
         <div className="testimony-view-container">
           <button
             type="button"
-            onClick={() => navigate('/testimonies')}
+            onClick={() => navigate('/education/testimonies')}
             className="testimony-view-back-btn"
           >
             <ArrowLeftIcon />

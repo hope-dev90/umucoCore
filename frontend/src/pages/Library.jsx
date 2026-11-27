@@ -131,7 +131,7 @@ export default function Library() {
   const openBook = (book) => {
     if (book.kind === 'catalog') return; // handled by the link itself
     if (book.kind === 'proverbs') {
-      navigate('/listen');
+      navigate('/education/listen');
       return;
     }
     setReadingStory(book.story);

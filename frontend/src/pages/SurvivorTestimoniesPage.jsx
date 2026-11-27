@@ -23,7 +23,7 @@ export default function SurvivorTestimoniesPage() {
       <div className="survivor-testimonies-page">
         <button 
           type="button"
-          onClick={() => navigate('/kwibuka')} 
+          onClick={() => navigate('/education/kwibuka')} 
           className="testimonies-page-back-btn"
         >
           <ArrowLeftIcon />

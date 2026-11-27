@@ -17,7 +17,7 @@ export default function Landing() {
   const handleNavigate = (view, storyId) => {
     if (view === 'login') navigate('/login');
     else if (view === 'signup') navigate('/signup', { state: { continueStoryId: storyId } });
-    else if (view === 'collections') navigate('/collections');
+    else if (view === 'collections') navigate('/education/collections');
     else if (view === 'home') navigate('/');
   };
 

@@ -37,13 +37,15 @@ export default function Saved() {
     fetchSaved();
   }, []);
 
-  const handleRemove = async (itemId) => {
+  const handleRemove = async (itemId, itemType) => {
     try {
-      const res = await apiFetch(`/api/saved/${itemId}`, {
+      // Mining and Tourism items share numeric ids with Education items, so the type is sent too.
+      const typeQuery = itemType ? `?type=${encodeURIComponent(itemType)}` : '';
+      const res = await apiFetch(`/api/saved/${itemId}${typeQuery}`, {
         method: "DELETE",
       });
       if (!res.ok) throw new Error("Failed to remove");
-      setItems(prev => prev.filter(i => String(i.item_id) !== String(itemId)));
+      setItems(prev => prev.filter(i => !(String(i.item_id) === String(itemId) && (!itemType || i.item_type === itemType))));
     } catch (err) {
       console.error("Remove failed:", err);
       alert(t('saved.removeFailed'));
@@ -53,14 +55,20 @@ export default function Saved() {
   const handlePlay = (savedItem) => {
     const type = (savedItem.item_type || '').toLowerCase();
     if (type === 'audio') {
-      navigate(`/listen?play=${savedItem.item_id}`);
+      navigate(`/education/listen?play=${savedItem.item_id}`);
     } else if (type === 'video') {
-      navigate(`/videos?play=${savedItem.item_id}`);
+      navigate(`/education/videos?play=${savedItem.item_id}`);
     } else if (type === 'collection') {
       const slug = savedItem.item_meta?.slug;
-      navigate(slug ? `/collections?open=${slug}` : '/collections');
+      navigate(slug ? `/education/collections?open=${slug}` : '/education/collections');
     } else if (type === 'story' || type === 'heritage') {
-      navigate(`/explore?open=${savedItem.item_id}`);
+      navigate(`/education/explore?open=${savedItem.item_id}`);
+    } else if (type === 'destination') {
+      navigate(`/tourism?destination=${encodeURIComponent(savedItem.item_meta?.slug || '')}`);
+    } else if (savedItem.item_meta?.path) {
+      // Mining items store their path inside the Mining experience, e.g. /minerals/gold.
+      const path = savedItem.item_meta.path;
+      navigate(path.startsWith('/mining') ? path : `/mining${path}`);
     }
   };
 
@@ -69,6 +77,8 @@ export default function Saved() {
     if (t_type === 'audio') return language === 'rw' ? 'Umva' : language === 'fr' ? 'Audio' : 'Audio';
     if (t_type === 'video') return t('saved.typeVideo');
     if (t_type === 'collection') return language === 'rw' ? 'Amakusanyirizo' : language === 'fr' ? 'Collection' : 'Collection';
+    if (t_type === 'destination') return language === 'rw' ? 'Ahantu nyaburanga' : 'Destination';
+    if (t_type.startsWith('mining') || ['mineral', 'rock', 'location', 'article', 'region'].includes(t_type)) return language === 'rw' ? 'Ubucukuzi' : language === 'fr' ? 'Mines' : 'Mining';
     return language === 'rw' ? 'Inkuru' : language === 'fr' ? 'Récit' : 'Story';
   };
 
@@ -173,7 +183,7 @@ export default function Saved() {
                         </button>
                         <button
                           className="save-card-delete"
-                          onClick={(e) => { e.stopPropagation(); handleRemove(s.item_id); }}
+                          onClick={(e) => { e.stopPropagation(); handleRemove(s.item_id, s.item_type); }}
                         >
                           🗑
                         </button>

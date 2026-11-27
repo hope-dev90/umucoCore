@@ -106,7 +106,7 @@ export default function Kwibuka() {
             <cite>{t('kwibuka.reflectionAuthor')}</cite>
           </blockquote>
           <div className="kwb-banner-actions">
-            <button type="button" className="kwb-btn kwb-btn--light" onClick={() => navigate('/testimonies')}>
+            <button type="button" className="kwb-btn kwb-btn--light" onClick={() => navigate('/education/testimonies')}>
               <Play size={12} fill="currentColor" /> {t('kwibuka.readTestimonyBtn')}
             </button>
             <button type="button" className="kwb-btn" onClick={shareReflection}>
@@ -154,7 +154,7 @@ export default function Kwibuka() {
             <h3>{t('kwibuka.testimoniesSongs')}</h3>
             <div className="kwb-oral-list">
               {testimonies.map((item) => (
-                <button type="button" key={item.id} className="kwb-oral-row" onClick={() => navigate(`/testimony/${item.id}`)}>
+                <button type="button" key={item.id} className="kwb-oral-row" onClick={() => navigate(`/education/testimony/${item.id}`)}>
                   <span className="kwb-oral-play"><Play size={12} fill="currentColor" /></span>
                   <span className="kwb-oral-text">
                     <strong>{item.title} <em>{item.language || t('kwibuka.testimonyTag')}</em></strong>

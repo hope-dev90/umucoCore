@@ -176,7 +176,7 @@ export default function Contribute() {
   };
 
   const handleViewResourceHub = () => {
-    navigate("/explore");
+    navigate("/education/explore");
   };
 
   return (
