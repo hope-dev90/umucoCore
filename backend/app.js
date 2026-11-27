@@ -23,6 +23,7 @@ import adminRouter from "./routes/adminRoutes.js";
 import newsRouter from "./routes/newsRoutes.js";
 import aiRouter from "./routes/aiRoutes.js";
 import miningRouter from "./routes/miningRoutes.js";
+import { accessRouter, plansRouter, tourismRouter, challengesRouter, ecosystemAdminRouter } from "./routes/ecosystemRoutes.js";
 import { globalLimiter } from "./middleware/rateLimiter.js";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -155,9 +156,14 @@ app.use("/api/locations", locationsRouter);
 app.use("/api/news", newsRouter);
 app.use("/api/gamification", gamificationRouter);
 app.use("/api/search", searchRouter);
+app.use("/api/admin/ecosystem", ecosystemAdminRouter);
 app.use("/api/admin", adminRouter);
 app.use("/api/ai", aiRouter);
-app.use("/api/mining", miningRouter); // Mining.UmucoCore platform
+app.use("/api/mining", miningRouter); // Mining experience
+app.use("/api/access", accessRouter);
+app.use("/api/plans", plansRouter);
+app.use("/api/tourism", tourismRouter);
+app.use("/api/challenges", challengesRouter);
 app.use("/api", searchRouter); // For /api/dashboard
 
 // Health check
