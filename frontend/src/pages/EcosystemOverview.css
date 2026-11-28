@@ -35,7 +35,7 @@
   position: absolute; inset: auto 0 6% 0;
   display: grid; gap: 0.02em;
   font-family: var(--st-serif); font-weight: 600;
-  font-size: clamp(88px, 17vw, 260px); line-height: 0.9; letter-spacing: -0.04em;
+  font-size: clamp(72px, 14vw, 210px); line-height: 0.9; letter-spacing: -0.04em;
   white-space: nowrap; pointer-events: none; user-select: none;
   color: rgba(141, 73, 58, 0.09);
 }
@@ -49,13 +49,13 @@
 }
 .eco-st-title {
   font-family: var(--st-serif); font-weight: 400;
-  font-size: clamp(54px, 10vw, 150px); line-height: 0.95; letter-spacing: -0.035em;
+  font-size: clamp(44px, 8vw, 118px); line-height: 0.95; letter-spacing: -0.035em;
   margin-bottom: 28px; color: var(--eco-ink);
 }
 .eco-st-title .eco-st-mask:nth-child(3) .eco-st-word,
 .eco-st-title .eco-st-mask:last-child .eco-st-word { font-style: italic; color: var(--eco-brand); }
 .eco-st-lede {
-  font-size: clamp(17px, 1.7vw, 21px); line-height: 1.6; color: var(--eco-ink-2);
+  font-size: clamp(16px, 1.5vw, 19px); line-height: 1.6; color: var(--eco-ink-2);
   max-width: 620px;
 }
 .eco-st-hero-actions { margin-top: 36px; display: flex; align-items: center; gap: 28px; flex-wrap: wrap; }
@@ -86,7 +86,7 @@
   position: sticky; top: 22vh;
   max-width: 1100px;
   font-family: var(--st-serif); font-weight: 400;
-  font-size: clamp(30px, 4.6vw, 68px); line-height: 1.12; letter-spacing: -0.02em;
+  font-size: clamp(26px, 3.8vw, 54px); line-height: 1.12; letter-spacing: -0.02em;
   color: var(--eco-ink);
 }
 .eco-st-manifesto [aria-hidden] > span { display: inline-block; margin-right: 0.24em; will-change: opacity, transform; }
@@ -100,13 +100,13 @@
   background: var(--eco-ink); color: var(--eco-paper);
   display: grid; gap: 28px;
 }
-.eco-st-onboard h2 { font-family: var(--st-serif); font-weight: 400; font-size: clamp(28px, 3.4vw, 44px); letter-spacing: -0.02em; }
+.eco-st-onboard h2 { font-family: var(--st-serif); font-weight: 400; font-size: clamp(24px, 2.9vw, 38px); letter-spacing: -0.02em; }
 .eco-st-onboard ol { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
 .eco-st-onboard li {
   background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 22px; padding: 22px; display: grid; gap: 14px; align-content: start;
 }
-.eco-st-onboard li span { font-family: var(--st-serif); font-style: italic; font-size: 54px; line-height: 1; color: #E7A77F; }
+.eco-st-onboard li span { font-family: var(--st-serif); font-style: italic; font-size: 44px; line-height: 1; color: #E7A77F; }
 .eco-st-onboard li p { font-size: 15px; line-height: 1.6; color: rgba(247, 242, 234, 0.82); }
 .eco-st-onboard > button {
   justify-self: start; min-height: 48px; padding: 0 26px; border-radius: 999px;
@@ -136,7 +136,7 @@
 .eco-st-number {
   position: absolute; right: -0.04em; top: -0.12em;
   font-family: var(--st-serif); font-weight: 600; font-style: italic;
-  font-size: clamp(180px, 30vw, 440px); line-height: 1; letter-spacing: -0.06em;
+  font-size: clamp(150px, 25vw, 360px); line-height: 1; letter-spacing: -0.06em;
   color: currentColor; opacity: 0.06; pointer-events: none;
 }
 .eco-st-chapter-text { position: relative; z-index: 1; max-width: 560px; }
@@ -147,10 +147,10 @@
 .eco-st-chapter--tourism .eco-st-tag { color: #8FD0C3; }
 .eco-st-chapter-title {
   font-family: var(--st-serif); font-weight: 400;
-  font-size: clamp(38px, 5.2vw, 76px); line-height: 1.02; letter-spacing: -0.03em;
+  font-size: clamp(32px, 4.3vw, 62px); line-height: 1.02; letter-spacing: -0.03em;
   margin-bottom: 24px;
 }
-.eco-st-desc { font-size: clamp(15.5px, 1.3vw, 18px); line-height: 1.65; opacity: 0.8; margin-bottom: 26px; }
+.eco-st-desc { font-size: clamp(15px, 1.2vw, 17px); line-height: 1.65; opacity: 0.8; margin-bottom: 26px; }
 .eco-st-points { list-style: none; display: grid; gap: 0; margin-bottom: 32px; }
 .eco-st-points li {
   display: flex; gap: 16px; align-items: baseline; padding: 13px 0;
@@ -197,11 +197,11 @@
 .eco-st-journey dl > div:last-child { border-right: 0; }
 .eco-st-journey dt { font-size: 13px; color: var(--eco-muted); margin-bottom: 8px; }
 .eco-st-journey dd {
-  font-family: var(--st-serif); font-size: clamp(44px, 5.5vw, 76px); line-height: 1; letter-spacing: -0.03em;
+  font-family: var(--st-serif); font-size: clamp(38px, 4.6vw, 62px); line-height: 1; letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
 }
 .eco-st-journey dd a { color: inherit; }
-.eco-st-journey dd.is-text { font-size: clamp(28px, 3vw, 40px); display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px; }
+.eco-st-journey dd.is-text { font-size: clamp(24px, 2.6vw, 34px); display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px; }
 .eco-st-plans { font-family: 'Outfit', sans-serif; font-size: 13.5px; font-weight: 600; color: var(--eco-brand) !important; letter-spacing: 0; }
 
 /* ── Finale ────────────────────────────────────────── */
@@ -217,10 +217,10 @@
 .eco-st-big-num { font-family: var(--st-serif); font-style: italic; font-size: clamp(14px, 1.4vw, 18px); color: var(--eco-muted); min-width: 2ch; }
 .eco-st-big-word {
   font-family: var(--st-serif); font-weight: 400;
-  font-size: clamp(52px, 10vw, 150px); line-height: 0.95; letter-spacing: -0.04em;
+  font-size: clamp(42px, 8vw, 120px); line-height: 0.95; letter-spacing: -0.04em;
   transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), font-style 0s;
 }
-.eco-st-big-arrow { margin-left: auto; font-size: clamp(24px, 3vw, 44px); transition: transform 0.4s; opacity: 0.4; }
+.eco-st-big-arrow { margin-left: auto; font-size: clamp(20px, 2.5vw, 36px); transition: transform 0.4s; opacity: 0.4; }
 .eco-st-big:hover .eco-st-big-word, .eco-st-big:focus-visible .eco-st-big-word { transform: translateX(clamp(8px, 2vw, 28px)); font-style: italic; color: var(--eco-brand); }
 .eco-st-big:hover .eco-st-big-arrow, .eco-st-big:focus-visible .eco-st-big-arrow { transform: translateX(-6px) rotate(-45deg); opacity: 1; color: var(--eco-brand); }
 .eco-st-big.is-faded { opacity: 0.28; }
@@ -250,9 +250,9 @@
 .eco-st-curtain-text { position: relative; z-index: 1; text-align: center; color: #F7F2EA; padding: 0 20px; }
 .eco-st-curtain-big {
   display: block; font-family: var(--st-serif); font-style: italic; font-weight: 400;
-  font-size: clamp(56px, 12vw, 170px); line-height: 1; letter-spacing: -0.04em;
+  font-size: clamp(46px, 10vw, 136px); line-height: 1; letter-spacing: -0.04em;
 }
-.eco-st-curtain-text p { margin-top: 18px; font-size: clamp(16px, 1.8vw, 20px); color: rgba(247, 242, 234, 0.75); }
+.eco-st-curtain-text p { margin-top: 18px; font-size: clamp(15px, 1.6vw, 18px); color: rgba(247, 242, 234, 0.75); }
 .eco-st-skip {
   position: absolute; right: 20px; bottom: 20px; z-index: 2;
   min-height: 40px; padding: 0 16px; border-radius: 999px;
@@ -262,7 +262,7 @@
 /* ── Leaving wipe ─────────────────────────────────── */
 .eco-st-wipe {
   position: fixed; inset: 0; z-index: 90; display: grid; place-items: center;
-  font-family: var(--st-serif); font-style: italic; font-size: clamp(56px, 11vw, 160px); letter-spacing: -0.04em; color: #F7F2EA;
+  font-family: var(--st-serif); font-style: italic; font-size: clamp(46px, 9vw, 128px); letter-spacing: -0.04em; color: #F7F2EA;
 }
 
 /* Focus */
