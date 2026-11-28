@@ -6,7 +6,7 @@ import './styles/publicJourney.css';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { LanguageProvider } from './contexts/LanguageContext';
 import { GamificationProvider } from './contexts/GamificationContext';
-import { AccessProvider } from './contexts/AccessContext';
+import { AccessProvider, useAccess } from './contexts/AccessContext';
 import { RewardToastContainer } from './components/Gamification/RewardToastContainer';
 import BadgeUnlockToast from './components/Gamification/BadgeUnlockToast';
 import UmucoLogo from './components/UmucoLogo';
@@ -122,10 +122,13 @@ function ChatWidgetGate() {
 // Only render the riddle popup when a user is logged in
 function RiddlePopupGate() {
   const { user } = useAuth();
+  const access = useAccess();
   const { pathname } = useLocation();
   // Riddles (with the 3D imigongo cube) appear across the platform, except
   // inside a full-screen 3D scene where they would cover the controls.
   if (/^\/tourism\/./.test(pathname)) return null;
+  // First visit: let the welcome on the overview play without a popup on top.
+  if (pathname === '/explore' && (!access.loaded || !access.onboardedAt)) return null;
   return user && user.role !== 'admin' ? <RiddlePopup /> : null;
 }
 
