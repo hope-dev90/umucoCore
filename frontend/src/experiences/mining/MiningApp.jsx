@@ -4,7 +4,7 @@ import { useAuth } from './shared/contexts/AuthContext';
 import { SavedProvider } from './lib/SavedContext';
 import { EDITOR_ROLES } from './lib/roles';
 import DashboardLayout from './dashboard/DashboardLayout';
-import Overview from './dashboard/Overview';
+import MiningDashboard from './dashboard/MiningDashboard';
 import SavedPage from './dashboard/SavedPage';
 import ModelsPage from './dashboard/ModelsPage';
 import ContentPage from './dashboard/ContentPage';
@@ -32,7 +32,7 @@ export default function MiningApp() {
     <SavedProvider>
       <Routes>
         <Route element={<DashboardLayout />}>
-          <Route index element={<Overview />} />
+          <Route index element={<MiningDashboard />} />
           <Route path="saved" element={<SavedPage />} />
           <Route path="models" element={<ModelsPage />} />
           <Route path="minerals" element={<Minerals />} />

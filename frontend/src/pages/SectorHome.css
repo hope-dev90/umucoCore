@@ -1,0 +1,122 @@
+.sector-home {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: clamp(28px, 4vw, 48px) clamp(16px, 3vw, 32px) 56px;
+}
+
+.sector-home-head { margin-bottom: clamp(20px, 3vw, 32px); }
+.sector-home-head h1 {
+  margin: 0 0 8px;
+  font-family: 'Fraunces', 'Cormorant Garamond', Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(28px, 3.2vw, 40px);
+  letter-spacing: -0.02em;
+  color: var(--text-primary, #2A211D);
+}
+.sector-home-head p {
+  margin: 0;
+  max-width: 60ch;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--text-secondary, #5F5650);
+}
+
+.sector-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(16px, 2vw, 24px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sector-grid > li { display: flex; }
+
+.sector-card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--border, #ECE5DC);
+  border-radius: 18px;
+  background: #fff;
+  color: var(--text-primary, #2A211D);
+  text-decoration: none;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+.sector-card:hover {
+  transform: translateY(-4px);
+  border-color: #DCCBBB;
+  box-shadow: 0 22px 40px -26px rgba(44, 26, 20, 0.45);
+}
+.sector-card:focus-visible { outline: 3px solid var(--primary, #8D493A); outline-offset: 3px; }
+
+.sector-card-photo { aspect-ratio: 4 / 3; }
+.sector-card-photo img { transition: opacity 0.35s ease, transform 0.6s ease; }
+.sector-card:hover .sector-card-photo img { transform: scale(1.04); }
+
+.sector-card-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 10px;
+  padding: 20px 22px 22px;
+  border-top: 4px solid var(--sector-accent);
+}
+.sector-card--tourism { --sector-accent: #2F6B63; }
+.sector-card--mining { --sector-accent: #6B4B3A; }
+.sector-card--education { --sector-accent: var(--primary, #8D493A); }
+
+.sector-card-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.sector-card h2 {
+  margin: 0;
+  font-family: 'Fraunces', 'Cormorant Garamond', Georgia, serif;
+  font-weight: 600;
+  font-size: 26px;
+  letter-spacing: -0.01em;
+}
+.sector-card-last {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #F4ECE4;
+  color: var(--primary, #8D493A);
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.sector-card p {
+  margin: 0;
+  flex: 1;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--text-secondary, #5F5650);
+}
+.sector-card-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  color: var(--sector-accent);
+  font-size: 14px;
+  font-weight: 600;
+}
+.sector-card-cta svg { transition: transform 0.25s ease; }
+.sector-card:hover .sector-card-cta svg { transform: translateX(4px); }
+
+@media (max-width: 980px) {
+  .sector-grid { grid-template-columns: 1fr; max-width: 640px; }
+  .sector-card { flex-direction: row; }
+  .sector-card-photo { aspect-ratio: auto; width: 42%; min-height: 200px; flex-shrink: 0; }
+  .sector-card-body { border-top: 0; border-left: 4px solid var(--sector-accent); }
+}
+@media (max-width: 560px) {
+  .sector-card { flex-direction: column; }
+  .sector-card-photo { width: 100%; min-height: 0; aspect-ratio: 16 / 10; }
+  .sector-card-body { border-left: 0; border-top: 4px solid var(--sector-accent); padding: 16px 18px 18px; }
+  .sector-card h2 { font-size: 22px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sector-card, .sector-card-photo img, .sector-card-cta svg { transition: none; }
+  .sector-card:hover { transform: none; }
+  .sector-card:hover .sector-card-photo img { transform: none; }
+}

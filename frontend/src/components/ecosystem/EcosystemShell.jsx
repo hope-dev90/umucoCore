@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 import UmucoLogo from '../UmucoLogo';
-import ExperienceSwitcher from './ExperienceSwitcher';
+import SectorMenu from './SectorMenu';
 import './EcosystemShell.css';
 
 const LANGUAGES = [
@@ -14,7 +14,7 @@ const LANGUAGES = [
 
 /**
  * Top-level shell for pages that sit above the three experiences
- * (overview, pricing) and for Tourism. Education and Mining keep their own
+ * (the sector home, pricing) and for Tourism. Education and Mining keep their own
  * sidebar shells, which carry the same switcher.
  */
 export default function EcosystemShell({ children, tone = 'light', className = '', immersive = false }) {
@@ -40,12 +40,12 @@ export default function EcosystemShell({ children, tone = 'light', className = '
     <div className={`eco-shell eco-shell--${tone} ${className}`}>
       <a href="#eco-main" className="eco-skip">Skip to content</a>
       <header className="eco-bar">
-        <Link to="/explore" className="eco-brand" aria-label="UmucoCore — ecosystem overview">
+        <Link to="/explore" className="eco-brand" aria-label="UmucoCore — all sectors">
           <UmucoLogo style={{ width: 32, height: 32, borderRadius: '50%' }} />
           <span>Umuco<span>core</span></span>
         </Link>
 
-        <ExperienceSwitcher />
+        <SectorMenu />
 
         <div className="eco-bar-right" ref={ref}>
           <div className="eco-menu-wrap">
@@ -89,9 +89,7 @@ export default function EcosystemShell({ children, tone = 'light', className = '
         </div>
       </header>
 
-      <main id="eco-main" className={`eco-main ${immersive ? 'eco-main--immersive' : 'has-xp-tabbar'}`}>{children}</main>
-      {/* Full-screen 3D pages keep the top switcher but give the tab bar's space to the scene. */}
-      {!immersive && <ExperienceSwitcher variant="tabbar" />}
+      <main id="eco-main" className={`eco-main ${immersive ? 'eco-main--immersive' : ''}`}>{children}</main>
     </div>
   );
 }

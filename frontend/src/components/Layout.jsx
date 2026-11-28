@@ -5,7 +5,7 @@ import { useLanguage } from '../contexts/LanguageContext';
 import './Layout.css';
 import '../styles/doomshield.css';
 import UmucoLogo from './UmucoLogo';
-import ExperienceSwitcher from './ecosystem/ExperienceSwitcher';
+import SectorMenu from './ecosystem/SectorMenu';
 
 const Icon = ({ d, size = 16, strokeWidth = 1.7 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none"
@@ -196,7 +196,7 @@ export default function Layout({
         <nav className="sidebar-nav">
           {!isAdmin && (
             <>
-              <NavLink item={{ label: t('eco.backToOverview'), path: '/explore', icon: 'overview' }} />
+              <NavLink item={{ label: t('eco.allSectors'), path: '/explore', icon: 'overview' }} />
               <div className="sidebar-section-label">{t('ui.navExplore')}</div>
               {exploreNav.map((item) => <NavLink key={item.path} item={item} />)}
 
@@ -229,7 +229,7 @@ export default function Layout({
         )}
       </aside>
 
-      <div className={`layout-main ${isAdmin ? '' : 'has-xp-tabbar'}`}>
+      <div className="layout-main">
         <header className="topbar">
           <button
             type="button"
@@ -250,7 +250,7 @@ export default function Layout({
               onChange={(e) => onSearchChange && onSearchChange(e.target.value)}
             />
           </label>
-          {!isAdmin && <ExperienceSwitcher />}
+          {!isAdmin && <SectorMenu />}
 
           <div className="topbar-right">
             <div className="topbar-lang" ref={langRef}>
@@ -328,7 +328,6 @@ export default function Layout({
 
         <main className="main-content">{children}</main>
       </div>
-      {!isAdmin && <ExperienceSwitcher variant="tabbar" />}
     </div>
   );
 }

@@ -33,7 +33,7 @@ import Profile     from './pages/Profile';
 import History     from './pages/History';
 import Library     from './pages/Library';
 import Admin       from './pages/admin/Admin';
-import EcosystemOverview from './pages/EcosystemOverview';
+import SectorHome from './pages/SectorHome';
 import Pricing     from './pages/Pricing';
 import PricingAccessAdmin from './pages/admin/PricingAccessAdmin';
 import CopyCode    from './pages/CopyCode';
@@ -127,7 +127,7 @@ function RiddlePopupGate() {
   // Riddles (with the 3D imigongo cube) appear across the platform, except
   // inside a full-screen 3D scene where they would cover the controls.
   if (/^\/tourism\/./.test(pathname)) return null;
-  // First visit: let the welcome on the overview play without a popup on top.
+  // First visit: let a new user pick a sector before any popup appears.
   if (pathname === '/explore' && (!access.loaded || !access.onboardedAt)) return null;
   return user && user.role !== 'admin' ? <RiddlePopup /> : null;
 }
@@ -154,7 +154,7 @@ export default function App() {
                 <Route path="/gov" element={<GovLogin />} />
 
                 {/* Ecosystem */}
-                <Route path="/explore"     element={<PrivateRoute><EcosystemOverview /></PrivateRoute>} />
+                <Route path="/explore"     element={<PrivateRoute><SectorHome /></PrivateRoute>} />
                 <Route path="/pricing"     element={<Pricing />} />
 
                 {/* Education (the original UmucoCore platform) */}

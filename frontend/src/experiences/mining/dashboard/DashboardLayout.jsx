@@ -3,7 +3,7 @@ import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../shared/contexts/AuthContext';
 import { useLanguage } from '../shared/contexts/LanguageContext';
 import UmucoLogo from '../shared/components/UmucoLogo';
-import ExperienceSwitcher from '../../../components/ecosystem/ExperienceSwitcher';
+import SectorMenu from '../../../components/ecosystem/SectorMenu';
 import ChatWidget, { openMiningChat } from '../components/ChatWidget';
 import { EDITOR_ROLES } from '../lib/roles';
 import { UMUCO_URL } from '../lib/localize';
@@ -165,7 +165,7 @@ export default function DashboardLayout() {
         </div>
       </aside>
 
-      <div className="layout-main has-xp-tabbar">
+      <div className="layout-main">
         <header className="topbar">
           <button type="button" className="topbar-hamburger" onClick={() => setMobileNavOpen(true)} aria-expanded={mobileNavOpen} aria-label={t('dash.openMenu')}>
             <Icon d={Icons.menu} size={18} />
@@ -178,7 +178,7 @@ export default function DashboardLayout() {
             <span className="topbar-search-icon"><Icon d={Icons.search} size={15} /></span>
             <input type="text" placeholder={t('dash.search')} aria-label={t('dash.search')} value={search} onChange={(e) => setSearch(e.target.value)} />
           </form>
-          <ExperienceSwitcher />
+          <SectorMenu />
 
           <div className="topbar-right">
             <div className="topbar-lang" ref={langRef}>
@@ -219,7 +219,6 @@ export default function DashboardLayout() {
 
         <main className="main-content"><Outlet /></main>
       </div>
-      <ExperienceSwitcher variant="tabbar" />
       <ChatWidget />
     </div>
   );

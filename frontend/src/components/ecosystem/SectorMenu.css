@@ -1,0 +1,105 @@
+.sector-menu { position: relative; flex-shrink: 0; }
+
+.sector-menu-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 12px 0 12px;
+  border: 1px solid var(--border, #ECE5DC);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--text-primary, #2A211D);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.sector-menu-btn:hover { border-color: #D9CBBC; }
+.sector-menu-btn.is-open { border-color: var(--primary, #8D493A); box-shadow: 0 0 0 3px rgba(141, 73, 58, 0.12); }
+.sector-menu-btn:focus-visible { outline: 2px solid var(--primary, #8D493A); outline-offset: 2px; }
+.sector-menu-btn > svg:first-child { color: var(--primary, #8D493A); }
+
+.sector-menu-current {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #F4ECE4;
+  color: var(--primary, #8D493A);
+  font-size: 12px;
+  font-weight: 600;
+}
+.sector-menu-short { display: none; }
+.sector-menu-chevron { display: inline-flex; color: var(--text-secondary, #5F5650); transition: transform 0.2s; }
+.sector-menu-btn.is-open .sector-menu-chevron { transform: rotate(180deg); }
+
+.sector-menu-list {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 300;
+  width: 300px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: #fff;
+  border: 1px solid var(--border, #ECE5DC);
+  border-radius: 14px;
+  box-shadow: 0 18px 40px -18px rgba(44, 26, 20, 0.35);
+}
+
+.sector-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border-radius: 10px;
+  color: var(--text-primary, #2A211D);
+  text-decoration: none;
+  outline: none;
+}
+.sector-menu-item:hover,
+.sector-menu-item:focus-visible { background: #F7F2EC; }
+.sector-menu-item:focus-visible { box-shadow: inset 0 0 0 2px var(--primary, #8D493A); }
+.sector-menu-item.is-active { background: #F4ECE4; }
+
+.sector-menu-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  color: #fff;
+}
+.sector-menu-item--tourism .sector-menu-icon { background: #2F6B63; }
+.sector-menu-item--mining .sector-menu-icon { background: #6B4B3A; }
+.sector-menu-item--education .sector-menu-icon { background: var(--primary, #8D493A); }
+
+.sector-menu-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.sector-menu-text strong { font-size: 14px; font-weight: 600; }
+.sector-menu-text small { font-size: 12px; color: var(--text-secondary, #5F5650); line-height: 1.35; }
+.sector-menu-check { margin-left: auto; color: var(--primary, #8D493A); display: inline-flex; }
+
+/* Narrow screens: icon + short label, menu anchored to the right edge if needed. */
+@media (max-width: 980px) {
+  .sector-menu-current { display: none; }
+}
+@media (max-width: 640px) {
+  .sector-menu-btn { padding: 0 10px; gap: 6px; }
+  .sector-menu-label { display: none; }
+  .sector-menu-short { display: inline; }
+  .sector-menu-list { position: fixed; top: 64px; left: 12px; right: 12px; width: auto; }
+}
+/* Sidebar shells (Education, Mining) also fit a search box and icons in the
+   top bar, so very narrow phones keep only the sector icon. */
+@media (max-width: 400px) {
+  .topbar .sector-menu-short { display: none; }
+  .topbar .sector-menu-btn { padding: 0 8px; }
+}
+@media (max-width: 640px) {
+  /* The sidebar shells' top bar floats 12px down and is 60px tall. */
+  .topbar .sector-menu-list { top: 80px; }
+}
