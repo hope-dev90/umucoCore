@@ -10,6 +10,8 @@ import { MineralArt } from '../components/cards';
 import ModelSlot from '../components/ModelSlot';
 import NotFound from './NotFound';
 import { appPath } from '../lib/shell';
+import Photo from '../../../components/ecosystem/Photo';
+import { MINERAL_PHOTOS } from '../../../data/sectorImages';
 
 export function Block({ title, children }) {
   return (
@@ -69,10 +71,17 @@ export default function MineralDetail() {
             <p className="mt-4 text-lg text-[#6F5B55] max-w-2xl">{loc(m, 'summary', language)}</p>
             <div className="mt-6"><SaveButton type="mineral" id={m.id} title={name} subtitle={m.formula} slug={m.slug} path={`/minerals/${m.slug}`} /></div>
           </div>
+          {!m.image_url && MINERAL_PHOTOS[m.slug] ? (
+            <div className="rounded-[18px] overflow-hidden border border-[#EADBC8] shadow-[0_8px_24px_rgba(44,26,20,0.09)] bg-white">
+              <Photo image={MINERAL_PHOTOS[m.slug]} ratio="10 / 7" eager fallbackLabel={name} />
+              <p className="px-4 py-2 text-xs text-[#8C847E]">{t('common.examplePhoto')}</p>
+            </div>
+          ) : (
           <figure className="rounded-[18px] overflow-hidden border border-[#EADBC8] shadow-[0_8px_24px_rgba(44,26,20,0.09)]">
             {m.image_url ? <img src={assetUrl(m.image_url)} alt={name} className="w-full aspect-[10/7] object-cover" /> : <MineralArt tone={tone} seed={m.id} className="w-full aspect-[10/7] block" />}
             {!m.image_url && <figcaption className="bg-white px-4 py-2 text-xs text-[#8C847E]">{t('common.illustration')}</figcaption>}
           </figure>
+          )}
       </HeroBand>
 
       <Container className="py-10 grid lg:grid-cols-[1.6fr_1fr] gap-6 items-start">

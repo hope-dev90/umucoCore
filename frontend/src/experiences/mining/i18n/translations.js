@@ -243,6 +243,7 @@ const en = {
   'common.none': 'None recorded yet.',
   'common.district': '{d} District',
   'common.illustration': 'Illustration — not a photograph of a real specimen',
+  'common.examplePhoto': 'Example photo of this rock or mineral — not taken in Rwanda.',
 
   'map.title': 'Geological & mining map',
   'map.subtitle': 'Select a place to see its minerals, rocks and geological setting.',
@@ -666,6 +667,7 @@ const fr = {
   'common.none': 'Rien d’enregistré pour l’instant.',
   'common.district': 'District de {d}',
   'common.illustration': 'Illustration — pas une photo d’un véritable échantillon',
+  'common.examplePhoto': 'Photo d’exemple de cette roche ou de ce minéral — pas prise au Rwanda.',
 
   'map.title': 'Carte géologique et minière',
   'map.subtitle': 'Sélectionnez un lieu pour voir ses minéraux, ses roches et son contexte géologique.',
@@ -1092,6 +1094,7 @@ const rw = {
   'common.none': 'Nta kirandikwa.',
   'common.district': 'Akarere ka {d}',
   'common.illustration': "Igishushanyo — si ifoto y'ibuye nyaryo",
+  'common.examplePhoto': "Ifoto y'urugero y'iri buye cyangwa iri bucukurwa — ntiyafatiwe mu Rwanda.",
 
   'map.title': "Ikarita y'imiterere y'isi n'ubucukuzi",
   'map.subtitle': "Hitamo ahantu urebe amabuye y'agaciro, amabuye n'imiterere yaho.",

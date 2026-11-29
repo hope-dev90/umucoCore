@@ -6,6 +6,7 @@ import { assetUrl } from '../shared/config/api';
 import { loc, CATEGORY_TONE, ROCK_TONE } from '../lib/localize';
 import { StatusBadge, VerificationBadge, Chip } from './ui';
 import { appPath } from '../lib/shell';
+import { MINERAL_PHOTOS, ROCK_PHOTOS } from '../../../data/sectorImages';
 
 // Simple geometric artwork used until real specimen photographs are uploaded.
 // Always labelled as an illustration so it is never mistaken for a real specimen.
@@ -46,9 +47,10 @@ export function RockArt({ tone = '#8D493A', rockClass = 'igneous', className = '
   );
 }
 
-function Media({ image, children, label }) {
-  if (image) {
-    return <img src={assetUrl(image)} alt={label} loading="lazy" className="w-full h-full object-cover" />;
+// Uploaded image first, then a downloaded specimen photo (data/sectorImages.js), then the illustration.
+function Media({ image, photo, children, label }) {
+  if (image || photo) {
+    return <img src={image ? assetUrl(image) : photo.src} alt={label} loading="lazy" className="w-full h-full object-cover" />;
   }
   return children;
 }
@@ -63,7 +65,7 @@ export function MineralCard({ mineral }) {
       className="group flex flex-col bg-white rounded-[14px] border border-[#ECE5DC] overflow-hidden shadow-[0_1px_4px_rgba(44,26,20,0.06)] hover:shadow-[0_8px_24px_rgba(44,26,20,0.09)] hover:-translate-y-0.5 transition-all"
     >
       <div className="relative aspect-[10/7] overflow-hidden">
-        <Media image={mineral.image_url} label={name}>
+        <Media image={mineral.image_url} photo={MINERAL_PHOTOS[mineral.slug]} label={name}>
           <MineralArt tone={tone} seed={mineral.id || 0} className="w-full h-full group-hover:scale-[1.03] transition-transform duration-500" />
         </Media>
         {mineral.formula && (
@@ -96,7 +98,7 @@ export function RockCard({ rock }) {
       className="group flex flex-col bg-white rounded-[14px] border border-[#ECE5DC] overflow-hidden shadow-[0_1px_4px_rgba(44,26,20,0.06)] hover:shadow-[0_8px_24px_rgba(44,26,20,0.09)] hover:-translate-y-0.5 transition-all"
     >
       <div className="aspect-[10/7] overflow-hidden">
-        <Media image={rock.image_url} label={name}>
+        <Media image={rock.image_url} photo={ROCK_PHOTOS[rock.slug]} label={name}>
           <RockArt tone={tone} rockClass={rock.rock_class} className="w-full h-full group-hover:scale-[1.03] transition-transform duration-500" />
         </Media>
       </div>

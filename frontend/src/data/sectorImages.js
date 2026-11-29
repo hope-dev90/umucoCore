@@ -176,11 +176,125 @@ export const TOURISM_IMAGES = {
 };
 
 // Mineral slug (from /api/mining/minerals) -> specimen photo.
+// Specimen photos for minerals and rocks without a photo of their own (mostly CC0 GeoDIL museum photos).
+export const SPECIMENS = {
+  coltan: {
+    src: commons('e/e3', 'Tantalite_pegmatite_(GeoDIL_number_-_43).jpg'),
+    alt: "Tantalite crystals in pegmatite (columbite–tantalite group)",
+    credit: "Shannon Heinle", license: "CC0",
+    page: "https://commons.wikimedia.org/wiki/File:Tantalite_pegmatite_(GeoDIL_number_-_43).jpg",
+  },
+  gold: {
+    src: commons('6/6d', 'Gold_nugget_(placer_gold)_(Pennsylvania_Mountain%2C_Alma_Mining_District%2C_Park_County%2C_Colorado%2C_USA)_1_(17064000675).jpg'),
+    alt: "A nugget of native gold",
+    credit: "James St. John", license: "CC BY 2.0",
+    page: "https://commons.wikimedia.org/wiki/File:Gold_nugget_(placer_gold)_(Pennsylvania_Mountain,_Alma_Mining_District,_Park_County,_Colorado,_USA)_1_(17064000675).jpg",
+  },
+  beryl: {
+    src: commons('6/66', 'Beryl-erongoberylbicolor1.jpg'),
+    alt: "A beryl crystal specimen",
+    credit: "Robert M. Lavinsky", license: "CC BY-SA 3.0",
+    page: "https://commons.wikimedia.org/wiki/File:Beryl-erongoberylbicolor1.jpg",
+  },
+  quartz: {
+    src: commons('5/51', 'Quartz_(GeoDIL_number_-_935).jpg'),
+    alt: "Quartz crystals",
+    credit: "Twyla Baker", license: "CC0",
+    page: "https://commons.wikimedia.org/wiki/File:Quartz_(GeoDIL_number_-_935).jpg",
+  },
+  muscovite: {
+    src: commons('e/e5', 'Muscovite_(GeoDIL_number_-_39).jpg'),
+    alt: "Sheets of muscovite mica",
+    credit: "Shannon Heinle", license: "CC0",
+    page: "https://commons.wikimedia.org/wiki/File:Muscovite_(GeoDIL_number_-_39).jpg",
+  },
+  calcite: {
+    src: commons('6/6c', 'Calcite_crystal_(GeoDIL_number_-_698).jpg'),
+    alt: "A calcite crystal",
+    credit: "Nessa Eull", license: "CC0",
+    page: "https://commons.wikimedia.org/wiki/File:Calcite_crystal_(GeoDIL_number_-_698).jpg",
+  },
+  kaolinite: {
+    src: commons('2/2b', 'Kaolinite_(GeoDIL_number_-_2357).jpg'),
+    alt: "Kaolinite (kaolin clay)",
+    credit: "Shannon Heinle", license: "CC0",
+    page: "https://commons.wikimedia.org/wiki/File:Kaolinite_(GeoDIL_number_-_2357).jpg",
+  },
+  granite: {
+    src: commons('1/10', 'Biotite_granite_(GeoDIL_number_-_956).jpg'),
+    alt: "A sample of biotite granite",
+    credit: "Darla Sondrol", license: "CC0",
+    page: "https://commons.wikimedia.org/wiki/File:Biotite_granite_(GeoDIL_number_-_956).jpg",
+  },
+  basalt: {
+    src: commons('5/52', 'Basalt_(GeoDIL_number_-_455).jpg'),
+    alt: "A sample of basalt",
+    credit: "Nessa Eull", license: "CC0",
+    page: "https://commons.wikimedia.org/wiki/File:Basalt_(GeoDIL_number_-_455).jpg",
+  },
+  scoria: {
+    src: commons('a/ae', 'Scoria_(GeoDIL_number_-_138).jpg'),
+    alt: "Vesicular volcanic scoria",
+    credit: "Mike Davis", license: "CC0",
+    page: "https://commons.wikimedia.org/wiki/File:Scoria_(GeoDIL_number_-_138).jpg",
+  },
+  quartzite: {
+    src: commons('2/22', 'Quartzite_(GeoDIL_number_-_513).jpg'),
+    alt: "A sample of quartzite",
+    credit: "Nessa Eull", license: "CC0",
+    page: "https://commons.wikimedia.org/wiki/File:Quartzite_(GeoDIL_number_-_513).jpg",
+  },
+  micaSchist: {
+    src: commons('2/28', 'Mica_schist_(GeoDIL_number_-_425).jpg'),
+    alt: "A sample of mica schist",
+    credit: "Mike Davis", license: "CC0",
+    page: "https://commons.wikimedia.org/wiki/File:Mica_schist_(GeoDIL_number_-_425).jpg",
+  },
+  phyllite: {
+    src: commons('4/4c', 'Phyllite_(GeoDIL_number_-_423).jpg'),
+    alt: "A sample of phyllite",
+    credit: "Mike Davis", license: "CC0",
+    page: "https://commons.wikimedia.org/wiki/File:Phyllite_(GeoDIL_number_-_423).jpg",
+  },
+  limestone: {
+    src: commons('a/ac', 'Limestone_(GeoDIL_number_-_295).jpg'),
+    alt: "A sample of limestone",
+    credit: "Mike Davis", license: "CC0",
+    page: "https://commons.wikimedia.org/wiki/File:Limestone_(GeoDIL_number_-_295).jpg",
+  },
+  laterite: {
+    src: commons('7/75', 'Laterite_stones_03.jpg'),
+    alt: 'An outcrop of red laterite',
+    credit: 'Eloquenttheory', license: 'CC BY-SA 4.0',
+    page: 'https://commons.wikimedia.org/wiki/File:Laterite_stones_03.jpg',
+  },
+};
+
 export const MINERAL_PHOTOS = {
   cassiterite: IMAGES.cassiterite,
   wolframite: IMAGES.wolframite,
   spodumene: IMAGES.spodumene,
   tourmaline: IMAGES.tourmaline,
+  'columbite-tantalite': SPECIMENS.coltan,
+  'gold': SPECIMENS.gold,
+  'beryl': SPECIMENS.beryl,
+  'quartz': SPECIMENS.quartz,
+  'muscovite': SPECIMENS.muscovite,
+  'calcite': SPECIMENS.calcite,
+  'kaolinite': SPECIMENS.kaolinite,
+};
+
+// Rock slug (from /api/mining/rocks) -> specimen or outcrop photo.
+export const ROCK_PHOTOS = {
+  pegmatite: IMAGES.pegmatiteOutcrop,
+  'granite': SPECIMENS.granite,
+  'basalt': SPECIMENS.basalt,
+  'scoria': SPECIMENS.scoria,
+  'quartzite': SPECIMENS.quartzite,
+  'mica-schist': SPECIMENS.micaSchist,
+  'phyllite': SPECIMENS.phyllite,
+  'limestone': SPECIMENS.limestone,
+  'laterite': SPECIMENS.laterite,
 };
 
 // Geological region slug (from /api/mining/regions) -> landscape photo.
