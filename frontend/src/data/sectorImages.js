@@ -120,6 +120,58 @@ export const IMAGES = {
   },
 };
 
+// Tourism dashboard and destinations
+export const TOURISM_IMAGES = {
+  hero: {
+    src: commons('b/b7', 'Holly_Rwanda_Landscape_Image_hills_of_Rwanda.jpg', 1280),
+    alt: 'Green hills and valleys of rural Rwanda',
+    credit: 'Emile Maurice', license: 'CC BY 4.0',
+    page: 'https://commons.wikimedia.org/wiki/File:Holly_Rwanda_Landscape_Image_hills_of_Rwanda.jpg',
+  },
+  'kandt-house': {
+    src: commons('c/c5', 'Kandt_House_Museum_%286%29.jpg'),
+    alt: 'The Kandt House Museum in Kigali: pink walls, red tiled roofs and teal-framed windows',
+    credit: 'Adygrafix250', license: 'CC BY-SA 4.0',
+    page: 'https://commons.wikimedia.org/wiki/File:Kandt_House_Museum_(6).jpg',
+  },
+  'kings-palace-nyanza': {
+    src: commons('6/6c', 'King%27s_Palace_Museum_2022-1.jpg'),
+    alt: 'The reconstructed royal hut at the King’s Palace Museum in Nyanza, with its domed thatched roof',
+    credit: 'Yakov Fedorov', license: 'CC BY-SA 4.0',
+    page: 'https://commons.wikimedia.org/wiki/File:King%27s_Palace_Museum_2022-1.jpg',
+  },
+  'ethnographic-museum-huye': {
+    src: commons('4/47', 'RwandaNationalMuseum.jpg'),
+    alt: 'The brick buildings and courtyard of the Ethnographic Museum in Huye',
+    credit: 'Amakuru', license: 'CC BY-SA 3.0',
+    page: 'https://commons.wikimedia.org/wiki/File:RwandaNationalMuseum.jpg',
+  },
+  'volcanoes-national-park': {
+    src: commons('4/43', 'Mountain_gorilla_%28Gorilla_beringei_beringei%29_female_with_baby.jpg'),
+    alt: 'A mountain gorilla mother with her baby',
+    credit: 'Charles J. Sharp', license: 'CC BY-SA 4.0',
+    page: 'https://commons.wikimedia.org/wiki/File:Mountain_gorilla_(Gorilla_beringei_beringei)_female_with_baby.jpg',
+  },
+  'nyungwe-national-park': {
+    src: commons('e/eb', 'Nyungwe_Canopy_Walk.jpg'),
+    alt: 'The canopy walkway above the Nyungwe rainforest',
+    credit: 'Alex Niragira', license: 'CC BY-SA 4.0',
+    page: 'https://commons.wikimedia.org/wiki/File:Nyungwe_Canopy_Walk.jpg',
+  },
+  'akagera-national-park': {
+    src: commons('8/83', 'Akagera_National_Park_Giraffes.jpg'),
+    alt: 'Giraffes on the savanna of Akagera National Park',
+    credit: 'Alex shema', license: 'CC BY-SA 4.0',
+    page: 'https://commons.wikimedia.org/wiki/File:Akagera_National_Park_Giraffes.jpg',
+  },
+  'lake-kivu': {
+    src: commons('1/10', 'Along_Lake_Kivu.jpg'),
+    alt: 'The shore of Lake Kivu with hills beyond',
+    credit: 'Adebola Falade', license: 'CC BY-SA 4.0',
+    page: 'https://commons.wikimedia.org/wiki/File:Along_Lake_Kivu.jpg',
+  },
+};
+
 // Mineral slug (from /api/mining/minerals) -> specimen photo.
 export const MINERAL_PHOTOS = {
   cassiterite: IMAGES.cassiterite,
