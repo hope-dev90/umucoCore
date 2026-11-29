@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Search, Inbox } from 'lucide-react';
+import { ArrowRight, Search, Inbox, ExternalLink } from 'lucide-react';
 import { useLanguage } from '../shared/contexts/LanguageContext';
 import { useApi } from '../hooks/useApi';
 import { loc, CATEGORY_TONE, ROCK_TONE, KIND_TONE } from '../lib/localize';
@@ -9,9 +9,11 @@ import { StatusBadge, VerificationBadge, ErrorState } from '../components/ui';
 import MiningMap from '../components/MiningMap';
 import Photo from '../../../components/ecosystem/Photo';
 import { IMAGES, MINERAL_PHOTOS, REGION_PHOTOS } from '../../../data/sectorImages';
+import { RMB_NEWS, RMB_NEWS_SOURCE } from '../data/rmbNews';
 import './MiningDashboard.css';
 
-const SECTIONS = ['geology', 'minerals', 'places', 'industry', 'sustainability', 'research', 'opportunities'];
+const SECTIONS = ['news', 'geology', 'minerals', 'places', 'industry', 'sustainability', 'research', 'opportunities'];
+const NEWS_TOPICS = ['all', 'production', 'investment', 'policy', 'petroleum', 'partnership', 'people', 'community'];
 const ROCK_CLASSES = ['igneous', 'sedimentary', 'metamorphic'];
 
 const hardness = (m) => {
@@ -48,6 +50,56 @@ function Empty({ children }) {
       <Inbox size={18} aria-hidden="true" />
       <p>{children}</p>
     </div>
+  );
+}
+
+function NewsList({ items, t, language }) {
+  const fmt = (d) => new Date(d + 'T12:00:00').toLocaleDateString(language === 'rw' ? 'en-GB' : language, { day: 'numeric', month: 'short', year: 'numeric' });
+  return (
+    <ul className="md-news">
+      {items.map((n) => (
+        <li key={n.url} className="md-news-item">
+          <div className="md-news-meta">
+            <time dateTime={n.date}>{fmt(n.date)}</time>
+            <span className="md-news-topic">{t(`md.news.topic.${n.topic}`)}</span>
+            <VerificationBadge status={n.verification_status} />
+          </div>
+          <h3>{n.title}</h3>
+          <p>{n.summary}</p>
+          <a href={n.url} target="_blank" rel="noopener noreferrer" className="md-link">
+            {t('md.news.original')} <ExternalLink size={12} aria-hidden="true" />
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function NewsSection({ t, language }) {
+  const [topic, setTopic] = useState('all');
+  const [showAll, setShowAll] = useState(false);
+  const list = topic === 'all' ? RMB_NEWS : RMB_NEWS.filter((n) => n.topic === topic);
+  const shown = showAll ? list : list.slice(0, 6);
+  return (
+    <section id="md-news" className="md-section" aria-labelledby="md-news-title">
+      <SectionHead id="md-news" title={t('md.news.title')} sub={t('md.news.sub')}
+        action={<a href={RMB_NEWS_SOURCE.url} target="_blank" rel="noopener noreferrer" className="md-link">rmb.gov.rw <ExternalLink size={12} aria-hidden="true" /></a>} />
+      <p className="md-note">{t('md.news.note', { n: RMB_NEWS.length })}</p>
+      <div className="md-tabs" role="group" aria-label={t('md.news.filter')}>
+        {NEWS_TOPICS.map((k) => (
+          <button key={k} type="button" className={`md-tab ${topic === k ? 'is-active' : ''}`} aria-pressed={topic === k}
+            onClick={() => { setTopic(k); setShowAll(false); }}>
+            {t(`md.news.topic.${k}`)}
+          </button>
+        ))}
+      </div>
+      <NewsList items={shown} t={t} language={language} />
+      {list.length > 6 && (
+        <button type="button" className="md-more-btn" onClick={() => setShowAll((v) => !v)} aria-expanded={showAll}>
+          {showAll ? t('md.news.less') : t('md.news.all', { n: list.length })}
+        </button>
+      )}
+    </section>
   );
 }
 
@@ -185,6 +237,9 @@ export default function MiningDashboard() {
       </nav>
 
       {failed && <ErrorState onRetry={reloadAll} />}
+
+      {/* News from RMB */}
+      <NewsSection t={t} language={language} />
 
       {/* Geological information */}
       <section id="md-geology" className="md-section" aria-labelledby="md-geology-title">
@@ -472,7 +527,8 @@ export default function MiningDashboard() {
       {/* Opportunities */}
       <section id="md-opportunities" className="md-section" aria-labelledby="md-opportunities-title">
         <SectionHead id="md-opportunities" title={t('md.opportunities.title')} sub={t('md.opportunities.sub')} />
-        <Empty>{t('md.opportunities.empty')}</Empty>
+        <p className="md-note">{t('md.opportunities.fromRmb')}</p>
+        <NewsList items={RMB_NEWS.filter((n) => n.topic === 'investment')} t={t} language={language} />
       </section>
     </div>
   );

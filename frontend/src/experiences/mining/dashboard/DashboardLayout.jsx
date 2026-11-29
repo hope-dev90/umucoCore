@@ -4,7 +4,7 @@ import { useAuth } from '../shared/contexts/AuthContext';
 import { useLanguage } from '../shared/contexts/LanguageContext';
 import UmucoLogo from '../shared/components/UmucoLogo';
 import SectorMenu from '../../../components/ecosystem/SectorMenu';
-import ChatWidget, { openMiningChat } from '../components/ChatWidget';
+import ChatWidget from '../components/ChatWidget';
 import { EDITOR_ROLES } from '../lib/roles';
 import { UMUCO_URL } from '../lib/localize';
 // Same app-shell styles as UmucoCore.rw's dashboard (copied unchanged).
@@ -28,7 +28,6 @@ export const Icons = {
   pick: 'M14.5 4.5c3 0 5.5 1.5 6.5 3.5-2.5-1-5-1-7 .5 M14.5 4.5c0 3-1.5 5.5-3.5 6.5 1-2.5 1-5-.5-7 M12 8 3 17l1.5 1.5L13.5 9.5',
   book: 'M4 19.5A2.5 2.5 0 0 1 6.5 17H20 M4 4.5A2.5 2.5 0 0 1 6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5z',
   saved: 'M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z',
-  sparkles: 'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z M5 3v4 M3 5h4 M19 17v4 M17 19h4',
   archive: 'M21 8v13H3V8 M1 3h22v5H1z M10 12h4',
   chart: 'M3 3v18h18 M7 16V9 M12 16V5 M17 16v-7',
   logout: 'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4 M16 17l5-5-5-5 M21 12H9',
@@ -86,7 +85,6 @@ export default function DashboardLayout() {
         { label: t('dash.nav.overview'), path: '/mining', icon: 'home', exact: true },
         { label: t('dash.nav.saved'), path: '/mining/saved', icon: 'saved' },
         { label: t('model.pageTitle'), path: '/mining/models', icon: 'cube' },
-        { label: t('dash.nav.ask'), icon: 'sparkles', onClick: () => openMiningChat() },
       ],
     },
     {
