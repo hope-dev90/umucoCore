@@ -9,6 +9,8 @@ from .config import MATERIALS
 TEXTURE_SETS = {
     'plaster':  (T.plaster, 2048, True, False),
     'roof':     (T.roof_sheet, 1024, True, False),
+    'tiles':    (T.clay_tiles, 1024, True, False),
+    'brick':    (T.brick, 1024, True, False),
     'timber':   (T.timber, 1024, True, False),
     'floor':    (T.floorboards, 2048, True, False),
     'stone':    (T.stone, 1024, True, False),

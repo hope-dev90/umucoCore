@@ -131,6 +131,48 @@ def roof_sheet(n=1024, corrugations=10):
     return np.clip(c, 0, 1), normal_from_height(h, 5.0)
 
 
+def clay_tiles(n=1024, cols=6, rows=8):
+    """Terracotta Roman/pantile roof tiles as on the Kandt House today: rounded
+    channels across U, overlapping courses down V, sun-faded and lichen-streaked."""
+    u = (np.arange(n) / n)[None, :].repeat(n, 0)
+    v = (np.arange(n) / n)[:, None].repeat(n, 1)
+    cu = (u * cols) % 1.0
+    cv = (v * rows) % 1.0
+    roll = np.sin(cu * np.pi) ** 0.8                       # rounded tile profile
+    course = cv                                            # each course thickens towards its lower edge
+    lip = np.clip((cv - 0.86) / 0.14, 0, 1)                # shadow under the next course
+    tid = np.floor(u * cols) + np.floor(v * rows) * 31
+    tile_var = (np.sin(tid * 12.9898) * 43758.5453) % 1.0  # per-tile colour shift
+    low = spectral(n, 24, beta=2.6, fmin=1)
+    fine = spectral(n, 25, beta=1.0, fmin=48)
+    streak = spectral(n, 26, beta=2.2, fmin=2, stretch=(1.0, 0.1))
+    base = mix(col(0.74, 0.36, 0.22)[None, None], col(0.62, 0.28, 0.17)[None, None], tile_var[..., None] * 0.7 + low[..., None] * 0.3)
+    c = base * (0.78 + 0.26 * roll[..., None]) * (0.94 + 0.08 * fine[..., None])
+    c = mix(c, col(0.30, 0.16, 0.11)[None, None], lip[..., None] * 0.55)
+    c = mix(c, col(0.50, 0.42, 0.34)[None, None], np.clip((streak - 0.66) * 2.0, 0, 1)[..., None] * 0.35)   # lichen / dirt
+    h = roll * 0.7 + course * 0.35 - lip * 0.5 + 0.04 * fine
+    return np.clip(c, 0, 1), normal_from_height(h, 4.0)
+
+
+def brick(n=1024, rows=13, per_row=4):
+    """Fired red-brown brick in running bond with pale mortar (verandah piers)."""
+    u = (np.arange(n) / n)[None, :].repeat(n, 0)
+    v = (np.arange(n) / n)[:, None].repeat(n, 1)
+    r = np.floor(v * rows)
+    uu = (u * per_row + 0.5 * (r % 2)) % 1.0
+    vv = (v * rows) % 1.0
+    mortar = ((uu < 0.035) | (uu > 0.965) | (vv < 0.07) | (vv > 0.93)).astype(float)
+    bid = np.floor(u * per_row + 0.5 * (r % 2)) + r * 17
+    var = (np.sin(bid * 78.233) * 43758.5453) % 1.0
+    fine = spectral(n, 71, beta=1.0, fmin=40)
+    low = spectral(n, 72, beta=2.4, fmin=1)
+    b = mix(col(0.58, 0.29, 0.18)[None, None], col(0.44, 0.22, 0.14)[None, None], var[..., None] * 0.8 + low[..., None] * 0.2)
+    b *= (0.9 + 0.16 * fine[..., None])
+    c = mix(b, col(0.72, 0.67, 0.58)[None, None] * (0.92 + 0.1 * fine[..., None]), mortar[..., None])
+    h = (1 - mortar) * 0.8 + 0.15 * fine
+    return np.clip(c, 0, 1), normal_from_height(h, 2.5)
+
+
 def timber(n=1024):
     """Stained hardwood grain running along U."""
     grain = spectral(n, 31, beta=2.0, fmin=1, stretch=(0.04, 1.0))

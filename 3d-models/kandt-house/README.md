@@ -19,7 +19,7 @@ npm run serve        # then open http://localhost:8137/preview.html
 Requirements: **Blender 4.5** (any 4.2+ should work) and **Node 18+**.
 
 ```bash
-npm run build        # full quality -> assets/museum.glb (~1 h on a 12-thread CPU, almost all of it the Cycles AO bake)
+npm run build        # full quality -> assets/museum.glb (about 10-15 min, mostly the AO bake)
 npm run build:fast   # quarter-size textures and a quick bake -> build/fast.glb (about 1 min)
 ```
 
@@ -95,10 +95,11 @@ kandt_house_museum                 extras: title, description, units, up, front
 │  ├─ room_05_ecosystems           exhibit_wetland_diorama, exhibit_forest_diorama
 │  └─ room_06_kandt_history        exhibit_kandt_desk, exhibit_kigali_map_table, exhibit_history_panels
 ├─ roof                            hide this node for the cut-away (dollhouse) view
-│  ├─ roof_structure               hipped corrugated roof, soffits, fascia, ridge and hip caps
+│  ├─ roof_structure               hipped tile roof, soffits, fascia, ridge and hip caps
+│  ├─ upper_storey                 raised central block with its own tile roof and teal windows
 │  ├─ chimney
 │  └─ ceiling                      ceilings, cornices, ceiling roses
-├─ verandah                        floor, steps, posts with bases/capitals/braces, lean-to roof, rafters
+├─ verandah                        floor, steps, brick piers, glazed teal screens, lean-to roof, rafters
 ├─ lights                          light_room_01_entrance_hall … light_room_06_kandt_history
 ├─ garden
 │  ├─ garden_ground, garden_paths, flower_beds, boundary_wall
@@ -147,10 +148,12 @@ Each of these is a value in `config.py` (or a builder in `interior.py`). Please 
 
 **Building**
 1. **Footprint and height:** a 20 × 11 m rectangle, 0.45 m walls, the floor 0.6 m above the garden, walls 4.0 m high, ceilings 3.7 m. These are estimates, not measurements. The real house may have wings, projections or a different proportion.
-2. **Roof:** hipped, 28° pitch, 0.7 m eaves, painted corrugated iron in a weathered red-brown, with white fascia boards and ridge and hip caps. The shape, pitch, material and colour all need checking.
+2. **Roof:** low-pitched (22°) hipped roofs in terracotta clay tiles with grey fascias, plus a raised central block (8 × 6.2 m, about 3.9 m above the main walls) with its own hipped tile roof and small teal windows. The tiles, colours and the raised block follow 2020s photos (see below); the block's exact size and height are read off photographs, not measured. Older photos (around 2009) show red sheet roofing, so the tiles are a later change.
 3. **Chimney:** one rendered chimney on the back slope. Its existence, position and size are guesses; the brief asked for a chimney, but I couldn't confirm one.
-4. **Verandah:** assumed to run along the front only, full width and 3 m deep. It has 8 square timber posts on stone bases with braces, a lean-to roof, a boarded ceiling and exposed rafters, a stone-flag floor and 4 central steps. There's no balustrade. The real one may have arches or masonry piers, may wrap around the sides, or may sit under the main roof.
-5. **Walls:** lime-washed plaster on a dressed volcanic stone plinth. The texture, colour and plinth height are assumptions.
+4. **Verandah:** runs along the front, full width and 3 m deep. As in the photos it has square brick piers under a plastered lintel, with teal glazed screens on a low plastered base between them; the central bay at the steps is left open as the way in, which is an assumption about the real entrance. It has a lean-to tile roof, a boarded ceiling, a stone-flag floor and 4 central steps.
+5. **Walls:** pink lime-washed plaster outside (light inside) on a dressed volcanic stone plinth, with teal-painted window and door joinery in small square panes, as in the photos. Arched window heads seen at the back are not modelled yet.
+
+**Photo references** (Wikimedia Commons): `Kandt House Museum (6)`, `(7)`, `(8)`, `(14)` by Adygrafix250 (CC BY-SA 4.0), and `Kandt House Kigali (back view)` (public domain).
 6. **Openings:**
    - **Count and position:** the number and positions of windows and doors are invented to give a symmetrical front with a central double door and a single back door.
    - **Windows:** timber casements with glazing bars, plaster surrounds, stone sills and cream curtains.

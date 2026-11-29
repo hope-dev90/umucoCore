@@ -20,9 +20,16 @@ QUALITY = {
 # factor: sRGB colour multiplied with the texture. All PBR metallic-roughness.
 # ---------------------------------------------------------------------------
 MATERIALS = {
-    'plaster':       dict(tex='plaster', tile=(2.5, 2.5), rough=0.92),
-    'plaster_trim':  dict(tex='plaster', tile=(2.5, 2.5), rough=0.85, factor=(0.97, 0.95, 0.90)),
-    'roof_sheet':    dict(tex='roof', tile=(0.76, 0.76), rough=0.6, metal=0.15),   # ASSUMPTION: painted corrugated iron, red-brown
+    # Colours checked against 2020s photos of the museum (Wikimedia Commons, see README):
+    # pink lime-washed walls, terracotta tiles, teal window and door joinery, brick piers.
+    'plaster':       dict(tex='plaster', tile=(2.5, 2.5), rough=0.92, factor=(1.0, 0.79, 0.86)),
+    'plaster_trim':  dict(tex='plaster', tile=(2.5, 2.5), rough=0.85, factor=(1.0, 0.93, 0.94)),
+    'plaster_wall':  dict(tex='plaster', tile=(2.5, 2.5), rough=0.92),                    # garden wall stays off-white
+    'roof_sheet':    dict(tex='roof', tile=(0.76, 0.76), rough=0.6, metal=0.15),   # earlier corrugated iron (kept for reference)
+    'roof_tiles':    dict(tex='tiles', tile=(1.5, 2.0), rough=0.78),
+    'brick':         dict(tex='brick', tile=(1.0, 1.0), rough=0.9),
+    'paint_teal':    dict(color=(0.04, 0.50, 0.55), rough=0.45),
+    'paint_grey':    dict(color=(0.42, 0.45, 0.47), rough=0.55),
     'timber':        dict(tex='timber', tile=(1.2, 1.2), rough=0.6),
     'timber_door':   dict(tex='timber', tile=(1.2, 1.2), rough=0.55, factor=(0.80, 0.72, 0.66)),
     'boards':        dict(tex='floor', tile=(2.1, 2.1), rough=0.7, factor=(0.85, 0.80, 0.74)),  # verandah ceiling, soffits
@@ -64,7 +71,12 @@ HOUSE = dict(
     plinth_out=0.1,           # plinth projection beyond the wall
 )
 
-ROOF = dict(pitch_deg=28.0, overhang=0.7, thickness=0.14, fascia=0.24)          # ASSUMPTION: hipped
+ROOF = dict(pitch_deg=22.0, overhang=0.7, thickness=0.14, fascia=0.24)          # hipped, low pitch (photos)
+
+# Raised central block with its own hipped tile roof and small upper windows (photos).
+# Size and height are ASSUMPTIONS read off photographs, not measurements.
+UPPER = dict(width=8.0, depth=6.2, wall_top_above=3.9, wall=0.35, roof_pitch_deg=22.0, overhang=0.55,
+             front_window=(2.2, 1.15), side_window=(0.9, 0.9))
 
 CHIMNEY = dict(x=5.0, z=-4.8, sx=0.8, sz=0.6, above_ridge=0.6)                   # ASSUMPTION: position and size
 
@@ -86,7 +98,8 @@ VERANDAH = dict(
     depth=3.0, posts=8, post=0.2, post_base=0.36, post_base_h=0.35,
     beam_w=0.2, beam_h=0.24, roof_drop=0.62, roof_pitch_deg=12.0, roof_overhang=0.4,
     steps=4, tread=0.34, step_width=3.0,
-)                                                        # ASSUMPTION: front only, timber posts
+    pier=0.44, screen_base=0.65, entrance_bay=3,         # brick piers, glazed screens; bay index left open at the steps
+)                                                        # front only; brick piers and glazed screens (photos)
 
 # ---------------------------------------------------------------------------
 # Interior: hall partitions at x = cx +- hall/2, cross walls at z = cz

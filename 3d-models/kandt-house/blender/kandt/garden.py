@@ -117,16 +117,16 @@ def boundary_wall(ctx):
             mb.box(a0, y0, fixed - th / 2, a1, y1, fixed + th / 2, mat, skip=skip)
         else:
             mb.box(fixed - th / 2, y0, a0, fixed + th / 2, y1, a1, mat, skip=skip)
-        ctx.collision_walls.append((axis, fixed, a0, a1, th, y1)) if mat == 'plaster' else None
+        ctx.collision_walls.append((axis, fixed, a0, a1, th, y1)) if mat == 'plaster_wall' else None
 
     for axis, fixed, a0, a1 in runs:
         seg(axis, fixed, a0, a1, 0, 0.35, t + 0.08, 'stone', ('-y',))
-        seg(axis, fixed, a0, a1, 0.35, h, t, 'plaster', ('-y', '+y'))
+        seg(axis, fixed, a0, a1, 0.35, h, t, 'plaster_wall', ('-y', '+y'))
         seg(axis, fixed, a0 - 0.04, a1 + 0.04, h, h + 0.08, t + 0.1, 'stone', ())
     ps = G['pillar'] / 2
     pillars = [(CX - gh - ps, wz), (CX + gh + ps, wz), (-wx, -wz), (wx, -wz), (-wx, wz), (wx, wz)]
     for x, z in pillars:
-        mb.box(x - ps, 0, z - ps, x + ps, G['pillar_h'], z + ps, 'plaster', skip=('-y',))
+        mb.box(x - ps, 0, z - ps, x + ps, G['pillar_h'], z + ps, 'plaster_wall', skip=('-y',))
         mb.box(x - ps - 0.05, 0, z - ps - 0.05, x + ps + 0.05, 0.4, z + ps + 0.05, 'stone', skip=('-y',))
         mb.box(x - ps - 0.06, G['pillar_h'], z - ps - 0.06, x + ps + 0.06, G['pillar_h'] + 0.1, z + ps + 0.06, 'stone')
         mb.cylinder((x, G['pillar_h'] + 0.1, z), 0.16, 0.05, 0.22, 'stone', seg=8)

@@ -2,7 +2,7 @@
 interior partitions, floors, ceilings. Model space (Y up, front = +Z)."""
 import math
 import numpy as np
-from .config import HOUSE, ROOF, CHIMNEY, WINDOW, DOOR, ENTRANCE, BACK_DOOR, OPENINGS, VERANDAH, HALL_WIDTH, ROOMS, INTERIOR_DOORS
+from .config import UPPER, HOUSE, ROOF, CHIMNEY, WINDOW, DOOR, ENTRANCE, BACK_DOOR, OPENINGS, VERANDAH, HALL_WIDTH, ROOMS, INTERIOR_DOORS
 from .geo import MeshBuilder, empty, set_extras
 
 # ---------------------------------------------------------------------------
@@ -67,15 +67,21 @@ class Wall:
     def add_opening(self, a0, a1, y0, y1, kind, **kw):
         self.openings.append(dict(a0=a0, a1=a1, y0=y0, y1=y1, kind=kind, **kw))
 
-    def build(self, mb, mat='plaster'):
+    def build(self, mb, mat='plaster', inner=None):
+        """inner: material for the interior face (exterior walls are pink outside,
+        light inside)."""
+        mats = None
+        if inner:
+            face = ('-' if self.out > 0 else '+') + ('z' if self.axis == 'x' else 'x')
+            mats = {face: inner}
         ops = sorted(self.openings, key=lambda o: o['a0'])
         cur = self.a0
         for o in ops:
-            _wbox(mb, self.axis, self.fixed, self.t, cur, o['a0'], self.y0, self.y1, mat)
-            _wbox(mb, self.axis, self.fixed, self.t, o['a0'], o['a1'], self.y0, o['y0'], mat, skip_along=True)
-            _wbox(mb, self.axis, self.fixed, self.t, o['a0'], o['a1'], o['y1'], self.y1, mat, skip_along=True)
+            _wbox(mb, self.axis, self.fixed, self.t, cur, o['a0'], self.y0, self.y1, mat, mats=mats)
+            _wbox(mb, self.axis, self.fixed, self.t, o['a0'], o['a1'], self.y0, o['y0'], mat, skip_along=True, mats=mats)
+            _wbox(mb, self.axis, self.fixed, self.t, o['a0'], o['a1'], o['y1'], self.y1, mat, skip_along=True, mats=mats)
             cur = o['a1']
-        _wbox(mb, self.axis, self.fixed, self.t, cur, self.a1, self.y0, self.y1, mat)
+        _wbox(mb, self.axis, self.fixed, self.t, cur, self.a1, self.y0, self.y1, mat, mats=mats)
 
     @property
     def p_ext(self):
@@ -101,10 +107,10 @@ def window(mbw, mbc, wall, o):
     P = lambda p0, p1: (min(p0, p1), max(p0, p1))
     # outer frame
     fp0, fp1 = P(pf - s * 0.05, pf + s * 0.05)
-    _abox(mbw, ax, a0, a0 + fr, y0, y1, fp0, fp1, 'timber')
-    _abox(mbw, ax, a1 - fr, a1, y0, y1, fp0, fp1, 'timber')
-    _abox(mbw, ax, a0 + fr, a1 - fr, y1 - fr, y1, fp0, fp1, 'timber')
-    _abox(mbw, ax, a0 + fr, a1 - fr, y0, y0 + fr, fp0, fp1, 'timber')
+    _abox(mbw, ax, a0, a0 + fr, y0, y1, fp0, fp1, 'paint_teal')
+    _abox(mbw, ax, a1 - fr, a1, y0, y1, fp0, fp1, 'paint_teal')
+    _abox(mbw, ax, a0 + fr, a1 - fr, y1 - fr, y1, fp0, fp1, 'paint_teal')
+    _abox(mbw, ax, a0 + fr, a1 - fr, y0, y0 + fr, fp0, fp1, 'paint_teal')
     # glass
     g0, g1 = a0 + fr, a1 - fr
     gy0, gy1 = y0 + fr, y1 - fr
@@ -113,14 +119,16 @@ def window(mbw, mbc, wall, o):
     # sashes: meeting stile, transom, glazing bars
     sp0, sp1 = P(pf - s * 0.035, pf + s * 0.035)
     mid = (a0 + a1) / 2
-    _abox(mbw, ax, mid - 0.04, mid + 0.04, gy0, gy1, sp0, sp1, 'timber')
-    transom = gy0 + (gy1 - gy0) * 0.72
-    _abox(mbw, ax, g0, g1, transom - 0.035, transom + 0.035, sp0, sp1, 'timber')
-    for k in (1, 2):
-        yb = gy0 + (transom - gy0) * k / 3
-        _abox(mbw, ax, g0, g1, yb - 0.015, yb + 0.015, sp0, sp1, 'timber')
+    _abox(mbw, ax, mid - 0.04, mid + 0.04, gy0, gy1, sp0, sp1, 'paint_teal')
+    transom = gy0 + (gy1 - gy0) * 0.78
+    _abox(mbw, ax, g0, g1, transom - 0.035, transom + 0.035, sp0, sp1, 'paint_teal')
+    # small square panes, as in the photos: 4 rows x 2 per sash below the transom, 2 above
+    for k in (1, 2, 3):
+        yb = gy0 + (transom - gy0) * k / 4
+        _abox(mbw, ax, g0, g1, yb - 0.018, yb + 0.018, sp0, sp1, 'paint_teal')
+    _abox(mbw, ax, g0, g1, (transom + gy1) / 2 - 0.018, (transom + gy1) / 2 + 0.018, sp0, sp1, 'paint_teal')
     for ab in ((g0 + mid) / 2, (mid + g1) / 2):
-        _abox(mbw, ax, ab - 0.015, ab + 0.015, gy0, transom, sp0, sp1, 'timber')
+        _abox(mbw, ax, ab - 0.018, ab + 0.018, gy0, gy1, sp0, sp1, 'paint_teal')
     # stone sill outside, timber sill board inside
     _abox(mbw, ax, a0 - 0.07, a1 + 0.07, y0 - 0.07, y0 + 0.02, *P(pf, pe + s * 0.07), 'stone')
     _abox(mbw, ax, a0 - 0.05, a1 + 0.05, y0 - 0.03, y0 + 0.025, *P(pf, pi - s * 0.04), 'timber')
@@ -154,17 +162,17 @@ def window(mbw, mbc, wall, o):
 # Doors
 # ---------------------------------------------------------------------------
 
-def door_leaf(width, height, thick, glazed_top=False):
+def door_leaf(width, height, thick, glazed_top=False, mat='timber_door'):
     """Panelled door leaf in hinge-local space: hinge edge on x=0, leaf along +X,
     centred on z=0, bottom at y=0."""
     mb = MeshBuilder({})
-    mb.box(0, 0, -thick / 2, width, height, thick / 2, 'timber_door')
+    mb.box(0, 0, -thick / 2, width, height, thick / 2, mat)
     st, rail = 0.11, 0.12
     rows = [(rail, height * 0.38), (height * 0.38 + rail, height * 0.66), (height * 0.66 + rail, height - rail)]
     for k, (ya, yb) in enumerate(rows):
         for sgn in (-1, 1):
             z0, z1 = sorted((sgn * thick / 2, sgn * (thick / 2 + 0.012)))
-            mb.box(st, ya, z0, width - st, yb, z1, 'timber_door', skip=('-z',) if sgn > 0 else ('+z',))
+            mb.box(st, ya, z0, width - st, yb, z1, mat, skip=('-z',) if sgn > 0 else ('+z',))
     # handles
     for sgn in (-1, 1):
         mb.cylinder((width - 0.08, 1.02, sgn * thick / 2), 0.025, 0.025, sgn * 0.06, 'brass', seg=10, axis=(0, 0, 1), caps=(False, True))
@@ -200,7 +208,7 @@ def make_door(ctx, name, axis, a0, a1, y0, y1, p_center, thick, into_sign, leave
     for i in range(leaves):
         hinge_a = a0 + inset if i == 0 else a1 - inset
         along = 1 if i == 0 else -1
-        mb = door_leaf(width - 0.004, height, thick)
+        mb = door_leaf(width - 0.004, height, thick, mat='paint_teal' if 'outside' in (from_room, to_room) else 'timber_door')
         # transform leaf-local (x along leaf, z thickness) into world orientation about the hinge
         if axis == 'x':
             M = np.array([[along, 0, 0], [0, 1, 0], [0, 0, along]], float)
@@ -281,7 +289,7 @@ def build(ctx):
             elif kind == 'back_door':
                 wall.add_opening(c - BACK_DOOR['width'] / 2, c + BACK_DOOR['width'] / 2, BASE, FL + BACK_DOOR['head'], 'back_door')
     for side, wall in walls.items():
-        wall.build(ext)
+        wall.build(ext, 'plaster', inner='plaster_wall')
         for o in wall.openings:
             if o['kind'] == 'window':
                 window(win, cur, wall, o)
@@ -326,7 +334,7 @@ def build(ctx):
         into = np.sign((tc[0] if wall.axis == 'z' else tc[1]) - wall.fixed)
         doors.append((name, wall.axis, a0 + 0.03, a1 - 0.03, FL + 0.01, FL + DOOR['head'] - 0.03, wall.fixed, 0.045, into, 1, frm, to))
     for wall in partitions.values():
-        wall.build(iw)
+        wall.build(iw, 'plaster_wall')
 
     out['house_exterior'] = ext.build('house_exterior', mats, parent=ctx.root, collection=ctx.col)
     wins = win.build('windows', mats, parent=ctx.root, collection=ctx.col)
@@ -375,23 +383,23 @@ def build_roof(ctx):
     A, B, C, Dd, R1, R2 = shape(dt)
     faces = [([Dd, C, R2, R1], (0, 1, 1)), ([B, A, R1, R2], (0, 1, -1)), ([C, B, R2], (1, 1, 0)), ([A, Dd, R1], (-1, 1, 0))]
     for f, n in faces:
-        rb.poly(f, 'roof_sheet', outward=np.array(n, float))
+        rb.poly(f, 'roof_tiles', outward=np.array(n, float))
     a, b, c, d, r1, r2 = shape(0)
     for f, n in [([d, c, r2, r1], (0, -1, -1)), ([b, a, r1, r2], (0, -1, 1)), ([c, b, r2], (-1, -1, 0)), ([a, d, r1], (1, -1, 0))]:
         rb.poly(f, 'boards', outward=np.array(n, float))
     # eave edge band + fascia board
     fh = ROOF['fascia']
     top_e = eave + dt
-    rb.box(x0 - 0.03, top_e - fh, z1, x1 + 0.03, top_e + 0.01, z1 + 0.03, 'paint_white')
-    rb.box(x0 - 0.03, top_e - fh, z0 - 0.03, x1 + 0.03, top_e + 0.01, z0, 'paint_white')
-    rb.box(x0 - 0.03, top_e - fh, z0, x0, top_e + 0.01, z1, 'paint_white')
-    rb.box(x1, top_e - fh, z0, x1 + 0.03, top_e + 0.01, z1, 'paint_white')
+    rb.box(x0 - 0.03, top_e - fh, z1, x1 + 0.03, top_e + 0.01, z1 + 0.03, 'paint_grey')
+    rb.box(x0 - 0.03, top_e - fh, z0 - 0.03, x1 + 0.03, top_e + 0.01, z0, 'paint_grey')
+    rb.box(x0 - 0.03, top_e - fh, z0, x0, top_e + 0.01, z1, 'paint_grey')
+    rb.box(x1, top_e - fh, z0, x1 + 0.03, top_e + 0.01, z1, 'paint_grey')
     # ridge and hip cappings
     cap = 0.03
     rr1, rr2 = np.array(R1) + (0, cap, 0), np.array(R2) + (0, cap, 0)
-    rb.beam(rr1, rr2, 0.28, 0.07, 'roof_sheet')
+    rb.beam(rr1, rr2, 0.3, 0.12, 'roof_tiles')
     for corner, ridge in ((A, R1), (Dd, R1), (B, R2), (C, R2)):
-        rb.beam(np.array(corner) + (0, cap, 0), np.array(ridge) + (0, cap, 0), 0.26, 0.06, 'roof_sheet')
+        rb.beam(np.array(corner) + (0, cap, 0), np.array(ridge) + (0, cap, 0), 0.28, 0.1, 'roof_tiles')
     roof_obj = rb.build('roof_structure', mats, parent=roof_grp, collection=ctx.col)
 
     # chimney (assumption)
@@ -404,6 +412,8 @@ def build_roof(ctx):
     ch.cylinder((cx, ctop + 0.12, cz), 0.11, 0.09, 0.32, 'laterite', seg=10, caps=(False, False))
     ch.cylinder((cx, ctop + 0.12, cz), 0.075, 0.065, 0.321, 'metal_dark', seg=10, caps=(False, True))
     chim = ch.build('chimney', mats, parent=roof_grp, collection=ctx.col)
+    upper = build_upper(ctx, eave, dt, rise).build('upper_storey', mats, parent=roof_grp, collection=ctx.col)
+    set_extras(upper, kind='zone', title='Raised central block', description='The taller central part of the house, with its own tiled roof.')
 
     # ceilings with a cornice in every room
     ce = MeshBuilder(tiles)
@@ -418,8 +428,89 @@ def build_roof(ctx):
         cxr, czr = (bx0 + bx1) / 2, (bz0 + bz1) / 2
         ce.cylinder((cxr, CEIL - 0.03, czr), 0.28, 0.32, 0.03, 'plaster_trim', seg=16, caps=(True, False))
     ceil = ce.build('ceiling', mats, parent=roof_grp, collection=ctx.col)
-    return {'roof': roof_grp, 'roof_structure': roof_obj, 'chimney': chim, 'ceiling': ceil,
+    return {'roof': roof_grp, 'roof_structure': roof_obj, 'chimney': chim, 'ceiling': ceil, 'upper_storey': upper,
             'roof_dims': dict(eave=eave, dt=dt, rise=rise)}
+
+
+def _screen(mb, a, b, y0, y1, p, depth, axis='x'):
+    """Glazed teal screen between a and b along `axis`, in the plane p: outer frame,
+    mullions about every 0.6 m and two transoms, with small square panes."""
+    fr = 0.07
+    P = (p - depth / 2, p + depth / 2)
+    _abox(mb, axis, a, b, y0, y0 + fr, *P, 'paint_teal')
+    _abox(mb, axis, a, b, y1 - fr, y1, *P, 'paint_teal')
+    _abox(mb, axis, a, a + fr, y0, y1, *P, 'paint_teal')
+    _abox(mb, axis, b - fr, b, y0, y1, *P, 'paint_teal')
+    n = max(2, round((b - a) / 0.6))
+    for k in range(1, n):
+        c = a + (b - a) * k / n
+        _abox(mb, axis, c - 0.025, c + 0.025, y0, y1, *P, 'paint_teal')
+    for f in (0.33, 0.66):
+        c = y0 + (y1 - y0) * f
+        _abox(mb, axis, a, b, c - 0.025, c + 0.025, *P, 'paint_teal')
+    for s in (1, -1):
+        mb.poly([_pt(axis, a + fr, y0 + fr, p), _pt(axis, b - fr, y0 + fr, p), _pt(axis, b - fr, y1 - fr, p), _pt(axis, a + fr, y1 - fr, p)][::s], 'glass',
+                outward=np.array((0, 0, s) if axis == 'x' else (s, 0, 0), float))
+
+
+def build_upper(ctx, eave, dt, rise):
+    """Raised central block above the main roof, with its own hipped tile roof and
+    small teal windows on each face (photos)."""
+    tiles, mats = ctx.tiles, ctx.mats
+    U = UPPER
+    mb = MeshBuilder(tiles)
+    hw, hd, t = U['width'] / 2, U['depth'] / 2, U['wall']
+    ux0, ux1, uz0, uz1 = CX - hw, CX + hw, CZ - hd, CZ + hd
+    yb, yt = CEIL + 0.06, TOP + U['wall_top_above']
+    mb.box(ux0, yb, uz0, ux1, yt, uz0 + t, 'plaster', skip=('-y',))
+    mb.box(ux0, yb, uz1 - t, ux1, yt, uz1, 'plaster', skip=('-y',))
+    mb.box(ux0, yb, uz0 + t, ux0 + t, yt, uz1 - t, 'plaster', skip=('-y',))
+    mb.box(ux1 - t, yb, uz0 + t, ux1, yt, uz1 - t, 'plaster', skip=('-y',))
+    mb.box(ux0 + t, yt - 0.12, uz0 + t, ux1 - t, yt, uz1 - t, 'boards', skip=('+y',))
+    # windows set flush on the faces
+    fw, fh = U['front_window']
+    sw, sh = U['side_window']
+    wy = yt - 0.75
+    for (axis, p, out, c, w, h) in (('x', uz1, 1, CX, fw, fh), ('x', uz0, -1, CX, fw, fh),
+                                    ('z', ux0, -1, CZ, sw, sh), ('z', ux1, 1, CZ, sw, sh)):
+        pf = p + out * 0.02
+        a0, a1, y0, y1 = c - w / 2, c + w / 2, wy - h, wy
+        P = sorted((pf, pf + out * 0.05))
+        for (aa, ab, ya, yb2) in ((a0, a1, y0, y0 + 0.07), (a0, a1, y1 - 0.07, y1), (a0, a0 + 0.07, y0, y1), (a1 - 0.07, a1, y0, y1)):
+            _abox(mb, axis, aa, ab, ya, yb2, *P, 'paint_teal')
+        cols = max(2, round(w / 0.28))
+        for k in range(1, cols):
+            x = a0 + w * k / cols
+            _abox(mb, axis, x - 0.02, x + 0.02, y0, y1, *P, 'paint_teal')
+        for k in (1, 2):
+            y = y0 + h * k / 3
+            _abox(mb, axis, a0, a1, y - 0.02, y + 0.02, *P, 'paint_teal')
+        pg = pf + out * 0.025
+        quad = [_pt(axis, a0, y0, pg), _pt(axis, a1, y0, pg), _pt(axis, a1, y1, pg), _pt(axis, a0, y1, pg)]
+        mb.poly(quad, 'glass', outward=np.array((0, 0, out) if axis == 'x' else (out, 0, 0), float))
+        _abox(mb, axis, a0 - 0.06, a1 + 0.06, y0 - 0.06, y0, *sorted((p, p + out * 0.08)), 'plaster_trim')
+    # hipped roof
+    o = U['overhang']
+    tp = math.tan(math.radians(U['roof_pitch_deg']))
+    rx0, rx1, rz0, rz1 = ux0 - o, ux1 + o, uz0 - o, uz1 + o
+    ue = yt - o * tp
+    urise = (rz1 - rz0) / 2 * tp
+    uhalf = ((rx1 - rx0) - (rz1 - rz0)) / 2
+    for dy, mat, sgn in ((0.12, 'roof_tiles', 1), (0.0, 'boards', -1)):
+        y = ue + dy
+        A, B, C, Dd = (rx0, y, rz0), (rx1, y, rz0), (rx1, y, rz1), (rx0, y, rz1)
+        R1, R2 = (CX - uhalf, y + urise, CZ), (CX + uhalf, y + urise, CZ)
+        faces = [([Dd, C, R2, R1], (0, 1, 1)), ([B, A, R1, R2], (0, 1, -1)), ([C, B, R2], (1, 1, 0)), ([A, Dd, R1], (-1, 1, 0))]
+        for f, n in faces:
+            mb.poly(f if sgn > 0 else f[::-1], mat, outward=np.array(n, float) * sgn)
+    y = ue + 0.12
+    mb.beam(np.array((CX - uhalf, y + urise + 0.03, CZ)), np.array((CX + uhalf, y + urise + 0.03, CZ)), 0.3, 0.12, 'roof_tiles')
+    for corner, ridge in (((rx0, y, rz0), (CX - uhalf, y + urise, CZ)), ((rx0, y, rz1), (CX - uhalf, y + urise, CZ)),
+                          ((rx1, y, rz0), (CX + uhalf, y + urise, CZ)), ((rx1, y, rz1), (CX + uhalf, y + urise, CZ))):
+        mb.beam(np.array(corner) + (0, 0.03, 0), np.array(ridge) + (0, 0.03, 0), 0.28, 0.1, 'roof_tiles')
+    for (x0, z0, x1, z1) in ((rx0, rz1, rx1, rz1 + 0.03), (rx0, rz0 - 0.03, rx1, rz0), (rx0 - 0.03, rz0, rx0, rz1), (rx1, rz0, rx1 + 0.03, rz1)):
+        mb.box(x0, ue - 0.12, z0, x1, ue + 0.13, z1, 'paint_grey')
+    return mb
 
 
 def build_verandah(ctx):
@@ -442,30 +533,40 @@ def build_verandah(ctx):
     th = 0.1
     top = [(rx0, yat(ze) + th, ze), (rx1, yat(ze) + th, ze), (rx1, yat(Z1) + th, Z1), (rx0, yat(Z1) + th, Z1)]
     bot = [(rx0, yat(ze), ze), (rx1, yat(ze), ze), (rx1, yat(Z1), Z1), (rx0, yat(Z1), Z1)]
-    vb.poly(top, 'roof_sheet', outward=np.array((0, 1, 0.2)))
+    vb.poly(top, 'roof_tiles', outward=np.array((0, 1, 0.2)))
     vb.poly(bot, 'boards', outward=np.array((0, -1, -0.2)))
     vb.poly([bot[0], bot[1], top[1], top[0]], 'paint_white', outward=np.array((0, 0, 1.0)))
     vb.poly([bot[0], top[0], top[3], bot[3]], 'paint_white', outward=np.array((-1.0, 0, 0)))
     vb.poly([bot[1], bot[2], top[2], top[1]], 'paint_white', outward=np.array((1.0, 0, 0)))
-    vb.box(rx0 - 0.02, yat(ze) - 0.18, ze, rx1 + 0.02, yat(ze) + th + 0.01, ze + 0.03, 'paint_white')       # fascia
-    # posts with stone bases and timber capitals, beam, braces
+    vb.box(rx0 - 0.02, yat(ze) - 0.18, ze, rx1 + 0.02, yat(ze) + th + 0.01, ze + 0.03, 'paint_grey')        # fascia
+    # Brick piers under a plastered lintel, with glazed teal screens on a low
+    # plastered base between them (as in photos of the museum today). The bay
+    # at the front steps is left open as the way in.
     pz = VZ1 - 0.22
     beam_top = yat(pz + V['beam_w'] / 2) - 0.005
-    beam_bot = beam_top - V['beam_h']
-    vb.box(X0 - 0.05, beam_bot, pz - V['beam_w'] / 2, X1 + 0.05, beam_top, pz + V['beam_w'] / 2, 'timber')
-    cap_bot = beam_bot - 0.12
+    beam_bot = beam_top - 0.34
+    vb.box(X0 - 0.05, beam_bot, pz - 0.25, X1 + 0.05, beam_top, pz + 0.25, 'plaster')
     xs = [X0 + 0.15 + i * (W - 0.3) / (V['posts'] - 1) for i in range(V['posts'])]
+    pr = V['pier'] / 2
     for x in xs:
-        b, bh = V['post_base'] / 2, V['post_base_h']
-        vb.box(x - b, FL, pz - b, x + b, FL + bh, pz + b, 'stone', skip=('-y',))
-        vb.box(x - b - 0.02, FL + bh, pz - b - 0.02, x + b + 0.02, FL + bh + 0.05, pz + b + 0.02, 'stone', skip=('-y',))
-        p = V['post'] / 2
-        vb.box(x - p, FL + bh + 0.05, pz - p, x + p, cap_bot, pz + p, 'timber', skip=('-y', '+y'))
-        vb.box(x - 0.15, cap_bot, pz - 0.15, x + 0.15, beam_bot, pz + 0.15, 'timber')
-        for sx in (-1, 1):
-            if (x <= X0 + 0.2 and sx < 0) or (x >= X1 - 0.2 and sx > 0):
-                continue
-            vb.beam((x + sx * p, cap_bot - 0.55, pz), (x + sx * 0.6, beam_bot, pz), 0.07, 0.08, 'timber', up=(0, 0, 1))
+        vb.box(x - pr, FL, pz - pr, x + pr, beam_bot, pz + pr, 'brick', skip=('-y', '+y'))
+        vb.box(x - pr - 0.04, FL, pz - pr - 0.04, x + pr + 0.04, FL + 0.12, pz + pr + 0.04, 'plaster_trim', skip=('-y',))
+    sb, gt = FL + V['screen_base'], 0.06                      # screen base top, glazing depth
+    bays = [(xs[i] + pr, xs[i + 1] - pr) for i in range(len(xs) - 1)]
+    for i, (a, b) in enumerate(bays):
+        if i == V['entrance_bay']:
+            continue
+        vb.box(a, FL, pz - 0.14, b, sb, pz + 0.14, 'plaster')                       # low base wall
+        vb.box(a - 0.01, sb, pz - 0.17, b + 0.01, sb + 0.05, pz + 0.17, 'plaster_trim')   # sill
+        ctx.collision_boxes.append((a, pz - 0.17, b, pz + 0.17, 3.0))
+        _screen(vb, a, b, sb + 0.05, beam_bot, pz, gt)
+    # side returns of the verandah, closed the same way
+    za, zb = Z1 + 0.02, pz - pr
+    for xa, xb in ((X0 - 0.05, X0 + 0.23), (X1 - 0.23, X1 + 0.05)):
+        vb.box(xa, FL, za, xb, sb, zb, 'plaster')
+        vb.box(xa - 0.01, sb, za, xb + 0.01, sb + 0.05, zb, 'plaster_trim')
+        ctx.collision_boxes.append((xa, za, xb, zb, 3.0))
+        _screen(vb, za, zb, sb + 0.05, beam_bot, (xa + xb) / 2, gt, axis='z')
     # wall plate and rafters under the boarded ceiling
     vb.box(X0, yat(Z1 + 0.12) - 0.2, Z1, X1, yat(Z1 + 0.12), Z1 + 0.12, 'timber')
     for i in range(16):
