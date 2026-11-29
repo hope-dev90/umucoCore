@@ -4,17 +4,6 @@
   overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
 }
 
-/* Hills illustration */
-.hills { display: block; width: 100%; height: 100%; }
-.hills--animate .hills-layer { animation: hillsDrift 22s ease-in-out infinite alternate; transform-origin: 50% 100%; }
-.hills--animate .hills-layer--0 { animation-duration: 30s; }
-.hills--animate .hills-layer--1 { animation-duration: 26s; }
-.hills--animate .hills-layer--4 { animation-duration: 18s; }
-@keyframes hillsDrift {
-  from { transform: translateX(0) scale(1); }
-  to { transform: translateX(-18px) scale(1.02); }
-}
-
 /* Intro */
 .tintro {
   position: fixed;
@@ -28,8 +17,10 @@
 }
 .tintro-bg { position: absolute; inset: 0; animation: introCamera 16s ease-out forwards; }
 @keyframes introCamera { from { transform: scale(1.12) translateY(2%); } to { transform: scale(1) translateY(0); } }
-.tintro-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20, 16, 14, 0) 0%, rgba(20, 16, 14, 0.35) 65%, rgba(20, 16, 14, 0.75) 100%); }
-.tintro-copy { position: relative; width: min(860px, calc(100% - 32px)); text-align: center; display: grid; gap: 14px; }
+.tintro-photo { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tintro-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20, 16, 14, 0.45) 0%, rgba(20, 16, 14, 0.5) 45%, rgba(20, 16, 14, 0.8) 100%); }
+.tintro-credit { position: absolute; left: 16px; bottom: 14px; margin: 0; font-size: 11px; color: rgba(255, 255, 255, 0.7); }
+.tintro-copy { text-shadow: 0 2px 18px rgba(0, 0, 0, 0.55); position: relative; width: min(860px, calc(100% - 32px)); text-align: center; display: grid; gap: 14px; }
 .tintro-line { margin: 0; opacity: 0; }
 .tintro-line.is-on { opacity: 1; }
 .tintro-line span { display: inline-block; opacity: 0; transform: translateY(14px); filter: blur(4px); }
@@ -71,7 +62,7 @@
 .tintro--still .tintro-bg { animation: none; }
 .tintro--still .tintro-line span { opacity: 1; transform: none; filter: none; animation: none; }
 @media (prefers-reduced-motion: reduce) {
-  .tintro-bg, .hills--animate .hills-layer { animation: none !important; }
+  .tintro-bg { animation: none !important; }
   .tintro-line span { opacity: 1 !important; transform: none !important; filter: none !important; animation: none !important; }
   .tintro-begin { transition: none; }
 }

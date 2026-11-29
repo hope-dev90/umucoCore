@@ -29,15 +29,12 @@ import { trackView } from '../utils/trackView';
 import ReportButton from '../components/ReportButton';
 import FilterSelect from '../components/FilterSelect';
 import exploreStories from '../data/explore-stories.json';
+import { EXPLORE_OVERRIDES } from '../data/sectorImages';
 
 const fallbackImages = [nyanzaImg, buhangaImg, intoreImg, weavingImg, imigongoImg, artifactImg];
 
 // Specific image overrides for API items that need correct image URLs
-const IMAGE_OVERRIDES = {
-  'The Thousand Hills – Ibirunga': 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/6a/Mount_Karisimbi.jpg/800px-Mount_Karisimbi.jpg',
-  'Sacred Forests of Gishwati': 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/Gishwati_Forest.jpg/800px-Gishwati_Forest.jpg',
-  'Battle of Rucuncu': 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/df/Volcanoes_National_Park%2C_Rwanda.jpg/800px-Volcanoes_National_Park%2C_Rwanda.jpg',
-};
+const IMAGE_OVERRIDES = EXPLORE_OVERRIDES;   // local copies of Commons photos (credits in data/sectorImages.js)
 const COMPLETED_STORIES_KEY = 'umuco_completed_story_ids';
 
 // Maps a user's chosen explorer/adventure type → the heritage catKey(s)

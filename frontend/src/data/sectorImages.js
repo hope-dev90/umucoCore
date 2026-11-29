@@ -2,9 +2,12 @@
 // All come from Wikimedia Commons under the licence shown. CC BY / CC BY-SA
 // images must keep their credit visible (ImageCredit renders it).
 // Wikimedia only serves fixed thumbnail widths (e.g. 330, 500, 960, 1280).
+// The files are downloaded into public/images/commons/ (scripts/download-commons-images.mjs)
+// so pages load them from our own server; path is the Commons upload folder, kept for the script.
+import { commonsLocalName } from './commonsLocal';
 
-const commons = (path, file, width = 960) =>
-  `https://upload.wikimedia.org/wikipedia/commons/thumb/${path}/${file}/${width}px-${file}`;
+// eslint-disable-next-line no-unused-vars
+const commons = (path, file, width = 960) => `/images/commons/${commonsLocalName(file, width)}`;
 
 export const IMAGES = {
   // Sector home
@@ -185,4 +188,14 @@ export const REGION_PHOTOS = {
   'karagwe-ankole-belt': IMAGES.hillsNyamagabe,
   'virunga-volcanic-province': IMAGES.virunga,
   'western-rift': IMAGES.lakeKivu,
+};
+
+// Full-screen background of the Tourism intro ("Welcome to Rwanda").
+export const INTRO_IMAGE = IMAGES.hillsAerial;
+
+// Photos for three Explore stories (previously hotlinked at a width Wikimedia does not serve).
+export const EXPLORE_OVERRIDES = {
+  'The Thousand Hills – Ibirunga': commons('1/1c', 'Karisimbi.jpg'),                         // SIBOMANA Constantin, CC BY-SA 4.0
+  'Sacred Forests of Gishwati': commons('b/b9', 'Gishwati_Forest.jpg'),                     // Rasse2, CC BY-SA 4.0
+  'Battle of Rucuncu': commons('b/b6', 'Volcanoes_National_Park_Rwanda.jpg'),              // Nina R, CC BY 2.0
 };

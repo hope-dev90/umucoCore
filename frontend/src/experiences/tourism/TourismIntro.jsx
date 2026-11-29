@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useLanguage } from '../../contexts/LanguageContext';
-import HillsLandscape from './components/HillsLandscape';
+import { INTRO_IMAGE } from '../../data/sectorImages';
 
 const reduceMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
@@ -34,7 +34,7 @@ export default function TourismIntro({ onDone }) {
 
   return (
     <div className={`tintro ${still ? 'tintro--still' : ''}`} role="dialog" aria-modal="true" aria-label={lines[0]}>
-      <HillsLandscape animate={!still} className="tintro-bg" />
+      <img className="tintro-bg tintro-photo" src={INTRO_IMAGE.src} alt="" decoding="async" fetchpriority="high" />
       <div className="tintro-shade" />
       <div className="tintro-copy" aria-live="polite">
         {lines.map((line, i) => (
@@ -53,6 +53,7 @@ export default function TourismIntro({ onDone }) {
           {t('tour.intro.begin')} <span aria-hidden="true">→</span>
         </button>
       </div>
+      <p className="tintro-credit">Photo: {INTRO_IMAGE.credit}, {INTRO_IMAGE.license}, Wikimedia Commons</p>
       <button ref={skipRef} type="button" className="tintro-skip" onClick={finish}>{t('tour.intro.skip')}</button>
     </div>
   );
