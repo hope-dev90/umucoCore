@@ -73,14 +73,18 @@ HOUSE = dict(
 
 ROOF = dict(pitch_deg=22.0, overhang=0.7, thickness=0.14, fascia=0.24)          # hipped, low pitch (photos)
 
-# Raised central block with its own hipped tile roof and small upper windows (photos).
-# Size and height are ASSUMPTIONS read off photographs, not measurements.
-UPPER = dict(width=8.0, depth=6.2, wall_top_above=3.9, wall=0.35, roof_pitch_deg=22.0, overhang=0.55,
-             front_window=(2.2, 1.15), side_window=(0.9, 0.9))
+# Raised central block with its own hipped tile roof and one small window front and back.
+# Measured off photographs against the back-window spacing (which matches OPENINGS['back']):
+# width ~0.6 x the spacing of the second pair of back windows (9.2 m) -> 5.6 m; wall top
+# ~2.6-2.9 m above the main wall top (2.9 used); windows ~1.1 x 0.85 m. No windows show on the short sides
+# (the main roof covers most of them). Depth is not visible in any photo: ASSUMPTION.
+UPPER = dict(width=5.6, depth=5.0, wall_top_above=2.9, wall=0.35, roof_pitch_deg=22.0, overhang=0.55,
+             front_window=(1.1, 0.85), side_window=None)
 
 CHIMNEY = dict(x=5.0, z=-4.8, sx=0.8, sz=0.6, above_ridge=0.6)                   # ASSUMPTION: position and size
 
 WINDOW = dict(width=1.1, sill=0.95, head=2.9, frame=0.08)
+ARCHED_WINDOWS = ('back',)                           # walls whose windows have round-arched heads (photos)
 DOOR = dict(width=1.2, head=2.4)                     # interior doorways (wide enough to walk through)
 ENTRANCE = dict(width=1.6, head=2.8)                 # double front door
 BACK_DOOR = dict(width=1.2, head=2.6)

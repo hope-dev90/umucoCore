@@ -2,7 +2,7 @@
 interior partitions, floors, ceilings. Model space (Y up, front = +Z)."""
 import math
 import numpy as np
-from .config import UPPER, HOUSE, ROOF, CHIMNEY, WINDOW, DOOR, ENTRANCE, BACK_DOOR, OPENINGS, VERANDAH, HALL_WIDTH, ROOMS, INTERIOR_DOORS
+from .config import ARCHED_WINDOWS, UPPER, HOUSE, ROOF, CHIMNEY, WINDOW, DOOR, ENTRANCE, BACK_DOOR, OPENINGS, VERANDAH, HALL_WIDTH, ROOMS, INTERIOR_DOORS
 from .geo import MeshBuilder, empty, set_extras
 
 # ---------------------------------------------------------------------------
@@ -101,6 +101,9 @@ def window(mbw, mbc, wall, o):
     and an open pair of curtains with a rail (mbc)."""
     ax, s = wall.axis, wall.out
     a0, a1, y0, y1 = o['a0'], o['a1'], o['y0'], o['y1']
+    arch_top = None
+    if o.get('arch'):                                      # rectangular lower part up to the springing line
+        arch_top, y1 = y1, y1 - (a1 - a0) / 2
     fr = WINDOW['frame']
     pe, pi = wall.p_ext, wall.p_int
     pf = pe - s * 0.14                                     # frame plane, set back into the reveal
@@ -120,13 +123,14 @@ def window(mbw, mbc, wall, o):
     sp0, sp1 = P(pf - s * 0.035, pf + s * 0.035)
     mid = (a0 + a1) / 2
     _abox(mbw, ax, mid - 0.04, mid + 0.04, gy0, gy1, sp0, sp1, 'paint_teal')
-    transom = gy0 + (gy1 - gy0) * 0.78
+    transom = gy0 + (gy1 - gy0) * (0.999 if arch_top else 0.78)   # arched: the springing bar is the transom
     _abox(mbw, ax, g0, g1, transom - 0.035, transom + 0.035, sp0, sp1, 'paint_teal')
     # small square panes, as in the photos: 4 rows x 2 per sash below the transom, 2 above
     for k in (1, 2, 3):
         yb = gy0 + (transom - gy0) * k / 4
         _abox(mbw, ax, g0, g1, yb - 0.018, yb + 0.018, sp0, sp1, 'paint_teal')
-    _abox(mbw, ax, g0, g1, (transom + gy1) / 2 - 0.018, (transom + gy1) / 2 + 0.018, sp0, sp1, 'paint_teal')
+    if not arch_top:
+        _abox(mbw, ax, g0, g1, (transom + gy1) / 2 - 0.018, (transom + gy1) / 2 + 0.018, sp0, sp1, 'paint_teal')
     for ab in ((g0 + mid) / 2, (mid + g1) / 2):
         _abox(mbw, ax, ab - 0.018, ab + 0.018, gy0, gy1, sp0, sp1, 'paint_teal')
     # stone sill outside, timber sill board inside
@@ -135,10 +139,16 @@ def window(mbw, mbc, wall, o):
     # raised plaster surround on the exterior face
     b, proud = 0.15, 0.035
     sp = P(pe, pe + s * proud)
-    _abox(mbw, ax, a0 - b, a0, y0 - 0.07, y1 + b, *sp, 'plaster_trim')
-    _abox(mbw, ax, a1, a1 + b, y0 - 0.07, y1 + b, *sp, 'plaster_trim')
-    _abox(mbw, ax, a0, a1, y1, y1 + b, *sp, 'plaster_trim')
-    _abox(mbw, ax, a0 - b - 0.03, a1 + b + 0.03, y1 + b, y1 + b + 0.06, *P(pe, pe + s * (proud + 0.03)), 'plaster_trim')
+    if arch_top:
+        _abox(mbw, ax, a0 - b, a0, y0 - 0.07, y1, *sp, 'plaster_trim')
+        _abox(mbw, ax, a1, a1 + b, y0 - 0.07, y1, *sp, 'plaster_trim')
+        _arch_fanlight(mbw, ax, s, mid, y1, (a1 - a0) / 2, fr, pf, pe, b, proud)
+        y1 = arch_top
+    else:
+        _abox(mbw, ax, a0 - b, a0, y0 - 0.07, y1 + b, *sp, 'plaster_trim')
+        _abox(mbw, ax, a1, a1 + b, y0 - 0.07, y1 + b, *sp, 'plaster_trim')
+        _abox(mbw, ax, a0, a1, y1, y1 + b, *sp, 'plaster_trim')
+        _abox(mbw, ax, a0 - b - 0.03, a1 + b + 0.03, y1 + b, y1 + b + 0.06, *P(pe, pe + s * (proud + 0.03)), 'plaster_trim')
     # curtains, drawn open
     pc = pi - s * 0.09
     rail_y = y1 + 0.18
@@ -156,6 +166,45 @@ def window(mbw, mbc, wall, o):
             quad = [pts_bot[k], pts_bot[k + 1], pts_top[k + 1], pts_top[k]]
             mbc.poly(quad, 'fabric_cream', outward=np.array((0, 0, -s) if ax == 'x' else (-s, 0, 0), float))
             mbc.poly(quad[::-1], 'fabric_cream')
+
+
+def _arc(c, ys, r, n):
+    """Points (along, y) on a half circle over (c, ys), left to right."""
+    return [(c - r * math.cos(math.pi * k / n), ys + r * math.sin(math.pi * k / n)) for k in range(n + 1)]
+
+
+def _arch_fanlight(mb, ax, s, c, ys, r, fr, pf, pe, b, proud, n=14):
+    """Half-round fanlight: glass, teal frame and radial bars, and a raised plaster arch surround."""
+    nrm = np.array((0, 0, s) if ax == 'x' else (s, 0, 0), float)
+    P3 = lambda a, y, p: np.array(_pt(ax, a, y, p), float)
+    ri = r - fr
+    mb.poly([_pt(ax, a, y, pf) for a, y in _arc(c, ys, ri, n)], 'glass', outward=nrm)
+    for rr, w, p, depth, mat in ((r - fr / 2, fr, pf, 0.1, 'paint_teal'), (r + b / 2, b, pe + s * proud / 2, proud, 'plaster_trim')):
+        pts = _arc(c, ys, rr, n)
+        for (ua, va), (ub, vb) in zip(pts, pts[1:]):
+            mb.beam(P3(ua, va, p), P3(ub, vb, p), w * 1.04, depth, mat, up=nrm)
+    for ang in (math.pi / 4, math.pi / 2, 3 * math.pi / 4):          # radial glazing bars
+        mb.beam(P3(c, ys, pf), P3(c - ri * math.cos(ang), ys + ri * math.sin(ang), pf), 0.036, 0.07, 'paint_teal', up=nrm)
+
+
+def arch_head(mb, wall, o, n=12):
+    """Fill the top corners of a rectangular opening so its head is a round arch:
+    plaster spandrels on both faces and a curved soffit through the wall."""
+    ax = wall.axis
+    a0, a1, y1 = o['a0'], o['a1'], o['y1']
+    r, c = (a1 - a0) / 2, (a0 + a1) / 2
+    ys = y1 - r
+    pe, pi = wall.p_ext, wall.p_int
+    nrm = np.array((0, 0, wall.out) if ax == 'x' else (wall.out, 0, 0), float)
+    pts = _arc(c, ys, r, 2 * n)
+    for (ua, va), (ub, vb) in zip(pts, pts[1:]):
+        if min(y1 - va, y1 - vb) < 1e-4 and abs(ub - ua) < 1e-4:
+            continue
+        for p, nv, mat in ((pe, nrm, 'plaster'), (pi, -nrm, 'plaster_wall')):
+            if y1 - va > 1e-4 or y1 - vb > 1e-4:
+                mb.poly([_pt(ax, ua, va, p), _pt(ax, ub, vb, p), _pt(ax, ub, y1, p), _pt(ax, ua, y1, p)], mat, outward=nv)
+        inward = np.array(_pt(ax, c - (ua + ub) / 2, ys - (va + vb) / 2, 0.0), float)
+        mb.poly([_pt(ax, ua, va, pe), _pt(ax, ub, vb, pe), _pt(ax, ub, vb, pi), _pt(ax, ua, va, pi)], 'plaster', outward=inward)
 
 
 # ---------------------------------------------------------------------------
@@ -283,7 +332,8 @@ def build(ctx):
         for kind, off in items:
             c = centers[side] + off
             if kind == 'window':
-                wall.add_opening(c - WINDOW['width'] / 2, c + WINDOW['width'] / 2, FL + WINDOW['sill'], FL + WINDOW['head'], 'window')
+                wall.add_opening(c - WINDOW['width'] / 2, c + WINDOW['width'] / 2, FL + WINDOW['sill'], FL + WINDOW['head'], 'window',
+                                 arch=side in ARCHED_WINDOWS)
             elif kind == 'entrance':
                 wall.add_opening(c - ENTRANCE['width'] / 2, c + ENTRANCE['width'] / 2, BASE, FL + ENTRANCE['head'], 'entrance')
             elif kind == 'back_door':
@@ -292,6 +342,8 @@ def build(ctx):
         wall.build(ext, 'plaster', inner='plaster_wall')
         for o in wall.openings:
             if o['kind'] == 'window':
+                if o.get('arch'):
+                    arch_head(ext, wall, o)
                 window(win, cur, wall, o)
             else:
                 p0, p1 = sorted((wall.p_ext, wall.p_int))
@@ -469,10 +521,12 @@ def build_upper(ctx, eave, dt, rise):
     mb.box(ux0 + t, yt - 0.12, uz0 + t, ux1 - t, yt, uz1 - t, 'boards', skip=('+y',))
     # windows set flush on the faces
     fw, fh = U['front_window']
-    sw, sh = U['side_window']
-    wy = yt - 0.75
-    for (axis, p, out, c, w, h) in (('x', uz1, 1, CX, fw, fh), ('x', uz0, -1, CX, fw, fh),
-                                    ('z', ux0, -1, CZ, sw, sh), ('z', ux1, 1, CZ, sw, sh)):
+    wy = yt - 0.32                                       # just under the soffit, clear of the main roof
+    faces = [('x', uz1, 1, CX, fw, fh), ('x', uz0, -1, CX, fw, fh)]
+    if U.get('side_window'):
+        sw, sh = U['side_window']
+        faces += [('z', ux0, -1, CZ, sw, sh), ('z', ux1, 1, CZ, sw, sh)]
+    for (axis, p, out, c, w, h) in faces:
         pf = p + out * 0.02
         a0, a1, y0, y1 = c - w / 2, c + w / 2, wy - h, wy
         P = sorted((pf, pf + out * 0.05))

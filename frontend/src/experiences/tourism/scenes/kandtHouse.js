@@ -349,6 +349,7 @@ export async function createKandtHouse({ stage, onSelect, onProgress, onModeChan
     M.mixer.update(dt);
   });
 
+  if (import.meta.env?.DEV) window.__kandtDebug = { camera, controls, renderer, scene, markers };   // dev-only, for checking views
   onProgress?.(1);
   onSelect?.({ key: 'building', auto: true });
 
@@ -369,6 +370,6 @@ export async function createKandtHouse({ stage, onSelect, onProgress, onModeChan
     views: Object.keys(VIEWS),
     setJoystick: (x, y) => walker.setJoystick(x, y),
     roomAt: () => roomAt(walker.player.pos.x, walker.player.pos.z),
-    dispose() { offFrame(); markers.dispose(); controls.dispose(); M.mixer.stopAllAction(); },
+    dispose() { offFrame(); markers.dispose(); controls.dispose(); M.mixer.stopAllAction(); if (import.meta.env?.DEV) delete window.__kandtDebug; },
   };
 }
