@@ -1,0 +1,117 @@
+// French strings for the landing page.
+// Keys are shared across en.js, rw.js and fr.js; missing keys fall back to English.
+
+export default {
+  // Navbar
+  "nav.about": "À propos",
+  "nav.closeMenu": "Fermer le menu",
+  "nav.community": "Communauté",
+  "nav.home": "Accueil",
+  "nav.login": "Connexion",
+  "nav.openMenu": "Ouvrir le menu",
+  "nav.signup": "Rejoindre",
+
+  // Language switcher
+  "language.en": "Anglais",
+  "language.fr": "Français",
+  "language.label": "Langue / Ururimi",
+  "language.rw": "Kinyarwanda",
+  "language.select": "Changer de langue",
+
+  // Hero
+  "hero.description": "Faire vivre le cœur de la nation en gardant nos racines \net la sagesse orale de nos ancêtres.",
+  "hero.exploreMore": "Explorer plus",
+  "hero.feature1.desc": "Rejoignez une communauté mondiale dédiée à la culture rwandaise.",
+  "hero.feature1.title": "Connecter et partager",
+   "hero.feature2.desc": "Découvrez la valeur cachée sous le sol rwandais.",
+  "hero.feature2.title": "Sous la terre",
+  "hero.feature3.desc": "Plongez dans les histoires orales, les tambours et les arts.",
+  "hero.feature3.title": "Explorer les traditions",
+  "hero.getInvolved": "Participer",
+  "hero.stats.aiAssistant": "ASSISTANT IA",
+  "hero.stats.languageModules": "MODULES DE LANGUE",
+  "hero.stats.oralStories": "RÉCITS ORAUX",
+  "hero.title1": "Le sanctuaire de",
+  "hero.title2": "notre patrimoine.",
+
+  // Quest steps (below hero)
+  "quest.earn": "Gagner XP et badges",
+  "quest.learn": "Débloquer des quêtes culturelles",
+  "quest.pick": "Choisir son parcours",
+
+  // Video showcase (top of About)
+  "showcase.label": "Vidéos à la une",
+  "showcase.prev": "Vidéo précédente",
+  "showcase.next": "Vidéo suivante",
+  "showcase.mute": "Couper le son",
+  "showcase.unmute": "Activer le son",
+  "showcase.scroll": "Faites défiler pour explorer",
+  "showcase.culture.kicker": "Culture rwandaise",
+  "showcase.culture.title": "Vivante à chaque battement de tambour.",
+  "showcase.culture.desc": "Danse, chant et cérémonie, transmis par nos ancêtres jusqu'à votre écran.",
+  "showcase.museum.kicker": "Visitez le Rwanda",
+  "showcase.museum.title": "Parcourez les salles royales.",
+  "showcase.museum.desc": "Entrez dans un musée virtuel du Palais royal et explorez les trésors du Rwanda en trois dimensions.",
+  "showcase.mining.kicker": "Héritage de la terre",
+  "showcase.mining.title": "De la forge de Gihanga aux minerais d'aujourd'hui.",
+  "showcase.mining.desc": "La terre a toujours façonné le Rwanda, du travail ancestral du fer aux ressources qui bâtissent notre avenir.",
+
+  // About / Digital archive
+  "archive.collection1.desc": "Des enregistrements fidèles des récits des anciens, conservés durablement.",
+  "archive.collection1.title": "Histoire orale",
+  "archive.collection2.desc": "Des scans 3D d'objets sacrés pour examiner chaque détail depuis votre écran.",
+  "archive.collection2.title": "Musée virtuel",
+  "archive.collection3.desc": "Les rythmes de l'Inanga et de l'Umuduri, remasterisés avec une haute qualite audio.",
+  "archive.collection3.title": "Musique traditionnelle",
+  "archive.description": "Une collection de sagesse qui traverse les siècles et s'adresse à tous.",
+  "archive.title": "Les archives numériques",
+  "archive.viewAll": "Voir toutes les collections",
+
+  // Story teaser (top of Community)
+  "discover.continue": "Continuer la lecture",
+  "discover.featuredStory": "Récit en vedette",
+  "discover.joinToEarn": "Inscrivez-vous gratuitement pour finir le récit et gagner de l'XP",
+  "discover.kicker": "Quête de récit",
+  "discover.minRead": "{minutes} min de lecture",
+  "discover.nextStory": "Récit suivant",
+  "discover.prevStory": "Récit précédent",
+  "discover.storyOf": "{current} sur {total}",
+  "discover.subtitle": "Entrez dans une histoire orale transmise de génération en génération. Lisez le début, puis poursuivez le voyage apres inscription.",
+  "discover.title": "Un récit à retenir",
+
+  // Community
+  "community.becomeGuardian": "Devenez gardien culturel.",
+  "community.contribute": "Contribuer",
+  "community.createAccount": "Créer votre compte",
+  "community.dashboard": "Tableau de bord",
+  "community.exploreWisdom": "Explorez la sagesse profonde de la culture rwandaise.",
+  "community.imageAlt": "Poste de travail des archives du patrimoine rwandais",
+  "community.joinNetwork": "Rejoignez notre réseau d'institutions, d'historiens et de citoyens dédiés à la préservation du récit rwandais.",
+  "community.proverb": "Ababiri baruta umwe.",
+  "community.proverbTranslation": "Plusieurs mains rendent le travail léger. Préservons ensemble.",
+
+  // Footer
+  "footer.community": "Communauté",
+  "footer.contact": "Nous contacter",
+  "footer.contributorProgram": "Programme contributeur",
+  "footer.copyright": "© {year} UmucoCore. Tous droits réservés.",
+  "footer.emailPlaceholder": "Adresse e-mail",
+  "footer.explore": "Explorer",
+  "footer.exploreCulture": "Explorer la culture",
+  "footer.helpCenter": "Centre d'aide",
+  "footer.invalidEmail": "Entrez une adresse e-mail valide",
+  "footer.joinDiscussions": "Rejoindre les discussions",
+  "footer.kinyarwandaBasics": "Bases du kinyarwanda",
+  "footer.oralTraditions": "Traditions orales",
+  "footer.partnerships": "Partenariats",
+  "footer.privacyPolicy": "Politique de confidentialité",
+  "footer.send": "Envoyer",
+  "footer.share": "Partager",
+  "footer.subscribe": "S'abonner",
+  "footer.subscribeDesc": "Recevez chaque mois des aperçus culturels dans votre boîte mail.",
+  "footer.subscribed": "Inscription réussie !",
+  "footer.tagline": "Connecter le monde au cœur du Rwanda. Découvrez la profondeur de nos traditions et l'esprit de notre peuple.",
+  "footer.termsOfUse": "Conditions d'utilisation",
+  "footer.upcomingEvents": "Événements à venir",
+  "footer.virtualMuseum": "Musée virtuel",
+};
