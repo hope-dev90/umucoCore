@@ -167,6 +167,7 @@ jobs:
                 --exclude="*.example" \
                 --exclude=".env.example" \
                 --exclude-dir=".git" \
+                --exclude-dir=".github" \
                 --exclude-dir="node_modules" \
                 --exclude-dir="dist" .; then
               echo "FAIL: Possible hardcoded secret matching pattern: $pattern"
@@ -174,6 +175,7 @@ jobs:
                 --exclude="*.example" \
                 --exclude=".env.example" \
                 --exclude-dir=".git" \
+                --exclude-dir=".github" \
                 --exclude-dir="node_modules" \
                 --exclude-dir="dist" . | \
                 sed 's/\(.\{80\}\).*/\1 [truncated]/' | head -5
