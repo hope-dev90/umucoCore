@@ -99,16 +99,19 @@ jobs:
           echo "OK: No obfuscation patterns found."
 
       # ── 3. Abnormally long lines ──────────────────────────────────────────
-      # No legitimate source file needs a line over 500 characters.
       # The payloads in this repo used lines of 32,000+ characters.
+      # Threshold is 10,000 — well above any legitimate source line (story
+      # text, inlined SVGs, JSON caches top out around 154k in this repo
+      # but those file types are excluded below) while still catching payloads.
+      # Excluded: *.json (data caches), *Logo*.jsx/*Svg.js (inlined SVGs),
+      #           *.min.js, *.min.css, lockfiles.
       - name: Detect abnormally long lines
         run: |
-          echo "Scanning for abnormally long lines (>500 chars)..."
+          echo "Scanning for abnormally long lines (>10000 chars)..."
           FOUND=0
           while IFS= read -r -d '' file; do
-            # awk exits 1 if any line exceeds 500 chars
-            if awk 'length > 500 { found=1 } END { exit !found }' "$file" 2>/dev/null; then
-              LINENO_HIT=$(awk 'length > 500 { print NR": "length($0)" chars"; exit }' "$file")
+            if awk 'length > 10000 { found=1 } END { exit !found }' "$file" 2>/dev/null; then
+              LINENO_HIT=$(awk 'length > 10000 { print NR": "length($0)" chars"; exit }' "$file")
               echo "FAIL: $file — line $LINENO_HIT"
               FOUND=1
             fi
@@ -119,16 +122,22 @@ jobs:
             -not -path '*/.expo/*' \
             -not -name '*.min.js' \
             -not -name '*.min.css' \
+            -not -name '*.json' \
             -not -name 'package-lock.json' \
             -not -name 'yarn.lock' \
+            -not -name '*Logo*.jsx' \
+            -not -name '*Logo*.js' \
+            -not -name '*Svg.js' \
+            -not -name '*Svg.jsx' \
             \( -name '*.js' -o -name '*.ts' -o -name '*.jsx' -o -name '*.tsx' \
                -o -name '*.mjs' -o -name '*.cjs' -o -name '*.css' \
-               -o -name '*.json' -o -name 'init' \) \
+               -o -name 'init' \) \
             -print0)
           if [ "$FOUND" -eq 1 ]; then
             echo ""
-            echo "Files with lines over 500 characters found."
-            echo "If these are intentional (e.g. generated files), add them to the exclusion list in ci.yml."
+            echo "Files with lines over 10,000 characters found."
+            echo "The malware payloads in this repo used 32,000+ char lines."
+            echo "If this is a legitimate generated file, add it to the exclusion list in ci.yml."
             exit 1
           fi
           echo "OK: No abnormally long lines found."
