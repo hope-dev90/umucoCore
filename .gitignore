@@ -17,3 +17,5 @@ config.bat
 # Python bytecode (Blender scripts)
 __pycache__/
 *.pyc
+landing/.env
+landing/dist/
