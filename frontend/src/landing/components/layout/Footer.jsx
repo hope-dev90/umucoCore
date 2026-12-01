@@ -118,6 +118,7 @@ export default function Footer() {
     { label: t('footer.privacyPolicy'), href: LINKS.privacy },
     { label: t('footer.termsOfUse'), href: LINKS.terms },
     { label: t('footer.helpCenter'), href: LINKS.help },
+    { label: 'Photo credits', href: '/credits' },
   ];
 
  const [taglineLead, ...taglineRest] = t('footer.tagline').split(/(?<=\.\s+\S+)\s+/);

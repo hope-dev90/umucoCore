@@ -1,0 +1,33 @@
+.credits {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 40px 16px 64px;
+  color: #2C1A14;
+  background: #FDFBF7;
+  min-height: 100vh;
+}
+.credits-back { color: #8D493A; font-weight: 600; text-decoration: none; font-size: 14px; }
+.credits h1 { margin: 18px 0 8px; font-size: 30px; }
+.credits-lede { color: #6F5B55; max-width: 62ch; line-height: 1.6; margin: 0 0 28px; }
+.credits-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 10px;
+}
+.credits-list li {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 8px;
+  border: 1px solid #EADBC8;
+  border-radius: 12px;
+  background: #fff;
+}
+.credits-list img { width: 64px; height: 48px; object-fit: cover; border-radius: 8px; flex: none; background: #EFE7DE; }
+.credits-list div { min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
+.credits-list a { color: #2C1A14; font-weight: 600; text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.credits-list a:hover, .credits-list a:focus-visible { color: #8D493A; text-decoration: underline; }
+.credits-list span { color: #8C847E; font-size: 12px; }

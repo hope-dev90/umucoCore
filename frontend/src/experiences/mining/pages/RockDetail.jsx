@@ -41,12 +41,10 @@ export default function RockDetail() {
           {!r.image_url && ROCK_PHOTOS[r.slug] ? (
             <div className="rounded-[18px] overflow-hidden border border-[#EADBC8] shadow-[0_8px_24px_rgba(44,26,20,0.09)] bg-white">
               <Photo image={ROCK_PHOTOS[r.slug]} ratio="10 / 7" eager fallbackLabel={name} />
-              <p className="px-4 py-2 text-xs text-[#8C847E]">{t('common.examplePhoto')}</p>
             </div>
           ) : (
           <figure className="rounded-[18px] overflow-hidden border border-[#EADBC8] shadow-[0_8px_24px_rgba(44,26,20,0.09)]">
             {r.image_url ? <img src={assetUrl(r.image_url)} alt={name} className="w-full aspect-[10/7] object-cover" /> : <RockArt tone={tone} rockClass={r.rock_class} className="w-full aspect-[10/7] block" />}
-            {!r.image_url && <figcaption className="bg-white px-4 py-2 text-xs text-[#8C847E]">{t('common.illustration')}</figcaption>}
           </figure>
           )}
       </HeroBand>

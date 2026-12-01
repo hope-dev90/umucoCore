@@ -147,6 +147,7 @@ function Footer() {
             <a href="/login" className="hover:text-white transition-colors duration-200">{t('footer.privacyPolicy')}</a>
             <a href="/login" className="hover:text-white transition-colors duration-200">{t('footer.termsOfUse')}</a>
             <a href="/login" className="hover:text-white transition-colors duration-200">{t('footer.helpCenter')}</a>
+            <a href="/credits" className="hover:text-white transition-colors duration-200">Photo credits</a>
           </div>
         </div>
 

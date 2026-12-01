@@ -75,7 +75,6 @@ export default function ModelSlot({ src, credit, title, ratio = '16 / 10', compa
           <Rotate3d size={12} /> {t('model.hint')}
         </span>
       </div>
-      {credit && !compact && <figcaption className="mt-2 text-xs text-[#8C847E]">{t('model.credit', { credit })}</figcaption>}
     </figure>
   );
 }

@@ -38,6 +38,7 @@ import SectorHome from './pages/SectorHome';
 import Pricing     from './pages/Pricing';
 import PricingAccessAdmin from './pages/admin/PricingAccessAdmin';
 import CopyCode    from './pages/CopyCode';
+import PhotoCredits from './pages/PhotoCredits';
 
 // Mining and Tourism are separate chunks: Education users never download them.
 const MiningApp  = lazy(() => import('./experiences/mining/MiningApp'));
@@ -132,6 +133,7 @@ export default function App() {
                 {/* Ecosystem */}
                 <Route path="/explore"     element={<PrivateRoute><SectorHome /></PrivateRoute>} />
                 <Route path="/pricing"     element={<Pricing />} />
+                <Route path="/credits"     element={<PhotoCredits />} />
 
                 {/* Education (the original UmucoCore platform) */}
                 <Route path="/education"   element={<DashboardRoute />} />

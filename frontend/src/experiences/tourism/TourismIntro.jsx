@@ -53,7 +53,6 @@ export default function TourismIntro({ onDone }) {
           {t('tour.intro.begin')} <span aria-hidden="true">→</span>
         </button>
       </div>
-      <p className="tintro-credit">Photo: {INTRO_IMAGE.credit}, {INTRO_IMAGE.license}, Wikimedia Commons</p>
       <button ref={skipRef} type="button" className="tintro-skip" onClick={finish}>{t('tour.intro.skip')}</button>
     </div>
   );
