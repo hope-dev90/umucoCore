@@ -4,11 +4,12 @@
 // awards XP and the badge; the texts here are the translations, in the SAME
 // option order as the seed. French and Kinyarwanda need a native speaker's review.
 import { IMAGES, SPECIMENS, QUEST_IMAGES } from '../../../data/sectorImages';
+import { STORIES } from './questStories';
 
 export const QUESTS = [
   {
     id: 'ibumba',
-    icon: '🏺',
+    icon: 'amphora',
     badge: 'Umubumbyi',
     image: SPECIMENS.laterite,
     links: [{ to: '/rocks/laterite', key: 'laterite' }, { to: '/minerals/kaolinite', key: 'kaolinite' }],
@@ -18,20 +19,7 @@ export const QUESTS = [
       fr: 'Pourquoi la terre du Rwanda est rouge, et comment l’argile est devenue pots et maisons.',
       rw: 'Impamvu ubutaka bw’u Rwanda butukura, n’uko ibumba ryabaye inkono n’amazu.',
     },
-    story: {
-      en: [
-        'Walk any hill in Rwanda and you see red earth. Rain and warm sun slowly break down the rock underneath. What stays behind is rich in iron oxides, the same rust colour you see on old metal. Geologists call this soil laterite.',
-        'In the valleys, fine clay (ibumba) collects. For generations potters, a craft traditionally linked with the Batwa community, shaped it into inkono: pots for cooking, carrying water and brewing. Today the same clay is pressed into the bricks of many Rwandan homes, and white kaolin clay is used for ceramics and paint.',
-      ],
-      fr: [
-        'Sur n’importe quelle colline du Rwanda, la terre est rouge. La pluie et le soleil décomposent lentement la roche. Ce qui reste est riche en oxydes de fer, la couleur de la rouille. Les géologues appellent ce sol la latérite.',
-        'Dans les vallées, une argile fine (ibumba) s’accumule. Depuis des générations, les potiers, un savoir-faire traditionnellement lié à la communauté batwa, en font des inkono : des pots pour cuisiner, porter l’eau et brasser. Aujourd’hui, la même argile devient les briques de nombreuses maisons, et l’argile blanche (kaolin) sert à la céramique et à la peinture.',
-      ],
-      rw: [
-        'Ku musozi uwo ari wo wose mu Rwanda ubona ubutaka butukura. Imvura n’izuba bigenda bisenya urutare ruri munsi. Igisigara kiba gikungahaye ku butare (oxydes de fer), ibara nk’iry’ingese. Abahanga mu bumenyi bw’isi babwita laterite.',
-        'Mu bibaya hateranira ibumba ryiza. Kuva kera, ababumbyi, umwuga ukunze guhuzwa n’Abatwa, barikoragamo inkono zo gutekamo, kuvomesha no kwengeramo. Uyu munsi iryo bumba rikorwamo amatafari y’amazu menshi, kandi ibumba ryera (kaolin) rikoreshwa mu bubumbyi no mu marangi.',
-      ],
-    },
+    story: STORIES['ibumba'],
     quiz: {
       'mq-ibumba-red': {
         q: { en: 'What gives Rwanda’s red laterite soil its colour?', fr: 'Qu’est-ce qui donne sa couleur rouge à la latérite du Rwanda ?', rw: 'Ni iki giha ubutaka bwa laterite ibara ritukura?' },
@@ -52,7 +40,7 @@ export const QUESTS = [
   },
   {
     id: 'abacuzi',
-    icon: '⚒️',
+    icon: 'hammer',
     badge: 'Umucuzi',
     image: QUEST_IMAGES.blacksmith,
     links: [{ to: '/rocks/laterite', key: 'laterite' }],
@@ -62,20 +50,7 @@ export const QUESTS = [
       fr: 'Comment les forgerons ont fait de pierres rouges la houe qui nourrit les familles.',
       rw: 'Uko abacuzi bahinduraga amabuye atukura isuka yatungaga imiryango.',
     },
-    story: {
-      en: [
-        'People in the Great Lakes region have worked iron for more than two thousand years. Smiths (abacuzi) heated iron-rich stones in clay furnaces burning charcoal, then hammered the hot metal into shape.',
-        'The most precious thing they made was the hoe (isuka). With it, families cleared and farmed the hills, and a good hoe was a valued gift and item of exchange. Spears, knives and tools for daily life came from the same fire. Smiths still work in Rwanda today, often with scrap iron instead of stone.',
-      ],
-      fr: [
-        'Dans la région des Grands Lacs, on travaille le fer depuis plus de deux mille ans. Les forgerons (abacuzi) chauffaient des pierres riches en fer dans des fourneaux d’argile au charbon de bois, puis martelaient le métal chaud.',
-        'Leur création la plus précieuse était la houe (isuka). Avec elle, les familles cultivaient les collines, et une bonne houe était un cadeau et un objet d’échange de valeur. Lances, couteaux et outils sortaient du même feu. Des forgerons travaillent encore au Rwanda aujourd’hui, souvent avec de la ferraille.',
-      ],
-      rw: [
-        'Mu karere k’Ibiyaga Bigari, abantu bacura icyuma kuva mu myaka irenga ibihumbi bibiri. Abacuzi bashyushyaga amabuye arimo ubutare mu ziko ry’ibumba bakoresheje amakara, hanyuma bagacura icyuma gishyushye.',
-        'Icyo bakoraga cy’agaciro kurusha ibindi ni isuka. Yafashaga imiryango guhinga imisozi, kandi isuka nziza yari impano n’ikintu cyo guhahirana cy’agaciro. Amacumu, ibyuma n’ibikoresho byavaga mu muriro umwe. N’ubu abacuzi baracyakora mu Rwanda, akenshi bakoresheje ibyuma bishaje.',
-      ],
-    },
+    story: STORIES['abacuzi'],
     quiz: {
       'mq-abacuzi-who': {
         q: { en: 'Who were the abacuzi?', fr: 'Qui étaient les abacuzi ?', rw: 'Abacuzi bari bande?' },
@@ -96,7 +71,7 @@ export const QUESTS = [
   },
   {
     id: 'ibirunga',
-    icon: '🌋',
+    icon: 'mountain',
     badge: 'Ibirunga Guide',
     image: IMAGES.virunga,
     links: [{ to: '/rocks/basalt', key: 'basalt' }, { to: '/rocks/scoria', key: 'scoria' }],
@@ -106,20 +81,7 @@ export const QUESTS = [
       fr: 'Montagnes de feu, basalte sombre et les sols les plus riches du pays.',
       rw: 'Imisozi y’umuriro, amabuye y’umukara n’ubutaka bwera cyane mu gihugu.',
     },
-    story: {
-      en: [
-        'In the north-west rise the Virunga volcanoes, ibirunga. The highest, Karisimbi (about 4,507 m), takes its name from amasimbi, small white shells, like the snow or hail that sometimes covers its top. Mountain gorillas live on their slopes.',
-        'Long ago lava poured from these mountains and cooled into dark basalt and light, bubbly scoria. Over time the rock and ash broke down into deep, fertile soil, which is why Musanze is famous for its potatoes and beans.',
-      ],
-      fr: [
-        'Au nord-ouest s’élèvent les volcans des Virunga, ibirunga. Le plus haut, le Karisimbi (environ 4 507 m), tire son nom d’amasimbi, de petits coquillages blancs, comme la neige ou la grêle qui couvre parfois son sommet. Les gorilles de montagne vivent sur leurs pentes.',
-        'Autrefois, la lave a coulé de ces montagnes et s’est refroidie en basalte sombre et en scorie légère pleine de bulles. Avec le temps, la roche et la cendre ont donné un sol profond et fertile : c’est pourquoi Musanze est célèbre pour ses pommes de terre et ses haricots.',
-      ],
-      rw: [
-        'Mu majyaruguru y’uburengerazuba hari ibirunga bya Virunga. Ikirekire, Kalisimbi (nka metero 4 507), cyiswe ityo kubera amasimbi, nk’urubura rimwe na rimwe rugitwikira hejuru. Ingagi zo mu misozi ziba ku mpinga zabyo.',
-        'Kera amahindure yatembye avuye muri iyo misozi akonja aba amabuye y’umukara (basalt) n’amabuye yoroshye arimo utwobo (scoria). Uko imyaka yagiye ihita, ayo mabuye n’ivu byabaye ubutaka bwera cyane, ari yo mpamvu Musanze izwiho ibirayi n’ibishyimbo.',
-      ],
-    },
+    story: STORIES['ibirunga'],
     quiz: {
       'mq-ibirunga-highest': {
         q: { en: 'Which is the highest of the Virunga volcanoes?', fr: 'Quel est le plus haut volcan des Virunga ?', rw: 'Ni ikihe kirunga kirekire kurusha ibindi muri Virunga?' },
@@ -140,7 +102,7 @@ export const QUESTS = [
   },
   {
     id: '3t',
-    icon: '💎',
+    icon: 'gem',
     badge: '3T Expert',
     image: SPECIMENS.coltan,
     links: [{ to: '/minerals/cassiterite', key: 'cassiterite' }, { to: '/minerals/columbite-tantalite', key: 'coltan' }, { to: '/minerals/wolframite', key: 'wolframite' }],
@@ -150,20 +112,7 @@ export const QUESTS = [
       fr: 'Les minéraux que le Rwanda extrait aujourd’hui, et le téléphone dans votre poche.',
       rw: 'Amabuye u Rwanda rucukura uyu munsi, na telefoni iri mu mufuka wawe.',
     },
-    story: {
-      en: [
-        'Deep under the hills, hot fluids from granite once filled cracks with rare metals. They became pegmatites and quartz veins, and they hold the three minerals called the 3Ts: cassiterite (tin), coltan (tantalum) and wolframite (tungsten).',
-        'Tin joins the parts of electronics, tantalum makes the tiny capacitors in phones and computers, and tungsten makes hard drill tips. Rwanda is one of the world’s important sources of tantalum, and mining is one of the country’s biggest exports.',
-      ],
-      fr: [
-        'Sous les collines, des fluides chauds venus du granite ont rempli des fissures de métaux rares. Ils ont formé des pegmatites et des filons de quartz, qui contiennent les trois minéraux dits 3T : la cassitérite (étain), le coltan (tantale) et la wolframite (tungstène).',
-        'L’étain sert à souder l’électronique, le tantale aux minuscules condensateurs des téléphones et ordinateurs, et le tungstène aux pointes de forets très dures. Le Rwanda est une source importante de tantale, et les mines sont l’une des premières exportations du pays.',
-      ],
-      rw: [
-        'Munsi y’imisozi, amazi ashyushye yaturutse muri granite yujuje imyenge ibyuma bidasanzwe. Byabaye pegmatite n’imitsi ya quartz, birimo amabuye atatu yitwa 3T: gasegereti (cassiterite, itanga tin), koluta (coltan, itanga tantale) na wolfram (wolframite, itanga tungsten).',
-        'Tin ihuza ibice by’ibikoresho by’ikoranabuhanga, tantale ikora utwuma duto muri telefoni na mudasobwa, naho tungsten igakora imitwe ikomeye y’imashini zicukura. U Rwanda ni isoko rikomeye rya tantale ku isi, kandi amabuye y’agaciro ari mu byo igihugu cyohereza hanze cyane.',
-      ],
-    },
+    story: STORIES['3t'],
     quiz: {
       'mq-3t-name': {
         q: { en: 'The “3T” minerals mined in Rwanda give which three metals?', fr: 'Quels trois métaux donnent les minéraux « 3T » du Rwanda ?', rw: 'Amabuye ya “3T” acukurwa mu Rwanda atanga ibihe byuma bitatu?' },
@@ -184,7 +133,7 @@ export const QUESTS = [
   },
   {
     id: 'care',
-    icon: '🌱',
+    icon: 'sprout',
     badge: 'Land Keeper',
     image: IMAGES.treePlanting,
     links: [],
@@ -194,20 +143,7 @@ export const QUESTS = [
       fr: 'Des rivières propres, des minerais tracés et des collines qui reverdissent.',
       rw: 'Imigezi isukuye, amabuye akurikiranwa n’imisozi yongera gutoha.',
     },
-    story: {
-      en: [
-        'Rwanda’s hills feed its people, so mining has to look after them. Muddy water is held in settling ponds until it is clear enough to return to rivers and wetlands. Every bag of 3T minerals carries a tag, so buyers can trace it back to the mine it came from.',
-        'When a site is finished, pits are refilled and trees are planted again. Caring for the land together is an old Rwandan idea, the same spirit as umuganda.',
-      ],
-      fr: [
-        'Les collines du Rwanda nourrissent sa population : les mines doivent en prendre soin. L’eau boueuse reste dans des bassins de décantation jusqu’à être assez claire pour rejoindre rivières et marais. Chaque sac de minerais 3T porte une étiquette, pour remonter jusqu’à la mine d’origine.',
-        'Quand un site est terminé, on rebouche les fosses et on replante des arbres. Prendre soin de la terre ensemble est une vieille idée rwandaise, dans l’esprit de l’umuganda.',
-      ],
-      rw: [
-        'Imisozi y’u Rwanda itunga abaturage, bityo ubucukuzi bugomba kuyitaho. Amazi arimo ibyondo abikwa mu byuzi byo kuyungurura kugeza asukuye bihagije ngo asubire mu migezi no mu bishanga. Buri mufuka w’amabuye ya 3T ugira ikirango, ku buryo umuguzi amenya ikirombe yavuyemo.',
-        'Iyo ikirombe kirangiye, ibyobo birasibwa kandi hagaterwa ibiti. Kwita ku butaka twese hamwe ni igitekerezo cya kera cy’Abanyarwanda, nk’umuganda.',
-      ],
-    },
+    story: STORIES['care'],
     quiz: {
       'mq-care-ponds': {
         q: { en: 'Why do mines use settling ponds?', fr: 'Pourquoi les mines utilisent-elles des bassins de décantation ?', rw: 'Kuki ibirombe bikoresha ibyuzi byo kuyungurura amazi?' },

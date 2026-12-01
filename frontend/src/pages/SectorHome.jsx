@@ -5,14 +5,16 @@ import { useAccess } from '../contexts/AccessContext';
 import EcosystemShell from '../components/ecosystem/EcosystemShell';
 import Photo from '../components/ecosystem/Photo';
 import { SECTORS } from '../components/ecosystem/SectorMenu';
-import { IMAGES } from '../data/sectorImages';
-import intoreImg from '../assets/home/intore.jpg';
+import { SPECIMENS, CARD_PHOTO_CREDITS } from '../data/sectorImages';
 import './SectorHome.css';
 
+const card = (name) => CARD_PHOTO_CREDITS.find((p) => p.src.includes(name));
+
+// Bright, welcoming photos for the three sector cards (credits on /credits).
 const SECTOR_IMAGES = {
-  tourism: IMAGES.tourismLakeKivu,
-  mining: IMAGES.miningSite,
-  education: { src: intoreImg, alt: 'Intore dancers performing a traditional Rwandan dance' },
+  tourism: { ...card('sunrisenyungwe'), alt: 'Sunrise over the forested hills of Nyungwe' },
+  mining: { ...SPECIMENS.beryl, alt: 'A green and blue beryl crystal' },
+  education: { ...card('guhamiriza'), alt: 'Intore dancers in traditional dress performing with spears' },
 };
 
 /**

@@ -8,6 +8,7 @@ import { loc, CATEGORY_TONE, ROCK_TONE } from '../lib/localize';
 import { Container, HeroBand, Loading, ErrorState, StatusBadge, VerificationBadge, VerificationNotice, Chip, SaveButton, SourcesList, PropertyGrid, Prose } from '../components/ui';
 import { MineralArt } from '../components/cards';
 import ModelSlot from '../components/ModelSlot';
+import { modelUrl } from '../lib/models';
 import NotFound from './NotFound';
 import { appPath } from '../lib/shell';
 import Photo from '../../../components/ecosystem/Photo';
@@ -85,7 +86,7 @@ export default function MineralDetail() {
       <Container className="py-10 grid lg:grid-cols-[1.6fr_1fr] gap-6 items-start">
         <div className="flex flex-col gap-6 min-w-0">
           <VerificationNotice status={m.verification_status} />
-          <Block title={t('model.title')}><ModelSlot src={m.model_url} credit={m.model_credit} title={name} /></Block>
+          <Block title={t('model.title')}><ModelSlot src={modelUrl('mineral', m)} title={name} /></Block>
           <Block title={t('common.about')}><Prose text={loc(m, 'description', language)} /></Block>
           {m.formation && <Block title={t('mineral.formation')}><Prose text={loc(m, 'formation', language)} /></Block>}
           {m.uses?.length > 0 && (

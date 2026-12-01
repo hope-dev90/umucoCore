@@ -42,7 +42,7 @@ function InfoPanel({ info, t }) {
   );
 }
 
-function LockedScene({ slug, image, t }) {
+function LockedScene({ slug, image, t, backTo }) {
   return (
     <div className="tlocked">
       <div className="tlocked-media"><img src={image} alt="" onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }} /></div>
@@ -53,15 +53,17 @@ function LockedScene({ slug, image, t }) {
         <p>{t('tour.locked.body')}</p>
         <div className="tlocked-actions">
           <Link to="/pricing" className="tdash-btn">{t('tour.locked.plans')}</Link>
-          <Link to="/tourism" className="tdash-link">{t('tour.locked.back')}</Link>
+          <Link to={backTo} className="tdash-link">{t('tour.locked.back')}</Link>
         </div>
       </div>
     </div>
   );
 }
 
-export default function SceneView() {
-  const { slug } = useParams();
+// `slug` and `backTo` let other experiences (Mining) open a scene inside their own pages.
+export default function SceneView({ slug: slugProp, backTo = '/tourism' } = {}) {
+  const params = useParams();
+  const slug = slugProp || params.slug;
   const meta = sceneBySlug(slug);
   const { t } = useLanguage();
   const access = useAccess();
@@ -170,7 +172,7 @@ export default function SceneView() {
     };
   }, [meta, view, content, quality.level]);
 
-  if (!meta) return <Navigate to="/tourism" replace />;
+  if (!meta) return <Navigate to={backTo} replace />;
 
   const setQuality = (level) => {
     saveQuality(level);
@@ -192,13 +194,13 @@ export default function SceneView() {
   };
 
   if (content?.locked) {
-    return <div className="tscene tscene--locked"><LockedScene slug={slug} image={meta.image} t={t} /></div>;
+    return <div className="tscene tscene--locked"><LockedScene slug={slug} image={meta.image} t={t} backTo={backTo} /></div>;
   }
 
   return (
     <div className="tscene">
       <header className="tscene-bar">
-        <Link to="/tourism" className="tscene-back">← {t('tour.view.back')}</Link>
+        <Link to={backTo} className="tscene-back">← {t('tour.view.back')}</Link>
         <h1>{t(`tour.scene.${slug}.title`)}</h1>
         <div className="tscene-tools">
           {view === '3d' && s?.modes?.length > 1 && (

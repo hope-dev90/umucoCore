@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
-import { ArrowRight, Check, RotateCcw } from 'lucide-react';
+import { ArrowRight, Check, RotateCcw, Amphora, Hammer, MountainSnow, Gem, Sprout, Box } from 'lucide-react';
 import { useAuth } from '../shared/contexts/AuthContext';
 import { useLanguage } from '../shared/contexts/LanguageContext';
 import Photo from '../../../components/ecosystem/Photo';
@@ -9,6 +9,13 @@ import { useQuests } from '../lib/useQuests';
 import { QUESTS, stoneOfTheDay, pick } from '../data/quests';
 import './MiningDashboard.css';
 import './Quests.css';
+
+const ICONS = { amphora: Amphora, hammer: Hammer, mountain: MountainSnow, gem: Gem, sprout: Sprout };
+// Quest icon as an SVG (no emoji).
+const QuestIcon = ({ name, size = 18, className = '' }) => {
+  const I = ICONS[name] || Box;
+  return <I size={size} strokeWidth={1.8} className={className} aria-hidden="true" />;
+};
 
 const Dots = ({ done, total }) => (
   <span className="qx-dots" aria-hidden="true">
@@ -23,7 +30,7 @@ function QuestCard({ q, index, t, language }) {
       <Photo image={q.image} ratio="16 / 10" fallbackLabel={pick(q.title, language)} />
       <div className="qx-card-body">
         <span className="qx-step">{q.complete ? <Check size={13} /> : index + 1}</span>
-        <h3><span aria-hidden="true">{q.icon}</span> {pick(q.title, language)}</h3>
+        <h3><QuestIcon name={q.icon} className="qx-h3-icon" /> {pick(q.title, language)}</h3>
         <p>{pick(q.teaser, language)}</p>
         <div className="qx-card-foot">
           <Dots done={q.done} total={q.total} />
@@ -76,7 +83,7 @@ export function MiningHome() {
             <li><b>{t('q.level', { n: gamification.level || 1 })}</b>{toNext != null && <span>{t('q.xpToNext', { xp: toNext })}</span>}</li>
             <li><b>{xp} XP</b></li>
             <li><b>{t('q.badges', { n: totals.badges })}</b>
-              <span className="qx-badges">{quests.map((q) => <i key={q.id} className={q.complete ? 'on' : ''} title={q.badge}>{q.icon}</i>)}</span>
+              <span className="qx-badges">{quests.map((q) => <i key={q.id} className={q.complete ? 'on' : ''} title={q.badge}><QuestIcon name={q.icon} size={15} /></i>)}</span>
             </li>
           </ul>
         </div>
@@ -101,8 +108,8 @@ export function MiningHome() {
             <span className="qx-go">{t('q.stoneOpen')} <ArrowRight size={14} /></span>
           </div>
         </Link>
-        <Link to="/tourism/geological-explorer" className="md-section qx-explorer">
-          <span className="qx-explorer-icon" aria-hidden="true">⛰️</span>
+        <Link to="/mining/explorer" className="md-section qx-explorer">
+          <span className="qx-explorer-icon" aria-hidden="true"><Box size={26} strokeWidth={1.6} /></span>
           <h3>{t('q.explorerTitle')}</h3>
           <p>{t('q.explorerBody')}</p>
           <span className="qx-go">{t('q.explorerOpen')} <ArrowRight size={14} /></span>
@@ -179,7 +186,7 @@ export function QuestPage() {
       <section className="qx-quest-head">
         <Photo image={quest.image} ratio="16 / 9" eager fallbackLabel={pick(quest.title, language)} />
         <div>
-          <span className="qx-icon" aria-hidden="true">{quest.icon}</span>
+          <span className="qx-icon"><QuestIcon name={quest.icon} size={26} /></span>
           <h1>{pick(quest.title, language)}</h1>
           <Dots done={quest.done} total={total} />
         </div>
@@ -226,7 +233,7 @@ export function QuestPage() {
             </>
           ) : (
             <div className="qx-finish">
-              <span className="qx-finish-icon" aria-hidden="true">{quest.icon}</span>
+              <span className="qx-finish-icon"><QuestIcon name={quest.icon} size={40} /></span>
               <h2>{t('q.done')}</h2>
               {earned.xp > 0 && <p className="qx-xp">{t('q.xp', { xp: earned.xp })}</p>}
               {(earned.badge || quest.complete) && <p className="qx-badge-earned">{t('q.badgeEarned', { name: quest.badge })}</p>}

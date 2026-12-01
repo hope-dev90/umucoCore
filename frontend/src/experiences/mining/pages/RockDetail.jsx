@@ -8,6 +8,7 @@ import { Container, HeroBand, Loading, ErrorState, VerificationBadge, Verificati
 import { RockArt } from '../components/cards';
 import { Block, LocationList } from './MineralDetail';
 import ModelSlot from '../components/ModelSlot';
+import { modelUrl } from '../lib/models';
 import NotFound from './NotFound';
 import { appPath } from '../lib/shell';
 import Photo from '../../../components/ecosystem/Photo';
@@ -52,7 +53,7 @@ export default function RockDetail() {
       <Container className="py-10 grid lg:grid-cols-[1.6fr_1fr] gap-6 items-start">
         <div className="flex flex-col gap-6 min-w-0">
           <VerificationNotice status={r.verification_status} />
-          <Block title={t('model.title')}><ModelSlot src={r.model_url} credit={r.model_credit} title={name} /></Block>
+          <Block title={t('model.title')}><ModelSlot src={modelUrl('rock', r)} title={name} /></Block>
           <Block title={t('common.about')}><Prose text={loc(r, 'description', language)} /></Block>
           {r.formation && <Block title={t('rock.formation')}><Prose text={loc(r, 'formation', language)} /></Block>}
           {r.significance && <Block title={t('rock.significance')}><Prose text={loc(r, 'significance', language)} /></Block>}

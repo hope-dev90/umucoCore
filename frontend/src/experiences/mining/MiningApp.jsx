@@ -20,6 +20,7 @@ import Mining from './pages/Mining';
 import Learn from './pages/Learn';
 import ArticleDetail from './pages/ArticleDetail';
 import SearchPage from './pages/SearchPage';
+import Explorer3D from './pages/Explorer3D';
 import './mining.css';
 
 function EditorRoute({ children }) {
@@ -32,6 +33,7 @@ export default function MiningApp() {
   return (
     <SavedProvider>
       <Routes>
+        <Route path="explorer" element={<Explorer3D />} />
         <Route element={<DashboardLayout />}>
           <Route index element={<MiningHome />} />
           <Route path="quests" element={<QuestsPage />} />

@@ -86,7 +86,7 @@ export default function DashboardLayout() {
       items: [
         { label: t('q.nav.home'), path: '/mining', icon: 'home', exact: true },
         { label: t('q.nav.quests'), path: '/mining/quests', icon: 'trophy' },
-        { label: t('q.nav.explorer3d'), path: '/tourism/geological-explorer', icon: 'cube' },
+        { label: t('q.nav.explorer3d'), path: '/mining/explorer', icon: 'cube' },
       ],
     },
     {

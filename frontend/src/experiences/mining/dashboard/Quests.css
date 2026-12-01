@@ -35,8 +35,8 @@
 .qx-stats li { display: flex; flex-direction: column; gap: 2px; }
 .qx-stats li span { color: rgba(255, 255, 255, 0.7); }
 .qx-badges { display: flex; gap: 4px; font-size: 16px; }
-.qx-badges i { font-style: normal; filter: grayscale(1); opacity: 0.35; }
-.qx-badges i.on { filter: none; opacity: 1; }
+.qx-badges i { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; font-style: normal; background: rgba(255, 255, 255, 0.1); color: rgba(255, 255, 255, 0.35); }
+.qx-badges i.on { background: #F2C48D; color: #2C1A14; }
 
 /* Quest cards */
 .qx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
@@ -54,7 +54,8 @@
   border: 3px solid #fff;
 }
 .qx-card.is-done .qx-step { background: #3F8A4A; }
-.qx-card h3 { margin: 4px 0 0; font-size: 16px; }
+.qx-card h3 { margin: 4px 0 0; font-size: 16px; display: flex; align-items: center; gap: 7px; }
+.qx-h3-icon { color: var(--md-brand); flex: none; }
 .qx-card p { margin: 0; font-size: 13px; line-height: 1.5; color: var(--md-ink-2); flex: 1; }
 .qx-card-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; }
 .qx-dots { display: inline-flex; gap: 5px; }
@@ -71,7 +72,7 @@
 .qx-stone h3, .qx-explorer h3 { margin: 0 0 6px; font-size: 20px; }
 .qx-stone p, .qx-explorer p { margin: 0 0 10px; font-size: 14px; line-height: 1.55; color: var(--md-ink-2); }
 .qx-explorer { background: linear-gradient(160deg, #FBF4EA, #F1E2CF) !important; }
-.qx-explorer-icon { font-size: 30px; display: block; margin-bottom: 8px; }
+.qx-explorer-icon { display: inline-grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; margin-bottom: 10px; background: #fff; color: var(--md-brand); box-shadow: 0 4px 12px rgba(44, 26, 20, 0.08); }
 .qx-error button { margin-left: 8px; color: var(--md-brand); font-weight: 600; background: none; border: 0; cursor: pointer; text-decoration: underline; }
 .qx-h1 { margin: 0 0 6px; font-family: 'Fraunces', Georgia, serif; font-weight: 600; font-size: clamp(24px, 2.6vw, 32px); }
 
@@ -86,9 +87,21 @@
 .qx-quest-head h1 { margin: 4px 0 8px; font-family: 'Fraunces', Georgia, serif; font-weight: 600; font-size: clamp(24px, 3vw, 34px); }
 .qx-quest-head .qx-dots i { background: rgba(255, 255, 255, 0.35); }
 .qx-quest-head .qx-dots i.on { background: #F2C48D; }
-.qx-icon { font-size: 26px; }
-.qx-quest-body { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
-.qx-story p { font-size: 15px; line-height: 1.7; color: var(--md-ink-2); margin: 0 0 12px; }
+.qx-icon { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: rgba(255, 255, 255, 0.16); color: #F2C48D; }
+.qx-quest-body { display: grid; grid-template-columns: 1fr; gap: 20px; max-width: 820px; margin: 0 auto; }
+/* Read like a book: comfortable width, larger type, a drop cap and a little ornament between parts. */
+.qx-story { padding: clamp(22px, 4vw, 44px) !important; }
+.qx-story p {
+  max-width: 64ch; margin: 0 auto 1.1em; font-family: 'Fraunces', Georgia, serif;
+  font-size: clamp(16px, 1.5vw, 18px); line-height: 1.8; color: #3B302B;
+}
+.qx-story p:first-of-type::first-letter {
+  float: left; margin: 0.08em 0.12em 0 0; font-size: 3.3em; line-height: 0.85; font-weight: 600; color: var(--md-brand);
+}
+.qx-story p:nth-of-type(3)::before, .qx-story p:nth-of-type(5)::before {
+  content: '·  ·  ·'; display: block; margin: 0.4em 0 1em; text-align: center; color: var(--md-accent); letter-spacing: 0.3em;
+}
+.qx-story .md-sub, .qx-story .qx-links { max-width: 64ch; margin-left: auto; margin-right: auto; }
 .qx-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
 .qx-links a {
   display: inline-flex; align-items: center; gap: 4px; padding: 6px 12px; border-radius: 999px;
@@ -113,7 +126,7 @@
 .qx-feedback.is-right p { margin: 6px 0 12px; color: var(--md-ink-2); line-height: 1.55; }
 .qx-xp { display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: 999px; background: #F2C48D; color: #2C1A14; font-weight: 700; font-size: 12px; }
 .qx-finish { text-align: center; padding: 10px 0; }
-.qx-finish-icon { font-size: 44px; display: block; animation: qx-pop 0.5s ease; }
+.qx-finish-icon { display: inline-grid; place-items: center; width: 76px; height: 76px; border-radius: 50%; background: #F2C48D; color: #2C1A14; animation: qx-pop 0.5s ease; }
 .qx-finish h2 { margin: 8px 0; }
 .qx-badge-earned { font-weight: 600; color: var(--md-brand); }
 .qx-finish-actions { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 14px; }

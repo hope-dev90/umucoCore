@@ -57,7 +57,7 @@ export default function ModelSlot({ src, credit, title, ratio = '16 / 10', compa
       <div className={`${frame} border-[#EADBC8] bg-gradient-to-b from-[#FDFBF7] to-[#F1E7DA]`} style={{ aspectRatio: ratio }}>
         {ready ? (
           <model-viewer
-            src={assetUrl(src)}
+            src={src.startsWith('/models/') ? src : assetUrl(src)}
             alt={t('model.alt', { name: title || '' })}
             camera-controls=""
             auto-rotate=""
