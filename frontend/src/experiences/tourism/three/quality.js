@@ -39,8 +39,11 @@ export function detectQuality() {
   const small = Math.min(window.innerWidth, window.innerHeight) < 600;
   const gpu = gpuName().toLowerCase();
   const weakGpu = /mali-4|mali-t|adreno \(tm\) [34]\d\d|powervr|intel\(r\) hd graphics [2-5]|swiftshader|llvmpipe/.test(gpu);
+  // Slow network or data saver: the medium level uses the lighter model (~2 MB instead of ~6 MB).
+  const net = navigator.connection;
+  const slowNet = !!net && (net.saveData || /(^|-)2g|3g/.test(net.effectiveType || '') || (net.downlink > 0 && net.downlink < 5));
   if (weakGpu || mem <= 2 || cores <= 2) return 'low';
-  if (coarse || small || mem <= 4) return 'medium';
+  if (coarse || small || mem <= 4 || slowNet) return 'medium';
   return 'high';
 }
 
