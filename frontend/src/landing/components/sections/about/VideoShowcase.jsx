@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ChevronDown, ChevronLeft, ChevronRight, VolumeX } from 'lucide-react';
 import YouTubeSlide from './YouTubeSlide';
+import LocalVideoSlide from './LocalVideoSlide';
 import VirtualMuseum from './VirtualMuseum';
 import { useLanguage } from '../../../context/LanguageContext';
 import { SHOWCASE_SLIDES, slideDuration } from '../../../data/showcase';
@@ -144,7 +145,15 @@ export default function VideoShowcase() {
             aria-hidden={!active}
             className={`absolute inset-0 transition-opacity duration-[1200ms] ease-out ${active ? 'z-10 opacity-100' : 'z-0 opacity-0'}`}
           >
-            {s.type === 'youtube' ? (
+            {s.type === 'youtube' && s.videoSrc ? (
+              <LocalVideoSlide
+                slide={s}
+                active={active && inView}
+                muted={muted}
+                onPlaying={() => setStarted(true)}
+                onEnded={next}
+              />
+            ) : s.type === 'youtube' ? (
               <YouTubeSlide
                 slide={s}
                 active={active && inView}
@@ -171,7 +180,7 @@ export default function VideoShowcase() {
             <span className="h-px w-12 bg-gradient-to-r from-brand-gold to-transparent" />
           </div>
           <h2
-            className="animate-caption-in text-3xl font-bold leading-[1.15] tracking-tight text-[#EDDCC4] drop-shadow-[0_2px_20px_rgba(0,0,0,0.5)] sm:text-4xl lg:text-5xl"
+            className="animate-caption-in text-3xl font-bold leading-[1.15] tracking-tight text-[#F6EEE3] drop-shadow-[0_2px_20px_rgba(0,0,0,0.5)] sm:text-4xl lg:text-5xl"
             style={{ animationDelay: '120ms' }}
           >
             {withPeriod(t(`${slide.textKey}.kicker`))}
