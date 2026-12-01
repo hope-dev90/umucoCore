@@ -48,7 +48,11 @@ export default function TourismHome({ onReplayIntro }) {
   const totals = useMemo(() => (scenes || []).reduce((a, s) => ({ done: a.done + s.completed, total: a.total + s.challenges }), { done: 0, total: 0 }), [scenes]);
   const continueSlug = SCENES.find((s) => status[s.slug]?.unlocked && status[s.slug]?.completed > 0 && status[s.slug]?.completed < status[s.slug]?.challenges)?.slug;
   const dests = destinations || [];
-  const byCategory = CATEGORIES.map((c) => ({ c, items: dests.filter((d) => d.category === c) })).filter((g) => g.items.length);
+  // Four featured places: the first of each category, then the next ones in order.
+  const featured = useMemo(() => {
+    const firsts = CATEGORIES.map((c) => dests.find((d) => d.category === c)).filter(Boolean);
+    return [...firsts, ...dests.filter((d) => !firsts.includes(d))].slice(0, 4);
+  }, [dests]);
 
   const counts = [
     { key: 'dest', label: t('tour.home.countDestinations'), value: destinations ? dests.length : '—', to: '/tourism/destinations' },
@@ -106,7 +110,7 @@ export default function TourismHome({ onReplayIntro }) {
               <article key={s.slug} className={`td-scene ${locked ? 'is-locked' : ''}`}>
                 <div className="td-scene-media">
                   <img src={s.image} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }} />
-                  <span className={`td-pill ${locked ? 'td-pill--premium' : ''}`}>{locked ? t('tour.dash.locked') : t('tour.dash.free')}</span>
+                  {locked && <span className="td-pill td-pill--premium">{t('tour.dash.locked')}</span>}
                 </div>
                 <div className="td-scene-body">
                   <h3>{t(`tour.scene.${s.slug}.title`)}</h3>
@@ -127,20 +131,20 @@ export default function TourismHome({ onReplayIntro }) {
         </div>
       </section>
 
-      {byCategory.map(({ c, items }) => (
-        <section key={c} id={`td-${c}`} className="md-section" aria-labelledby={`td-${c}-title`}>
+      {featured.length > 0 && (
+        <section id="td-featured" className="md-section" aria-labelledby="td-featured-title">
           <div className="md-section-head">
             <div>
-              <h2 id={`td-${c}-title`}>{t(`tour.dash.${c}`)}</h2>
-              <p>{t(`tour.home.${c}Sub`)}</p>
+              <h2 id="td-featured-title">{t('tour.home.featured')}</h2>
+              <p>{t('tour.home.featuredSub')}</p>
             </div>
-            <Link to={`/tourism/destinations?category=${c}`} className="md-link">{t('tour.home.seeAll')} <Arrow /></Link>
+            <Link to="/tourism/destinations" className="md-link">{t('tour.home.seeAll')} <Arrow /></Link>
           </div>
           <div className="td-dests">
-            {items.map((d) => <DestinationCard key={d.id} d={d} t={t} saved={isSaved(d)} onToggleSave={toggleSave} />)}
+            {featured.map((d) => <DestinationCard key={d.id} d={d} t={t} saved={isSaved(d)} onToggleSave={toggleSave} />)}
           </div>
         </section>
-      ))}
+      )}
       {loading && !error && <LogoLoader size={56} />}
 
       <section id="td-saved" className="md-section" aria-labelledby="td-saved-title">

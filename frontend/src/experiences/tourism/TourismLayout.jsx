@@ -71,25 +71,23 @@ export default function TourismLayout() {
   }, []);
   useEffect(() => { setMobileNavOpen(false); }, [location.pathname, location.search]);
 
+  // Short sidebar: home, the three 3D tours, destinations (filters live on that page), saved.
   const groups = [
     {
       label: t('tour.nav.dashboard'),
       items: [
         { label: t('tour.nav.home'), path: '/tourism', icon: 'home', exact: true },
-        { label: t('tour.nav.saved'), path: '/saved', icon: 'saved' },
+        { label: t('tour.nav.allDestinations'), path: '/tourism/destinations', icon: 'pin' },
       ],
     },
     {
-      label: t('tour.nav.3d'),
+      label: t('tour.nav.tours'),
       items: SCENES.map((s) => ({ label: t(`tour.scene.${s.slug}.title`), path: `/tourism/${s.slug}`, icon: 'cube' })),
     },
     {
-      label: t('tour.nav.destinations'),
+      label: t('tour.nav.mine'),
       items: [
-        { label: t('tour.nav.allDestinations'), path: '/tourism/destinations', icon: 'pin', exact: true, search: '' },
-        { label: t('tour.dash.historical'), path: '/tourism/destinations?category=historical', icon: 'landmark' },
-        { label: t('tour.dash.heritage'), path: '/tourism/destinations?category=heritage', icon: 'grid' },
-        { label: t('tour.dash.nature'), path: '/tourism/destinations?category=nature', icon: 'leaf' },
+        { label: t('tour.nav.saved'), path: '/saved', icon: 'saved' },
       ],
     },
   ];

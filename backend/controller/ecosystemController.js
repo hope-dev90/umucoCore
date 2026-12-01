@@ -5,6 +5,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 import pool from "../config/db.js";
 import { awardXP, awardBadge } from "../models/gamificationModel.js";
+import { SCENE_BADGES } from "../data/ecosystemSeed.js";
 import {
   resolveTier, getActiveSubscription, getAccessRules, tierAllows, requiredTierFor, canAccess,
   invalidateAccessRules,
@@ -201,7 +202,9 @@ const challengeOut = (c, unlocked) => ({
 });
 
 async function challengeAllowed(user, tier, challenge) {
-  if (!(await canAccess(user, `tourism.scene.${challenge.scene}`)).allowed) return false;
+  // Tourism challenges sit inside a 3D scene and follow that scene's rule.
+  // Mining quests have no scene rule (an unknown rule would default to premium).
+  if (challenge.experience === "tourism" && !(await canAccess(user, `tourism.scene.${challenge.scene}`)).allowed) return false;
   if (challenge.tier === "premium") return tierAllows(tier, await requiredTierFor("challenges.premium"));
   return tierAllows(tier, challenge.tier);
 }
@@ -276,7 +279,7 @@ export const submitChallenge = async (req, res) => {
       if (remaining.rows[0].n === 0) {
         const b = await pool.query(
           `SELECT b.id, b.name, b.icon FROM badges b WHERE b.trigger_type = 'scene_complete' AND b.name = $1`,
-          [{ "kandt-house": "Kandt House Explorer", "heritage-village": "Heritage Village Guide", "geological-explorer": "Rock Reader" }[challenge.scene]],
+          [SCENE_BADGES.find((x) => x.scene === challenge.scene)?.name ?? null],
         );
         if (b.rows[0]) {
           const awarded = await awardBadge(req.user.id, b.rows[0].id);

@@ -39,6 +39,7 @@ export const Icons = {
   chevron: 'M6 9l6 6 6-6',
   arrowLeft: 'M19 12H5 M12 19l-7-7 7-7',
   cube: 'M21 16V8l-9-5-9 5v8l9 5 9-5z M3.3 7.5 12 12.5l8.7-5 M12 22V12.5',
+  trophy: 'M8 21h8 M12 17v4 M7 4h10v5a5 5 0 0 1-10 0z M7 6H4a3 3 0 0 0 3 4 M17 6h3a3 3 0 0 1-3 4',
 };
 
 const LANGUAGES = [
@@ -78,29 +79,35 @@ export default function DashboardLayout() {
   }, []);
   useEffect(() => { setMobileNavOpen(false); window.scrollTo(0, 0); }, [location.pathname]);
 
+  // Short and learner-first: play, discover, keep. Staff tools only for editors.
   const groups = [
     {
-      label: t('dash.section.dashboard'),
+      label: t('q.group.play'),
       items: [
-        { label: t('dash.nav.overview'), path: '/mining', icon: 'home', exact: true },
-        { label: t('dash.nav.saved'), path: '/mining/saved', icon: 'saved' },
-        { label: t('model.pageTitle'), path: '/mining/models', icon: 'cube' },
+        { label: t('q.nav.home'), path: '/mining', icon: 'home', exact: true },
+        { label: t('q.nav.quests'), path: '/mining/quests', icon: 'trophy' },
+        { label: t('q.nav.explorer3d'), path: '/tourism/geological-explorer', icon: 'cube' },
       ],
     },
     {
-      label: t('dash.section.explore'),
+      label: t('q.group.discover'),
       items: [
         { label: t('nav.minerals'), path: '/mining/minerals', icon: 'gem' },
         { label: t('nav.rocks'), path: '/mining/rocks', icon: 'layers' },
         { label: t('nav.map'), path: '/mining/map', icon: 'map' },
-        { label: t('nav.geology'), path: '/mining/geology', icon: 'mountain' },
-        { label: t('nav.mining'), path: '/mining/industry', icon: 'pick' },
         { label: t('nav.learn'), path: '/mining/learn', icon: 'book' },
+      ],
+    },
+    {
+      label: t('q.group.mine'),
+      items: [
+        { label: t('dash.nav.saved'), path: '/mining/saved', icon: 'saved' },
       ],
     },
     ...(isEditor ? [{
       label: t('dash.section.manage'),
       items: [
+        { label: t('model.pageTitle'), path: '/mining/models', icon: 'cube' },
         { label: t('dash.nav.content'), path: '/mining/content', icon: 'chart' },
         { label: t('dash.nav.audit'), path: '/mining/audit', icon: 'archive' },
       ],

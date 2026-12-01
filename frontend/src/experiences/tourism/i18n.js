@@ -123,6 +123,10 @@ const en = {
   'tour.locked.body': 'Your free plan includes the Kandt House and the King’s Palace, Nyanza. Premium unlocks the Geological & Mining Explorer, advanced challenges and future 3D destinations.',
   'tour.locked.plans': 'See plans',
   'tour.locked.back': 'Back to Tourism',
+  'tour.home.featured': "Featured destinations",
+  'tour.home.featuredSub': "A few places to start with. Browse every destination by category.",
+  'tour.nav.tours': "3D tours",
+  'tour.nav.mine': "Mine",
 };
 
 const fr = {
@@ -249,6 +253,10 @@ const fr = {
   'tour.locked.body': 'Votre offre gratuite comprend la maison Kandt et le palais royal de Nyanza. Premium débloque l’explorateur géologique et minier, des défis avancés et de futures destinations 3D.',
   'tour.locked.plans': 'Voir les offres',
   'tour.locked.back': 'Retour au Tourisme',
+  'tour.home.featured': "Destinations à la une",
+  'tour.home.featuredSub': "Quelques lieux pour commencer. Parcourez toutes les destinations par catégorie.",
+  'tour.nav.tours': "Visites 3D",
+  'tour.nav.mine': "Mes éléments",
 };
 
 const rw = {
@@ -375,6 +383,10 @@ const rw = {
   'tour.locked.body': 'Ifatabuguzi ry’ubuntu ririmo Inzu ya Kandt n’Umudugudu w’umurage. Premium ifungura Ubumenyi bw’isi n’ubucukuzi, ibibazo byimbitse n’ahandi hazaza muri 3D.',
   'tour.locked.plans': 'Reba amafatabuguzi',
   'tour.locked.back': 'Subira mu Bukerarugendo',
+  'tour.home.featured': "Ahantu hatoranyijwe",
+  'tour.home.featuredSub': "Ahantu hake ho gutangiriraho. Reba ahantu hose ukurikije ibyiciro.",
+  'tour.nav.tours': "Gusura mu 3D",
+  'tour.nav.mine': "Ibyanjye",
 };
 
 export const tourismTranslations = { en, fr, rw };

@@ -423,3 +423,13 @@ export const CARD_PHOTO_CREDITS = [
   { src: commons('f/f9', 'Umuganda.jpg'), alt: "Umuganda", credit: "Masako Kato", license: 'CC BY-SA 4.0', page: "https://commons.wikimedia.org/wiki/File:Umuganda.jpg" },
   { src: commons('9/98', 'Itorero.jpg'), alt: "Itorero", credit: "Germain92", license: 'CC BY-SA 4.0', page: "https://commons.wikimedia.org/wiki/File:Itorero.jpg" },
 ];
+
+// Photos for the Mining quests (other quest photos come from IMAGES and SPECIMENS).
+export const QUEST_IMAGES = {
+  blacksmith: {
+    src: commons('7/77', 'A_Blacksmith_in_Rwanda.jpg'),
+    alt: 'A blacksmith in Rwanda shaping hot metal by hand',
+    credit: 'Germain92', license: 'CC0',
+    page: 'https://commons.wikimedia.org/wiki/File:A_Blacksmith_in_Rwanda.jpg',
+  },
+};

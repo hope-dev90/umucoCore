@@ -1,0 +1,133 @@
+/* Mining quests: home, list and quest player. Uses the .md tokens from MiningDashboard.css. */
+.qx .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.qx-btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 11px 18px; border: 0; border-radius: 999px;
+  background: var(--md-brand); color: #fff; font-weight: 600; font-size: 14px;
+  text-decoration: none; cursor: pointer; transition: background 0.2s ease, transform 0.2s ease;
+}
+.qx-btn:hover, .qx-btn:focus-visible { background: #74392D; transform: translateY(-1px); }
+.qx-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+.qx-go { display: inline-flex; align-items: center; gap: 6px; color: var(--md-brand); font-weight: 600; font-size: 13px; }
+.qx-link { color: var(--md-brand); font-weight: 600; }
+
+/* Journey */
+.qx-journey {
+  display: grid; grid-template-columns: 1.4fr 1fr; gap: 24px; align-items: center;
+  padding: clamp(20px, 3vw, 32px); border-radius: 20px;
+  background: linear-gradient(135deg, #2C1A14 0%, #5A3326 55%, #8D493A 100%); color: #fff;
+}
+.qx-journey h1 { margin: 0 0 8px; font-family: 'Fraunces', Georgia, serif; font-size: clamp(26px, 3vw, 36px); font-weight: 600; }
+.qx-journey p { margin: 0 0 18px; color: rgba(255, 255, 255, 0.82); line-height: 1.6; max-width: 52ch; }
+.qx-journey .qx-btn { background: #F2C48D; color: #2C1A14; }
+.qx-journey .qx-btn:hover, .qx-journey .qx-btn:focus-visible { background: #fff; }
+.qx-alldone { font-weight: 600; color: #F2C48D !important; }
+.qx-stats { display: flex; align-items: center; gap: 20px; justify-content: flex-end; }
+.qx-ring {
+  --p: 0; flex: none; width: 120px; height: 120px; border-radius: 50%;
+  display: grid; place-content: center; text-align: center;
+  background: radial-gradient(closest-side, #3A2219 79%, transparent 80% 100%), conic-gradient(#F2C48D calc(var(--p) * 1%), rgba(255, 255, 255, 0.16) 0);
+}
+.qx-ring strong { font-size: 24px; }
+.qx-ring span { font-size: 11px; color: rgba(255, 255, 255, 0.75); }
+.qx-stats ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; font-size: 13px; }
+.qx-stats li { display: flex; flex-direction: column; gap: 2px; }
+.qx-stats li span { color: rgba(255, 255, 255, 0.7); }
+.qx-badges { display: flex; gap: 4px; font-size: 16px; }
+.qx-badges i { font-style: normal; filter: grayscale(1); opacity: 0.35; }
+.qx-badges i.on { filter: none; opacity: 1; }
+
+/* Quest cards */
+.qx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+.qx-card {
+  display: flex; flex-direction: column; overflow: hidden;
+  border: 1px solid var(--md-line); border-radius: 16px; background: #fff;
+  color: var(--md-ink); text-decoration: none; transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.qx-card:hover, .qx-card:focus-visible { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(44, 26, 20, 0.1); }
+.qx-card.is-done { border-color: #CDE3C9; }
+.qx-card-body { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 14px 14px 12px; flex: 1; }
+.qx-step {
+  position: absolute; top: -16px; right: 12px; width: 30px; height: 30px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--md-brand); color: #fff; font-weight: 700; font-size: 13px;
+  border: 3px solid #fff;
+}
+.qx-card.is-done .qx-step { background: #3F8A4A; }
+.qx-card h3 { margin: 4px 0 0; font-size: 16px; }
+.qx-card p { margin: 0; font-size: 13px; line-height: 1.5; color: var(--md-ink-2); flex: 1; }
+.qx-card-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; }
+.qx-dots { display: inline-flex; gap: 5px; }
+.qx-dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--md-line); }
+.qx-dots i.on { background: var(--md-accent); }
+
+/* Stone of the day + 3D explorer */
+.qx-two { display: grid; grid-template-columns: 1.3fr 1fr; gap: 20px; }
+.qx-two > a { color: var(--md-ink); text-decoration: none; transition: box-shadow 0.2s ease; }
+.qx-two > a:hover, .qx-two > a:focus-visible { box-shadow: 0 10px 24px rgba(44, 26, 20, 0.08); }
+.qx-stone { display: grid; grid-template-columns: 160px 1fr; gap: 18px; align-items: center; }
+.qx-stone .photo { border-radius: 12px; }
+.qx-stone .md-sub { margin: 0 0 4px; display: block; }
+.qx-stone h3, .qx-explorer h3 { margin: 0 0 6px; font-size: 20px; }
+.qx-stone p, .qx-explorer p { margin: 0 0 10px; font-size: 14px; line-height: 1.55; color: var(--md-ink-2); }
+.qx-explorer { background: linear-gradient(160deg, #FBF4EA, #F1E2CF) !important; }
+.qx-explorer-icon { font-size: 30px; display: block; margin-bottom: 8px; }
+.qx-error button { margin-left: 8px; color: var(--md-brand); font-weight: 600; background: none; border: 0; cursor: pointer; text-decoration: underline; }
+.qx-h1 { margin: 0 0 6px; font-family: 'Fraunces', Georgia, serif; font-weight: 600; font-size: clamp(24px, 2.6vw, 32px); }
+
+/* Quest player */
+.qx-back { display: inline-block; margin-bottom: 12px; color: var(--md-brand); font-weight: 600; text-decoration: none; font-size: 14px; }
+.qx-quest-head { position: relative; border-radius: 20px; overflow: hidden; isolation: isolate; }
+.qx-quest-head .photo { max-height: 300px; }
+.qx-quest-head > div {
+  position: absolute; inset: auto 0 0 0; padding: 22px 24px; color: #fff;
+  background: linear-gradient(0deg, rgba(26, 17, 13, 0.85), transparent);
+}
+.qx-quest-head h1 { margin: 4px 0 8px; font-family: 'Fraunces', Georgia, serif; font-weight: 600; font-size: clamp(24px, 3vw, 34px); }
+.qx-quest-head .qx-dots i { background: rgba(255, 255, 255, 0.35); }
+.qx-quest-head .qx-dots i.on { background: #F2C48D; }
+.qx-icon { font-size: 26px; }
+.qx-quest-body { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+.qx-story p { font-size: 15px; line-height: 1.7; color: var(--md-ink-2); margin: 0 0 12px; }
+.qx-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.qx-links a {
+  display: inline-flex; align-items: center; gap: 4px; padding: 6px 12px; border-radius: 999px;
+  border: 1px solid var(--md-line); color: var(--md-brand); font-size: 13px; font-weight: 600;
+  text-decoration: none; text-transform: capitalize;
+}
+.qx-qnum { margin: 0 0 4px; font-size: 12px; color: var(--md-muted); }
+.qx-quiz h2 { margin: 0 0 14px; font-size: 19px; line-height: 1.4; }
+.qx-options { display: grid; gap: 8px; margin-bottom: 14px; }
+.qx-option {
+  text-align: left; padding: 12px 14px; border-radius: 12px; border: 1.5px solid var(--md-line);
+  background: #fff; color: var(--md-ink); font-size: 14px; cursor: pointer; transition: border-color 0.15s ease, background 0.15s ease;
+}
+.qx-option:hover, .qx-option:focus-visible { border-color: var(--md-accent); }
+.qx-option.is-picked { border-color: var(--md-brand); background: #FBF4EE; }
+.qx-option.is-right { border-color: #3F8A4A; background: #EEF7EC; }
+.qx-option.is-wrong { border-color: #C0473A; background: #FBEDEB; }
+.qx-feedback { margin: 0 0 12px; font-size: 14px; }
+.qx-feedback.is-wrong { display: flex; align-items: center; gap: 6px; color: #A33A2E; }
+.qx-feedback.is-right { padding: 12px 14px; border-radius: 12px; background: #EEF7EC; }
+.qx-feedback.is-right strong { color: #2F6B38; }
+.qx-feedback.is-right p { margin: 6px 0 12px; color: var(--md-ink-2); line-height: 1.55; }
+.qx-xp { display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: 999px; background: #F2C48D; color: #2C1A14; font-weight: 700; font-size: 12px; }
+.qx-finish { text-align: center; padding: 10px 0; }
+.qx-finish-icon { font-size: 44px; display: block; animation: qx-pop 0.5s ease; }
+.qx-finish h2 { margin: 8px 0; }
+.qx-badge-earned { font-weight: 600; color: var(--md-brand); }
+.qx-finish-actions { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 14px; }
+@keyframes qx-pop { from { transform: scale(0.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+@media (max-width: 900px) {
+  .qx-journey, .qx-two, .qx-quest-body { grid-template-columns: 1fr; }
+  .qx-stats { justify-content: flex-start; }
+}
+@media (max-width: 520px) {
+  .qx-stone { grid-template-columns: 1fr; }
+  .qx-stats { flex-direction: column; align-items: flex-start; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .qx-card, .qx-btn { transition: none; }
+  .qx-finish-icon { animation: none; }
+}

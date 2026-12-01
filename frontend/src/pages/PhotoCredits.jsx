@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { IMAGES, TOURISM_IMAGES, SPECIMENS, CARD_PHOTO_CREDITS } from '../data/sectorImages';
+import { IMAGES, TOURISM_IMAGES, SPECIMENS, CARD_PHOTO_CREDITS, QUEST_IMAGES } from '../data/sectorImages';
 import './PhotoCredits.css';
 
 // One place for every photographer credit, so the photos themselves carry no
@@ -8,7 +8,7 @@ import './PhotoCredits.css';
 export default function PhotoCredits() {
   const photos = useMemo(() => {
     const seen = new Set();
-    return [...Object.values(IMAGES), ...Object.values(TOURISM_IMAGES), ...Object.values(SPECIMENS), ...CARD_PHOTO_CREDITS]
+    return [...Object.values(IMAGES), ...Object.values(TOURISM_IMAGES), ...Object.values(SPECIMENS), ...Object.values(QUEST_IMAGES), ...CARD_PHOTO_CREDITS]
       .filter((p) => p && p.src && p.credit && !seen.has(p.src) && seen.add(p.src))
       .sort((a, b) => a.credit.localeCompare(b.credit));
   }, []);

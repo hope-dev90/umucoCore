@@ -294,9 +294,85 @@ export const CHALLENGES = [
     explanation: "Heavy minerals sink while lighter particles are washed away." }),
 ].map((c) => ({ experience: "tourism", ...c }));
 
+// Mining quests: culture and the rocks beneath it. Each quest (scene "quest-…")
+// has three quizzes; the frontend shows them in English, French and Kinyarwanda
+// (src/experiences/mining/data/quests.js) in the same option order.
+const mq = (quest, o) => ({ experience: "mining", scene: `quest-${quest}`, type: "quiz", tier: "free", xp: 15, ...o });
+CHALLENGES.push(
+  mq("ibumba", { slug: "mq-ibumba-red", sort_order: 1, title: "Why is the soil red?",
+    prompt: "What gives Rwanda's red laterite soil its colour?",
+    payload: { options: ["Volcanic ash", "Iron oxides", "Copper", "Clay from the sea"] }, answer: { index: 1 },
+    explanation: "Weathering in a warm, wet climate leaves iron oxides behind, and they colour the soil red." }),
+  mq("ibumba", { slug: "mq-ibumba-potters", sort_order: 2, title: "The potters",
+    prompt: "Which community is traditionally known for making clay pots in Rwanda?",
+    payload: { options: ["The Batwa", "Royal drummers", "Cattle herders of the court", "Fishermen of Lake Kivu"] }, answer: { index: 0 },
+    explanation: "Pottery (ububumbyi) is a craft traditionally associated with the Batwa community." }),
+  mq("ibumba", { slug: "mq-ibumba-kaolin", sort_order: 3, title: "White clay",
+    prompt: "Kaolinite is…",
+    payload: { options: ["A metal ore", "A volcanic rock", "A white clay mineral used for ceramics and paint", "A gemstone"] }, answer: { index: 2 },
+    explanation: "Kaolinite (kaolin) is a soft white clay mineral used for ceramics, paper and paint." }),
+
+  mq("abacuzi", { slug: "mq-abacuzi-who", sort_order: 1, title: "Abacuzi",
+    prompt: "Who were the abacuzi?",
+    payload: { options: ["Potters", "Iron smiths", "Basket weavers", "Royal guards"] }, answer: { index: 1 },
+    explanation: "Abacuzi (singular umucuzi) are smiths who smelt and forge iron." }),
+  mq("abacuzi", { slug: "mq-abacuzi-hoe", sort_order: 2, title: "The most useful tool",
+    prompt: "Which iron tool mattered most for farming families?",
+    payload: { options: ["The hoe (isuka)", "The sword", "The anvil", "The needle"] }, answer: { index: 0 },
+    explanation: "The iron hoe (isuka) made farming possible and was a valued gift and item of exchange." }),
+  mq("abacuzi", { slug: "mq-abacuzi-fuel", sort_order: 3, title: "Making iron",
+    prompt: "What did smiths burn in their clay furnaces to smelt iron ore?",
+    payload: { options: ["Coal from mines", "Dried grass only", "Charcoal", "Oil"] }, answer: { index: 2 },
+    explanation: "Charcoal burns hot enough, and its carbon helps turn iron ore into metal." }),
+
+  mq("ibirunga", { slug: "mq-ibirunga-highest", sort_order: 1, title: "The highest peak",
+    prompt: "Which is the highest of the Virunga volcanoes?",
+    payload: { options: ["Bisoke", "Muhabura", "Karisimbi", "Sabyinyo"] }, answer: { index: 2 },
+    explanation: "Karisimbi rises to about 4,507 m. Its name is linked to amasimbi, small white shells, like the snow or hail on its top." }),
+  mq("ibirunga", { slug: "mq-ibirunga-basalt", sort_order: 2, title: "Dark rock",
+    prompt: "Which dark rock forms from lava flows around the volcanoes?",
+    payload: { options: ["Basalt", "Granite", "Limestone", "Quartzite"] }, answer: { index: 0 },
+    explanation: "Basalt forms when runny lava cools quickly at the surface." }),
+  mq("ibirunga", { slug: "mq-ibirunga-soil", sort_order: 3, title: "Rich soil",
+    prompt: "Why are the soils around Musanze so good for farming?",
+    payload: { options: ["They are sandy", "They come from weathered volcanic rock and ash", "They are salty", "They are frozen"] }, answer: { index: 1 },
+    explanation: "Weathered volcanic rock and ash release minerals that plants need." }),
+
+  mq("3t", { slug: "mq-3t-name", sort_order: 1, title: "The 3Ts",
+    prompt: "The \"3T\" minerals mined in Rwanda give which three metals?",
+    payload: { options: ["Tin, tantalum and tungsten", "Titanium, tin and talc", "Tantalum, topaz and turquoise", "Tin, tellurium and thorium"] }, answer: { index: 0 },
+    explanation: "Cassiterite gives tin, coltan gives tantalum and wolframite gives tungsten." }),
+  mq("3t", { slug: "mq-3t-phone", sort_order: 2, title: "In your pocket",
+    prompt: "Tantalum from coltan is mostly used in…",
+    payload: { options: ["Cooking pots", "Small capacitors in phones and computers", "Jewellery", "Fertiliser"] }, answer: { index: 1 },
+    explanation: "Tantalum makes tiny, reliable capacitors for phones and computers." }),
+  mq("3t", { slug: "mq-3t-rock", sort_order: 3, title: "Where they hide",
+    prompt: "In Rwanda, the 3T minerals are mostly found in…",
+    payload: { options: ["Coral reefs", "Lake sand", "Pegmatites and quartz veins", "Volcanic ash"] }, answer: { index: 2 },
+    explanation: "Hot fluids from granites concentrated these metals in pegmatites and quartz veins." }),
+
+  mq("care", { slug: "mq-care-ponds", sort_order: 1, title: "Clean rivers",
+    prompt: "Why do mines use settling ponds?",
+    payload: { options: ["To raise fish", "To let mud settle before water returns to rivers", "To store fuel", "To wash cars"] }, answer: { index: 1 },
+    explanation: "Settling ponds keep mud out of rivers and wetlands." }),
+  mq("care", { slug: "mq-care-tags", sort_order: 2, title: "Tagged bags",
+    prompt: "Why are bags of 3T minerals tagged?",
+    payload: { options: ["To show where the minerals come from", "To make them heavier", "For decoration", "To count the miners"] }, answer: { index: 0 },
+    explanation: "Tags let buyers trace minerals back to the mine, so they are mined legally and responsibly." }),
+  mq("care", { slug: "mq-care-after", sort_order: 3, title: "After mining",
+    prompt: "What should happen to a mine site when the work is finished?",
+    payload: { options: ["Leave the pits open", "Fence it and forget it", "Refill and replant it", "Turn it into a dump"] }, answer: { index: 2 },
+    explanation: "Rehabilitation refills pits and replants the land, as everyone cares for it together, like umuganda." }),
+);
+
 // Badges awarded when every free challenge in a scene is completed.
 export const SCENE_BADGES = [
   { scene: "kandt-house", name: "Kandt House Explorer", description: "Completed the Kandt House challenges.", icon: "🏛️", xp_reward: 0 },
   { scene: "heritage-village", name: "Heritage Village Guide", description: "Completed the Cultural Heritage Village challenges.", icon: "🛖", xp_reward: 0 },
   { scene: "geological-explorer", name: "Rock Reader", description: "Completed the Geological Explorer challenges.", icon: "🪨", xp_reward: 0 },
+  { scene: "quest-ibumba", name: "Umubumbyi", description: "Completed the Ibumba quest: clay of the hills.", icon: "🏺", xp_reward: 0 },
+  { scene: "quest-abacuzi", name: "Umucuzi", description: "Completed the Abacuzi quest: the iron smiths.", icon: "⚒️", xp_reward: 0 },
+  { scene: "quest-ibirunga", name: "Ibirunga Guide", description: "Completed the Ibirunga quest: land of volcanoes.", icon: "🌋", xp_reward: 0 },
+  { scene: "quest-3t", name: "3T Expert", description: "Completed the 3T stones quest.", icon: "💎", xp_reward: 0 },
+  { scene: "quest-care", name: "Land Keeper", description: "Completed the Mining with care quest.", icon: "🌱", xp_reward: 0 },
 ];

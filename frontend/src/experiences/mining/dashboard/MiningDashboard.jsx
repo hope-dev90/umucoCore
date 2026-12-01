@@ -148,6 +148,13 @@ function BarChart({ title, note, rows }) {
  * Mining dashboard home (/mining). Everything shown comes from the mining
  * catalogue API; where the catalogue has no data yet, the section says so.
  */
+/** /mining/news: mining news from RMB (kept off the home page). */
+export function MiningNewsPage() {
+  const { t, language } = useLanguage();
+  return <div className="md"><NewsSection t={t} language={language} /></div>;
+}
+
+// The previous all-in-one dashboard home (no longer routed; kept for reference).
 export default function MiningDashboard() {
   const { t, language } = useLanguage();
   const overview = useApi('/api/mining/overview');

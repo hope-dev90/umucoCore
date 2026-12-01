@@ -1,7 +1,8 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Gem, Layers, Map as MapIcon, ArrowRight } from 'lucide-react';
+import { Gem, Layers, Map as MapIcon, Mountain, Pickaxe, Newspaper, ArrowRight } from 'lucide-react';
 import { useLanguage } from '../shared/contexts/LanguageContext';
+import { appPath } from '../lib/shell';
 import { useApi } from '../hooks/useApi';
 import { Container, PageHeader, Loading, ErrorState } from '../components/ui';
 import { ArticleCard } from '../components/cards';
@@ -13,6 +14,9 @@ export default function Learn() {
     { to: '/minerals', icon: Gem, label: t('learn.pathMinerals') },
     { to: '/rocks', icon: Layers, label: t('learn.pathRocks') },
     { to: '/map', icon: MapIcon, label: t('learn.pathMap') },
+    { to: '/geology', icon: Mountain, label: t('nav.geology') },
+    { to: '/industry', icon: Pickaxe, label: t('nav.mining') },
+    { to: '/news', icon: Newspaper, label: t('q.news') },
   ];
 
   return (
@@ -27,7 +31,7 @@ export default function Learn() {
         <ol className="mt-10 grid md:grid-cols-3 gap-5">
           {paths.map(({ to, icon: Icon, label }, i) => (
             <li key={to}>
-              <Link to={to} className="group flex items-center gap-4 bg-[#FDFBF7] border border-[#EADBC8] rounded-[14px] p-5 hover:border-[#8D493A]">
+              <Link to={appPath(to)} className="group flex items-center gap-4 bg-[#FDFBF7] border border-[#EADBC8] rounded-[14px] p-5 hover:border-[#8D493A]">
                 <span className="text-3xl font-bold text-[#EADBC8] group-hover:text-[#C88542]">{i + 1}</span>
                 <Icon size={20} className="text-[#8D493A]" />
                 <span className="flex-1 font-medium text-[#2C1A14]">{label}</span>
