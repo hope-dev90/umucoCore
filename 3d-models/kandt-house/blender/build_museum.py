@@ -21,6 +21,8 @@ sys.path.insert(0, HERE)
 import importlib
 import kandt
 from kandt import config, textures, geo, materials, house, interior, garden, bake
+import utils.transport
+import utils.session
 for m in (config, textures, geo, materials, house, interior, garden, bake):
     importlib.reload(m)
 
