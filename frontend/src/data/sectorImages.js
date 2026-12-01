@@ -313,3 +313,71 @@ export const EXPLORE_OVERRIDES = {
   'Sacred Forests of Gishwati': commons('b/b9', 'Gishwati_Forest.jpg'),                     // Rasse2, CC BY-SA 4.0
   'Battle of Rucuncu': commons('b/b6', 'Volcanoes_National_Park_Rwanda.jpg'),              // Nina R, CC BY 2.0
 };
+
+// Card photos for Explore, Home, History, the heritage map and stories, keyed by card title.
+// They replace hotlinked Google image-search thumbnails (unknown owner, ~200px wide).
+// Each is a Wikimedia Commons photo, downloaded into public/images/commons/.
+export const CARD_PHOTOS = {
+  "Akagera National Park": commons('c/c3', 'Akagera_National_Park_Rwanda.jpg'),   // Emery045, CC BY-SA 4.0
+  "Amahoro National Stadium": commons('3/39', 'Amahoro_stadium_Kigali.jpg'),   // Nibeza, CC0
+  "Bisesero Genocide Memorial": commons('3/36', 'Bisesero_Genocide_Memorial_-_Near_Karongi-Kibuye_-_Western_Rwanda.jpg'),   // Adam Jones, Ph.D., CC BY-SA 3.0
+  "Butare National Museum of Rwanda": commons('4/47', 'RwandaNationalMuseum.jpg'),   // Amakuru, CC BY-SA 3.0
+  "Gishwati-Mukura National Park": commons('b/b9', 'Gishwati_Forest.jpg'),   // Rasse2, CC BY-SA 4.0
+  "Sacred Forests of Gishwati": commons('b/b9', 'Gishwati_Forest.jpg'),   // Rasse2, CC BY-SA 4.0
+  "Huye Mountain": commons('9/90', 'Huye_kwa_Nyagakecuru.jpg'),   // Nabove, CC BY-SA 4.0
+  "Kibeho Shrine": commons('0/0c', 'Kiriziya_ya_Kibeho.jpg'),   // Laeliza23, CC BY-SA 4.0
+  "Kigali Genocide Memorial": commons('7/79', 'Kigali_Memorial_Centre_3.jpg'),   // Fanny Schertzer, CC BY-SA 3.0
+  "Kigali Genocide Memorial Centre": commons('7/79', 'Kigali_Memorial_Centre_3.jpg'),   // Fanny Schertzer, CC BY-SA 3.0
+  "King's Palace Museum (Rukari)": commons('6/6c', 'King%27s_Palace_Museum_2022-1.jpg'),   // Yakov Fedorov, CC BY-SA 4.0
+  "The King's Palace": commons('6/6c', 'King%27s_Palace_Museum_2022-1.jpg'),   // Yakov Fedorov, CC BY-SA 4.0
+  "The Royal Palace of Nyanza": commons('6/6c', 'King%27s_Palace_Museum_2022-1.jpg'),   // Yakov Fedorov, CC BY-SA 4.0
+  "Ingoro y'Ubwami ya Nyanza": commons('6/6c', 'King%27s_Palace_Museum_2022-1.jpg'),   // Yakov Fedorov, CC BY-SA 4.0
+  "Lake Kivu": commons('8/8a', 'Lake_Kivu_at_dawn.jpg'),   // Kisambira, CC BY-SA 4.0
+  "Lake Muhazi": commons('e/e5', 'Canoe_on_Lake_Muhazi,_Rwanda,_Africa.jpg'),   // Kchorst, CC BY-SA 4.0
+  "Mount Karisimbi": commons('1/1c', 'Karisimbi.jpg'),   // SIBOMANA Constantin, CC BY-SA 4.0
+  "Murambi Genocide Memorial": commons('a/a0', 'Murambi_Genocide_Memorial_146.jpg'),   // Score Beethoven, CC BY-SA 4.0
+  "Nyarugenge Church": commons('6/6b', 'St_michel%27s_cathedral.jpg'),   // Inezac, CC BY-SA 4.0
+  "Nyungwe Forest National Park": commons('e/eb', 'Nyungwe_Canopy_Walk.jpg'),   // Alex Niragira, CC BY-SA 4.0
+  "The Sacred Forests of Rwanda": commons('8/8d', 'Sunrisenyungwe.jpg'),   // Jonkmania, CC BY-SA 4.0
+  "Rugezi Marsh": commons('1/18', 'Rugezi_wetland_%28cropped%29.jpg'),   // Bisoke, CC BY-SA 4.0
+  "Rusumo Falls": commons('2/2d', 'Rusumofalls.jpg'),   // Malte Christiansen, CC BY-SA 2.0
+  "Rwanda Art Museum": commons('e/e1', 'Outside_Presidential_Palace_Museum_Kigali_Rwanda_29.jpg'),   // Cnyirahabihirwe12345, CC BY-SA 4.0
+  "Rwankeri Hill": commons('0/08', 'Kora_village,_Nyabihu_district_in_Rwanda,_2021.jpg'),   // Noemi Ciucci, CC BY-SA 4.0
+  "Sainte-Famille Church": commons('a/a0', 'Saint_Famille_Kigali.jpg'),   // EmmysonB, CC0
+  "Volcanoes National Park": commons('b/b6', 'Volcanoes_National_Park_Rwanda.jpg'),   // Nina R, CC BY 2.0
+  "Battle of Rucuncu": commons('b/b6', 'Volcanoes_National_Park_Rwanda.jpg'),   // Nina R, CC BY 2.0
+  "The Thousand Hills – Ibirunga": commons('3/35', 'Mount_Mikeno_%28DR_Congo%29_and_Mount_Karisimbi_%28Rwanda%29,_two_extinct_volcanoes_in_the_Virunga_mountain_range._%2819556231290%29.jpg'),   // MONUSCO Photos, CC BY-SA 2.0
+  "Agaseke – Woven Peace Baskets": commons('2/20', 'Agaseke_keza.jpg'),   // Honorine Umutoni, CC BY-SA 4.0
+  "Agaseke – Ibiseke by'Amahoro": commons('2/20', 'Agaseke_keza.jpg'),   // Honorine Umutoni, CC BY-SA 4.0
+  "Agaseke Weaving Cooperative": commons('3/33', 'Agaseke_kaboshye_ka_kinyarwanda.jpg'),   // Elysee 2006, CC0
+  "Inanga – Heart of Rwandan Music": commons('4/48', 'Inanga_23.jpg'),   // TheJackNation, CC BY 4.0
+  "Inanga – The Soul of Rwandan Music": commons('4/48', 'Inanga_23.jpg'),   // TheJackNation, CC BY 4.0
+  "Inanga – Umutima w'Umuziki Nyarwanda": commons('4/48', 'Inanga_23.jpg'),   // TheJackNation, CC BY 4.0
+  "Inanga – Ikinanga cy'u Rwanda": commons('5/5e', 'Mugitaramo_Nyarwanda_bifashishaga_inanga.jpg'),   // Umurerwajanne, CC BY-SA 4.0
+  "Inanga – The Rwandan Trough Zither": commons('5/5e', 'Mugitaramo_Nyarwanda_bifashishaga_inanga.jpg'),   // Umurerwajanne, CC BY-SA 4.0
+  "Ingoma – Sacred Royal Drums": commons('f/fe', 'Ballet_national_du_Rwanda-Tambours_%282%29.jpg'),   // Ji-Elle, CC BY-SA 3.0
+  "Ingoma – Ingoma Zera z'Ubwami": commons('f/fe', 'Ballet_national_du_Rwanda-Tambours_%282%29.jpg'),   // Ji-Elle, CC BY-SA 3.0
+  "Intore Warriors – The Dance of Courage": commons('d/db', 'Rwandan_men_performing_traditional_dance_called_%27GUHAMIRIZA%27.jpg'),   // Isma250, CC BY-SA 4.0
+  "Intore – Umubyino w'Ubutwari": commons('d/db', 'Rwandan_men_performing_traditional_dance_called_%27GUHAMIRIZA%27.jpg'),   // Isma250, CC BY-SA 4.0
+  "Intore Dance Academy": commons('b/ba', 'Intore_dancer_during_the_graduation_festivities_at_Kicukiro_stadium_in_Rwanda.jpg'),   // Shabanmasengesho, CC BY-SA 4.0
+  "Imigani – Fireside Tales": commons('5/57', 'Gucuranga_inanga_2.jpg'),   // Jacques NIYIGENA, CC BY-SA 4.0
+  "Imigani – Stories by the Fire": commons('5/57', 'Gucuranga_inanga_2.jpg'),   // Jacques NIYIGENA, CC BY-SA 4.0
+  "Imigani – Inkuru zivugwa ku Muriro": commons('5/57', 'Gucuranga_inanga_2.jpg'),   // Jacques NIYIGENA, CC BY-SA 4.0
+  "Imigani – Inkuru zo ku Muriro": commons('5/57', 'Gucuranga_inanga_2.jpg'),   // Jacques NIYIGENA, CC BY-SA 4.0
+  "Ibyivugo – Heroic Praise Poetry": commons('d/dc', 'Intore_Performance.jpg'),   // Rogerirakoze, CC BY-SA 4.0
+  "Ibyivugo – Ibisigo by'Ubutwari": commons('d/dc', 'Intore_Performance.jpg'),   // Rogerirakoze, CC BY-SA 4.0
+  "Umuvugo – Praise Songs": commons('f/f7', 'Rwandan_culture_troupe_singers.jpg'),   // Nibeza, CC0
+  "Umuvugo – Songs of Praise": commons('f/f7', 'Rwandan_culture_troupe_singers.jpg'),   // Nibeza, CC0
+  "Umuvugo – Indirimbo z'Ishimwe": commons('f/f7', 'Rwandan_culture_troupe_singers.jpg'),   // Nibeza, CC0
+  "Ingabo – The Royal Guard": commons('f/fe', 'Intore_mu_Rwanda.jpg'),   // IGANZE, CC0
+  "Ingabo – Abarinzi b'Ubwami": commons('f/fe', 'Intore_mu_Rwanda.jpg'),   // IGANZE, CC0
+  "Kigeli IV Rwabugiri – The Warrior King": commons('9/9e', 'Diadem_belonging_to_Mwami_Kigeri_IV_Rwabugiri_%28reigned_1850-1896%29,_colobus_monkey_fur_with_European_fabrics_and_beads_-_Rwanda_-_Royal_Museum_for_Central_Africa_-_DSC06595.JPG'),   // Daderot, CC0
+  "Kigeli IV Rwabugiri – Umwami w'Intwari": commons('9/9e', 'Diadem_belonging_to_Mwami_Kigeri_IV_Rwabugiri_%28reigned_1850-1896%29,_colobus_monkey_fur_with_European_fabrics_and_beads_-_Rwanda_-_Royal_Museum_for_Central_Africa_-_DSC06595.JPG'),   // Daderot, CC0
+  "Ubwiru – Royal Court Rituals": commons('9/9d', 'King%27s_Palace_Museum_2022-3.jpg'),   // Yakov Fedorov, CC BY-SA 4.0
+  "Ubwiru – Imihango y'Urukiko rw'Ubwami": commons('9/9d', 'King%27s_Palace_Museum_2022-3.jpg'),   // Yakov Fedorov, CC BY-SA 4.0
+  "Ubudehe – Community Self-Help": commons('f/f9', 'Umuganda.jpg'),   // Masako Kato, CC BY-SA 4.0
+  "Ubudehe – Ubufatanye bw'Abaturage": commons('f/f9', 'Umuganda.jpg'),   // Masako Kato, CC BY-SA 4.0
+  "Inzira z'Ubwenge – Riddles & Wisdom": commons('9/98', 'Itorero.jpg'),   // Germain92, CC BY-SA 4.0
+  "Inzira z'Ubwenge – Ibisakuzo n'Ubuhanga": commons('9/98', 'Itorero.jpg'),   // Germain92, CC BY-SA 4.0
+  "Paths of Wisdom – Riddles & Knowledge": commons('9/98', 'Itorero.jpg'),   // Germain92, CC BY-SA 4.0
+};
