@@ -80,9 +80,18 @@ export async function createKandtHouse({ stage, onSelect, onProgress, onModeChan
   // ── Load model ───────────────────────────────────────────────────────────
   const loader = new GLTFLoader();
   loader.setMeshoptDecoder(MeshoptDecoder);
-  const gltf = await loader.loadAsync(`${BASE}/kandt-house-${q.model}.glb`, (e) => {
-    if (e.total) onProgress?.(e.loaded / e.total);
-  });
+  // Slow or dropping connections: retry once, then fall back to the lighter model.
+  const progress = (e) => { if (e.total) onProgress?.(e.loaded / e.total); };
+  const attempts = q.model === 'high' ? ['high', 'high', 'low'] : [q.model, q.model];
+  let gltf;
+  for (let i = 0; i < attempts.length; i++) {
+    try {
+      gltf = await loader.loadAsync(`${BASE}/kandt-house-${attempts[i]}.glb`, progress);
+      break;
+    } catch (err) {
+      if (i === attempts.length - 1 || stage.disposed) throw err;
+    }
+  }
   if (stage.disposed) return { dispose() {} };
 
   const M = { rooms: [], doors: [], hotspots: [], pickables: [], boxes: null, collisionFloor: null, roof: null, mixer: null };

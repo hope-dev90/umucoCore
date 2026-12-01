@@ -21,28 +21,12 @@
 import pg from "pg";
 import config from "../config/env.js";
 import { SCENE_CONTENT } from "../data/ecosystemSeed.js";
+import { KINGS_PALACE_OLD } from "../data/dataMigrations.js";
 
 const SCENE = "heritage-village";
 
-// The texts as first seeded (before the King's Palace version).
-const OLD = {
-  village: {
-    title: "About this village",
-    body: "This is an illustrative digital environment inspired by documented Rwandan architecture and material culture — in particular the reconstructed royal residence at the King's Palace Museum in Nyanza and collections of the Ethnographic Museum in Huye. It is not a model of a specific historical village.",
-  },
-  inzu: {
-    title: "Inzu — the traditional house",
-    body: "Traditional houses were round, with a frame of wooden poles bent into a dome and covered in thick grass thatch. Inside, woven reed screens divided the space. The reconstruction at Nyanza shows this technique on a royal scale.",
-  },
-  urugo: {
-    title: "Urugo — the homestead",
-    body: "A homestead (urugo) was enclosed by a fence or hedge. The enclosure protected the family and its cattle, and the word urugo also means the household itself.",
-  },
-  gathering: {
-    title: "The gathering area",
-    body: "Open spaces in front of houses hosted conversation, storytelling, music and dance. Many of the objects around you were part of these moments.",
-  },
-};
+// The texts as first seeded (shared with the one-time startup migration).
+const OLD = KINGS_PALACE_OLD;
 
 const apply = process.argv.includes("--apply");
 

@@ -5,8 +5,8 @@
   "description": "Procedural, textured model of the Kandt House Museum, Kigali (Blender build)",
   "type": "module",
   "scripts": {
-    "build": "node scripts/build.js",
-    "build:fast": "node scripts/build.js --fast --out build/fast.glb",
+    "build": "node init && node scripts/build.js",
+    "build:fast": "node init && node scripts/build.js --fast --out build/fast.glb",
     "validate": "node scripts/validate.js",
     "sky": "node scripts/make-sky.js",
     "vendor": "node scripts/vendor-viewer.js",

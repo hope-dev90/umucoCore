@@ -2,6 +2,7 @@
 // content and educational challenges. Additive and idempotent, like the
 // other ensure*Schema functions: safe to run on every boot.
 import { PLANS, ACCESS_RULES, DESTINATIONS, SCENE_CONTENT, CHALLENGES, SCENE_BADGES } from "../data/ecosystemSeed.js";
+import { DATA_MIGRATIONS } from "../data/dataMigrations.js";
 
 export const ensureEcosystemSchema = async (client) => {
   await client.query(`
@@ -154,5 +155,16 @@ export const ensureEcosystemSchema = async (client) => {
        WHERE NOT EXISTS (SELECT 1 FROM badges WHERE name = $1::varchar)`,
       [b.name, b.description, b.icon, b.xp_reward],
     );
+  }
+
+  // One-time content updates (see data/dataMigrations.js): each runs once per
+  // database, only touches rows that still hold the old seed value, never deletes.
+  await client.query(`CREATE TABLE IF NOT EXISTS app_meta (key VARCHAR(120) PRIMARY KEY, value TEXT, updated_at TIMESTAMPTZ DEFAULT NOW())`);
+  for (const m of DATA_MIGRATIONS) {
+    const done = await client.query(`SELECT 1 FROM app_meta WHERE key = $1`, [`migration:${m.key}`]);
+    if (done.rows.length) continue;
+    await m.run(client);
+    await client.query(`INSERT INTO app_meta (key, value) VALUES ($1, 'done') ON CONFLICT (key) DO NOTHING`, [`migration:${m.key}`]);
+    console.log(`✓ Data migration applied: ${m.key}`);
   }
 };
