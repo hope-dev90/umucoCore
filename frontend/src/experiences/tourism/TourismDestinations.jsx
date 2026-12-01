@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useLanguage } from '../../contexts/LanguageContext';
 import Photo from '../../components/ecosystem/Photo';
+import LogoLoader from '../../components/LogoLoader';
 import { TOURISM_IMAGES } from '../../data/sectorImages';
 import { useTourismData, CATEGORIES } from './useTourismData';
 import { DestinationCard } from './TourismHome';
@@ -59,7 +60,7 @@ export function DestinationList() {
         {list.map((d) => <DestinationCard key={d.id} d={d} t={t} saved={isSaved(d)} onToggleSave={toggleSave} />)}
       </div>
       {!loading && list.length === 0 && <div className="md-empty"><p>{t('tour.home.none')}</p></div>}
-      {loading && <p className="md-muted">{t('tour.view.loading')}</p>}
+      {loading && <LogoLoader size={56} />}
     </div>
   );
 }
@@ -71,7 +72,7 @@ export function DestinationDetail() {
   const { destinations, loading, isSaved, toggleSave } = useTourismData();
   const d = (destinations || []).find((x) => x.slug === slug);
 
-  if (loading) return <p className="md-muted">{t('tour.view.loading')}</p>;
+  if (loading) return <LogoLoader size={56} />;
   if (!d) {
     return (
       <div className="md td"><div className="md-empty"><p>{t('tour.home.notFound')} <Link to="/tourism/destinations">{t('tour.nav.allDestinations')}</Link></p></div></div>

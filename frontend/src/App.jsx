@@ -10,6 +10,7 @@ import { AccessProvider } from './contexts/AccessContext';
 import { RewardToastContainer } from './components/Gamification/RewardToastContainer';
 import BadgeUnlockToast from './components/Gamification/BadgeUnlockToast';
 import UmucoLogo from './components/UmucoLogo';
+import LogoLoader from './components/LogoLoader';
 import ChatWidget from './components/ChatWidget';
 import RiddlePopup from './components/RiddlePopup';
 
@@ -58,29 +59,7 @@ function PublicRoute({ children }) {
 function PrivateRoute({ children }) {
   const { user, loading } = useAuth();
   const location = useLocation();
-  if (loading) return (
-    <div style={{ 
-      display: 'flex', 
-      alignItems: 'center', 
-      justifyContent: 'center', 
-      height: '100vh', 
-      background: '#FDFBF7' 
-    }}>
-      <div style={{
-        animation: 'spin 1s linear infinite',
-        width: '80px',
-        height: '80px'
-      }}>
-        <UmucoLogo />
-      </div>
-      <style>{`
-        @keyframes spin {
-          from { transform: rotate(0deg); }
-          to { transform: rotate(360deg); }
-        }
-      `}</style>
-    </div>
-  );
+  if (loading) return <LogoLoader fullScreen size={80} />;
   return user ? children : <Navigate to="/login" replace state={{ from: location }} />;
 }
 
@@ -100,7 +79,7 @@ function LegacyRedirect({ to }) {
 }
 
 function ExperienceFallback() {
-  return <div style={{ minHeight: '60vh', display: 'grid', placeItems: 'center', color: '#8C847E' }} role="status">Loading…</div>;
+  return <LogoLoader />;
 }
 
 function AdminRoute({ children }) {

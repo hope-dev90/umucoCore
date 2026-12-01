@@ -1,0 +1,45 @@
+.logo-loader {
+  min-height: 60vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  color: #8C847E;
+}
+
+.logo-loader--full {
+  min-height: 100vh;
+  background: #FDFBF7;
+}
+
+.logo-loader__logo {
+  border-radius: 50%;
+  animation: logo-loader-spin 1.4s linear infinite;
+}
+
+.logo-loader__label {
+  font-size: 0.875rem;
+  letter-spacing: 0.02em;
+}
+
+.logo-loader__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@keyframes logo-loader-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes logo-loader-pulse {
+  50% { opacity: 0.45; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logo-loader__logo { animation: logo-loader-pulse 1.6s ease-in-out infinite; }
+}

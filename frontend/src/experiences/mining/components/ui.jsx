@@ -5,6 +5,7 @@ import { useLanguage } from '../shared/contexts/LanguageContext';
 import { useAuth } from '../shared/contexts/AuthContext';
 import { useSaved } from '../lib/SavedContext';
 import { appPath, inDashboard } from '../lib/shell';
+import LogoLoader from '../../../components/LogoLoader';
 
 // ── Layout helpers ───────────────────────────────────────────────────────────
 // Inside the dashboard the shell already provides width and gutters, so
@@ -83,12 +84,7 @@ export function SectionHeader({ title, desc, action }) {
 
 export function Loading() {
   const { t } = useLanguage();
-  return (
-    <div className="py-20 flex flex-col items-center gap-3 text-[#8C847E]" role="status">
-      <span className="w-8 h-8 rounded-full border-2 border-[#EADBC8] border-t-[#8D493A] animate-spin" />
-      <span className="text-sm">{t('common.loading')}</span>
-    </div>
-  );
+  return <LogoLoader size={56} label={t('common.loading')} />;
 }
 
 export function ErrorState({ onRetry }) {

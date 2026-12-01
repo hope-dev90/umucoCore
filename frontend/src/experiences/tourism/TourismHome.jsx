@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useLanguage } from '../../contexts/LanguageContext';
 import Photo from '../../components/ecosystem/Photo';
+import LogoLoader from '../../components/LogoLoader';
 import { TOURISM_IMAGES } from '../../data/sectorImages';
 import { SCENES } from './scenes';
 import { useTourismData, CATEGORIES } from './useTourismData';
@@ -140,7 +141,7 @@ export default function TourismHome({ onReplayIntro }) {
           </div>
         </section>
       ))}
-      {loading && !error && <p className="md-muted">{t('tour.view.loading')}</p>}
+      {loading && !error && <LogoLoader size={56} />}
 
       <section id="td-saved" className="md-section" aria-labelledby="td-saved-title">
         <div className="md-section-head"><div><h2 id="td-saved-title">{t('tour.dash.savedDestinations')}</h2></div></div>
