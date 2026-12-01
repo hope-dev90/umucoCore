@@ -29,12 +29,17 @@ export default function Photo({ image, className = '', fit = 'cover', ratio, eag
         </span>
       )}
       {credit && image && state === 'ready' && (
-        <figcaption className="photo-credit">
-          {creditLink ? (
-            <a href={image.page} target="_blank" rel="noopener noreferrer">
-              {image.credit} · {image.license}
-            </a>
-          ) : <span>{image.credit} · {image.license}</span>}
+        // Small "i" badge; the credit opens on hover or keyboard focus, so the photo stays clean
+        // while the author stays credited (required by CC BY / CC BY-SA).
+        <figcaption className="photo-credit" title={`Photo: ${image.credit} · ${image.license}`}>
+          <span className="photo-credit-i" aria-hidden="true">i</span>
+          <span className="photo-credit-text">
+            {creditLink ? (
+              <a href={image.page} target="_blank" rel="noopener noreferrer">
+                {image.credit} · {image.license}
+              </a>
+            ) : <span>{image.credit} · {image.license}</span>}
+          </span>
         </figcaption>
       )}
     </figure>

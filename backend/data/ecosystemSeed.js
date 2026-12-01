@@ -60,11 +60,12 @@ export const PLANS = [
 
 // ── Access rules ────────────────────────────────────────────────────────────
 // resource_key → required tier ('free' | 'premium' | 'staff').
+// Everything is free for now (plans come later); change it in Admin → Pricing & access.
 export const ACCESS_RULES = [
   { resource_key: "tourism.scene.kandt-house", required_tier: "free", label: "3D: Kandt House" },
   { resource_key: "tourism.scene.heritage-village", required_tier: "free", label: "3D: Cultural Heritage Village" },
-  { resource_key: "tourism.scene.geological-explorer", required_tier: "premium", label: "3D: Geological & Mining Explorer" },
-  { resource_key: "challenges.premium", required_tier: "premium", label: "Advanced challenges" },
+  { resource_key: "tourism.scene.geological-explorer", required_tier: "free", label: "3D: Geological & Mining Explorer" },
+  { resource_key: "challenges.premium", required_tier: "free", label: "Advanced challenges" },
 ];
 
 // ── Tourism destinations ────────────────────────────────────────────────────
@@ -265,7 +266,7 @@ export const CHALLENGES = [
     payload: { options: ["Four rows of eight pits", "Two rows of six pits", "A single spiral track", "A grid of 64 squares"] }, answer: { index: 0 },
     explanation: "Igisoro is played on four rows of eight pits." }),
 
-  // Geological & Mining Explorer (premium scene)
+  // Geological & Mining Explorer
   { slug: "geo-identify-quartzite", experience: "tourism", scene: "geological-explorer", type: "find", tier: "free", xp: 20, sort_order: 1,
     title: "Identify the rock", prompt: "Select the layer made of sand and mud that was changed by heat and pressure.",
     payload: {}, answer: { node: "layer-metasediments" },
