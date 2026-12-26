@@ -30,7 +30,7 @@
     "react-native-webview": "13.16.1"
   },
   "scripts": {
-    "start": "node init && expo start",
+    "start": "expo start",
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
